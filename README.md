@@ -109,6 +109,44 @@ entries/
 
 可從 `templates/entry.meta.template.json` 複製。
 
+### 參數等化器（`entries/tools/spectrumAnalysis/`）
+
+給學工程數學傅立葉轉換的同學，用聽覺建立頻率的直覺：訊號產生器（正弦波、拍頻、方波／鋸齒波的諧波疊加、噪音、掃頻）、範例錄音或自己的檔案，經過五段等化器，同時看時域波形與頻譜。
+
+- 計算（頻率刻度、傅立葉級數係數、Δf = 取樣率 ÷ N、頻段名稱、預設音色）在 `eq.js`；聲音與畫面在 `app.js`（Web Audio，沒有外部套件）。測試：`tests/test_eq.py`。
+- 範例錄音清單是 `samples.json`（`zh`、`en`、`path`、`rms`；`rms` 用來讓每段錄音一樣大聲，可省略），檔案放在 `media/spectrum-samples/`。只放有授權可公開的音源（現在是 EBU SQAM 測試音源與 `sample.py` 合成的鋼琴）；2026-11-30 移除了三首商業錄音，測試會擋住它們被加回來。
+
+### 積分應用立體教具（`entries/tools/integral-applications/`）
+
+SU 自己設計的教具（面積、截面法、圓盤／圓環法、剝殼法、弧長、旋轉體表面積），原檔在 `X:\30_academics\NTNU\1151_課輔社群_微積分乙\教材\積分應用立體教具.html`。
+
+- bambook 的 `index.html` 是原檔加上：`<!DOCTYPE html>`、網頁標題「積分應用立體教具 | Bambook」、bambook 圖示、左上角「← 其他工具」。其餘照原樣。
+- **之後要改，直接改 bambook 這份**；如果是在原檔改完再複製過來，要重新加上面那幾行（`tests/test_integral_applications.py` 會檢查返回連結與標題）。
+- 外部套件：three.js r128、OrbitControls（three@0.128.0）、math.js 11.8.0，都是固定版本。
+
+### GeoMaster（`entries/tools/geomaster/`）
+
+選一個 GeoGuessr 特徵，看它在世界地圖上的分布；點國家看照片並連到 Plonk It；搜尋框也能用網域、電話區碼、路名反查國家。
+
+- 原始資料是 `static/data.json`（約 5MB，不直接給網頁讀）。改了之後在 bambook 資料夾執行：
+  ```powershell
+  .venv\Scripts\python entries\tools\geomaster\build_data.py
+  ```
+  產生 `static/data/countries.json` 與 `static/data/features/<特徵>.json`（不要手改；測試會檢查跟 data.json 一致）。
+- 新增特徵：在 `data.json` 加資料、在 `geo.js` 的 `FEATURES` 加一行（中文名、英文名、分組、種類），再重跑上面的指令。測試會檢查每個圖片特徵都有中英文名稱。
+- 國家代號對照、地圖形狀對照（world-atlas 的國家 id）、小島圓點座標、地區分組都在 `build_data.py` 開頭。
+- 地圖：d3-geo、d3-zoom、topojson-client 與 world-atlas（Natural Earth）都從 jsdelivr 載入、固定版本。照片直接連到 GeoHints，沒有另存。
+- 測試：`tests/test_geomaster.py`（上色規則、反查、特徵名稱、資料拆分、舊檔已移除）。
+
+### 成績追蹤（`entries/tools/grades/`）
+
+資料放在同一個資料夾：`courses.json`（每門課的 `course_code`、`name`、`semester`（例如 `"1141"`，第 4 碼 3 是暑期）、`credits`、`grade`、`teacher`）與 `program.json`（各學程的類別、應修學分與比對規則）。
+
+- **還沒出成績的課，`grade` 寫 `"未定"`**（舊寫法 `"未登"` 也可以）：算修習中，不算已取得學分、不算 GPA。
+- 未通過：`E`、`E*`、`F`、`X`、`Q`、`W`、`D*`；不計 GPA 但算通過：`P`、`採`、0 學分的課。
+- 學程查核：課程依 `courses.json` 的順序，放進該學程第一個還沒滿的符合類別；已滿的類別標「超額」。規則在 `grades.js`（只算、不畫），畫面在 `app.js`。
+- 測試：`tests/test_grades.py` 用 Node 跑 `grades.js`（虛構課程），並檢查頁面沒有英文或開發者用語。
+
 ### 學期曆（`entries/tools/semester-calendar/`）
 
 輸入每週的課，在瀏覽器裡產生 A4 橫向的學期曆 PDF；課表只存在使用者自己的瀏覽器。頁面上的「備份課表」「讀入備份」存的是跟 Python 版 `schedule_data.json` 同格式的 JSON，兩邊可以互相讀。頁面上不放給開發者看的說明（見 DESIGN.md）。

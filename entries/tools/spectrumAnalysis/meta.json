@@ -1,11 +1,11 @@
 {
-  "title": "Parametric EQ",
+  "title": "參數等化器",
   "type": "tool",
   "date": "2026-06-26",
   "status": "active",
   "visibility": "public",
-  "summary": "播放樣本、檢視波形並探索參數等化的音訊工具。",
-  "tags": ["音訊", "EQ"],
+  "summary": "聽聽看每個頻率是什麼聲音：正弦波、諧波疊加、噪音與錄音，同時看時域波形和頻譜，再用等化器調整。給學傅立葉轉換的同學建立頻率的直覺。",
+  "tags": ["工程數學", "傅立葉", "音訊", "EQ"],
   "icon": "≈",
   "order": 40
 }

@@ -840,13 +840,15 @@
       "id": "spectrumAnalysis",
       "type": "tool",
       "path": "entries/tools/spectrumAnalysis/",
-      "title": "Parametric EQ",
+      "title": "參數等化器",
       "date": "2026-06-26",
       "status": "active",
       "visibility": "public",
-      "description": "播放樣本、檢視波形並探索參數等化的音訊工具。",
-      "summary": "播放樣本、檢視波形並探索參數等化的音訊工具。",
+      "description": "聽聽看每個頻率是什麼聲音：正弦波、諧波疊加、噪音與錄音，同時看時域波形和頻譜，再用等化器調整。給學傅立葉轉換的同學建立頻率的直覺。",
+      "summary": "聽聽看每個頻率是什麼聲音：正弦波、諧波疊加、噪音與錄音，同時看時域波形和頻譜，再用等化器調整。給學傅立葉轉換的同學建立頻率的直覺。",
       "tags": [
+        "工程數學",
+        "傅立葉",
         "音訊",
         "EQ"
       ],
@@ -854,6 +856,26 @@
       "action": "開啟頁面 →",
       "icon": "≈",
       "order": 40
+    },
+    {
+      "id": "integral-applications",
+      "type": "tool",
+      "path": "entries/tools/integral-applications/",
+      "title": "積分應用立體教具",
+      "date": "2026-11-30",
+      "status": "active",
+      "visibility": "public",
+      "description": "把圖形切成薄片再加起來：面積、截面法、圓盤／圓環法、剝殼法、弧長、旋轉體表面積，可以轉動立體圖、調切片數，也能自訂函數。",
+      "summary": "把圖形切成薄片再加起來：面積、截面法、圓盤／圓環法、剝殼法、弧長、旋轉體表面積，可以轉動立體圖、調切片數，也能自訂函數。",
+      "tags": [
+        "微積分乙",
+        "積分應用",
+        "教具"
+      ],
+      "thumbnail": "",
+      "action": "開啟頁面 →",
+      "icon": "↗",
+      "order": null
     },
     {
       "id": "semester-calendar",

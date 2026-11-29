@@ -1,135 +1,182 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Parametric EQ</title>
-    <!-- 20260328 Bambooooo@Taipei -->
-    <link rel="stylesheet" href="../../../assets/css/fonts.css">
-    <link rel="stylesheet" href="../../../assets/css/tokens.css">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="icon" type="image/svg+xml" href="assets/icons/adjustments.svg?v=2">
-    <link rel="apple-touch-icon" href="assets/icons/adjustments.svg?v=2">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>參數等化器 | Bambook</title>
+  <meta name="description" content="聽聽看每個頻率是什麼聲音：正弦波、諧波疊加、噪音與錄音，同時看時域波形和頻譜，再用等化器調整。">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/icons/bambook.svg">
+  <!-- 深淺色跟主站相同：手動選過就照選擇（bambook-theme），沒選過就跟隨系統 -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("bambook-theme"); } catch (error) {}
+      var dark = saved ? saved === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      if (dark) document.documentElement.dataset.theme = "dark";
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../../assets/css/tokens.css">
+  <style>
+    /* 版面見 DESIGN.md「工具頁：參數等化器」：一條路往下（聲音來源 → 播放 → 時域 → 頻譜 → EQ），不用卡片；
+       三張圖各一個縱軸、各一條資料；顏色只有文字色與 accent（accent 是「正在聽的聲音」與 EQ） */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #1c1c1e; --surface: #26262a; --surface-soft: #2f2f34; --text: #f0f0f0; --muted: #9a9a9e;
+      --border: #3d3d42; --accent: #5fb3f7; --accent-strong: #8fcdfb; --accent-soft: #1e3a4d; --danger: #ff8a80;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; }
+    main { max-width: 64rem; margin: 0 auto; padding: var(--space-4) 16px var(--space-8); }
+    .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: .875rem; text-decoration: none; }
+    .back:hover { color: var(--accent-strong); }
+    h1 { margin: var(--space-3) 0 0; font-size: var(--font-display); line-height: var(--leading-display); letter-spacing: -.02em; }
+    .en { margin-left: .4rem; color: var(--muted); font-size: .45em; font-weight: 500; letter-spacing: 0; }
+    .lead { margin: var(--space-2) 0 0; color: var(--muted); max-width: 40em; }
+    .muted { color: var(--muted); }
+    .num { font-variant-numeric: tabular-nums; }
+    section { margin-top: var(--space-6); }
+    h2 { margin: 0; font-size: 1.125rem; font-weight: 700; }
+    .caption { margin: 0 0 var(--space-2); color: var(--muted); font-size: .8125rem; }
+
+    /* 文字按鈕與分段選擇：選中的用文字色＋底線（跟主站課程分頁一樣） */
+    .text-button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none;
+      color: var(--accent-strong); font: inherit; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .seg { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
+    .seg button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+    .seg button[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--text); }
+    .seg.small button { min-height: 36px; font-size: .875rem; }
+    button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    select { min-height: 44px; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; max-width: 100%; }
+
+    /* 滑桿列：名稱｜滑桿｜數值 */
+    .field { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 4.6rem; align-items: center; column-gap: var(--space-3); min-height: 40px; }
+    .field label { color: var(--muted); font-size: .875rem; }
+    .field output { text-align: right; font-size: .9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; min-height: 32px; margin: 0; accent-color: var(--accent-strong); }
+    input[type="range"]:disabled { opacity: .35; }
+    .hint { margin: var(--space-2) 0 0; color: var(--muted); font-size: .875rem; max-width: 40em; }
+
+    .source-body { margin-top: var(--space-3); display: grid; gap: var(--space-1); max-width: 36rem; }
+    .transport { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-5); }
+    .play { display: inline-grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--accent-strong); color: var(--bg); cursor: pointer; flex: none; }
+    .play svg { width: 22px; height: 22px; }
+    .play:active { transform: scale(.96); }
+    @media (prefers-reduced-motion: reduce) { .play:active { transform: none; } }
+    .transport .field { flex: 1 1 16rem; max-width: 24rem; }
+    .seek { flex: 1 1 18rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: center; }
+    .warn { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .8125rem; }
+
+    /* 圖 */
+    .chart { position: relative; }
+    .chart canvas { display: block; width: 100%; border-radius: 6px; background: var(--surface); }
+    #scope { height: 120px; }
+    #spectrum { height: 230px; }
+    #curve { height: 170px; touch-action: none; cursor: crosshair; }
+    .tooltip { position: absolute; z-index: 2; pointer-events: none; padding: .3rem .55rem; border-radius: 6px; background: var(--text); color: var(--bg);
+      font-size: .8125rem; line-height: 1.4; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
+    .chart-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-5); margin-top: var(--space-2); font-size: .875rem; }
+    .chart-tools .label { color: var(--muted); }
+
+    /* 五段 EQ */
+    .eq-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-top: var(--space-2); }
+    .preset-desc { margin: var(--space-1) 0 0; color: var(--muted); font-size: .875rem; min-height: 1.4em; }
+    .bands { display: grid; gap: var(--space-5) var(--space-6); margin-top: var(--space-5); }
+    @media (min-width: 720px) { .bands { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1000px) { .bands { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); }
+      .bands .field { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+      .bands .field input { grid-column: 1 / -1; grid-row: 2; } }
+    .band-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-3); }
+    .band-name { font-weight: 700; }
+    .band-region { color: var(--muted); font-size: .8125rem; }
+    .band .solo { min-height: 40px; font-size: .875rem; }
+    .band .solo[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent-strong); }
+    .sources { margin-top: var(--space-7); color: var(--muted); font-size: .8125rem; }
+  </style>
 </head>
 <body>
+  <main>
+    <a class="back" href="../../../#tools">← 其他工具</a>
+    <h1>參數等化器<span class="en">Parametric EQ</span></h1>
+    <p class="lead">聽聽看每個頻率是什麼聲音。同一段聲音，上面看它隨時間的波形，下面看它由哪些頻率組成，再用等化器調整各個頻率的大小。</p>
 
-    <div class="app-wrapper">
-        <header class="topbar">
-            <div class="brand">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-                    <path d="M6 4v4" />
-                    <path d="M6 12v8" />
-                    <path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-                    <path d="M12 4v10" />
-                    <path d="M12 18v2" />
-                    <path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-                    <path d="M18 4v1" />
-                    <path d="M18 9v11" />
-                </svg>
-                Parametric EQ
-            </div>
-        </header>
+    <section aria-labelledby="h-source">
+      <h2 id="h-source">聲音</h2>
+      <div class="seg" role="group" aria-label="聲音來源" id="source-tabs">
+        <button type="button" data-source="gen" aria-pressed="true">訊號產生器</button>
+        <button type="button" data-source="rec" aria-pressed="false">範例錄音</button>
+        <button type="button" data-source="file" aria-pressed="false">我的檔案</button>
+      </div>
 
-        <div class="container">
+      <div class="source-body" id="gen-panel">
+        <div class="field"><label for="wave">波形</label><select id="wave" style="grid-column: 2 / -1"></select></div>
+        <div class="field" id="row-freq"><label for="gen-freq">頻率</label><input id="gen-freq" type="range" min="0" max="1000" step="any"><output id="gen-freq-v" for="gen-freq"></output></div>
+        <div class="field" id="row-terms"><label for="gen-terms">諧波項數</label><input id="gen-terms" type="range" min="1" max="40" step="1" value="5"><output id="gen-terms-v" for="gen-terms"></output></div>
+        <div class="field" id="row-beat"><label for="gen-beat">頻率差 Δf</label><input id="gen-beat" type="range" min="0.5" max="20" step="0.5" value="3"><output id="gen-beat-v" for="gen-beat"></output></div>
+        <p class="hint" id="wave-hint"></p>
+      </div>
+      <div class="source-body" id="rec-panel" hidden>
+        <div class="field"><label for="sample">錄音</label><select id="sample" style="grid-column: 2 / -1"></select></div>
+      </div>
+      <div class="source-body" id="file-panel" hidden>
+        <div><button type="button" class="text-button" id="pick-file">選擇電腦或手機裡的音訊檔…</button><input type="file" id="file" accept="audio/*" hidden></div>
+        <p class="hint" id="file-name">檔案只在這個瀏覽器裡播放，不會上傳。</p>
+      </div>
 
-            <!-- 頂部工具列：載入音軌、播放／波形、Preview/Reset/Scale -->
-            <div class="transport-bar">
-                <div class="transport-left">
-                    <div class="audio-dropdown-container" id="audioDropdownContainer">
-                        <button class="btn-load" id="audioDropdownBtn">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                                <polyline points="17 8 12 3 7 8"/>
-                                <line x1="12" y1="3" x2="12" y2="15"/>
-                            </svg>
-                            載入音軌 ▾
-                        </button>
-                        <div class="audio-dropdown-list" id="audioDropdownList">
-                            <!-- 本機上傳 -->
-                            <label for="audioFile" class="audio-dropdown-item allow-select">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                    <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                    <path d="M12 11v6" />
-                                    <path d="M9.5 13.5l2.5 -2.5l2.5 2.5" />
-                                </svg>
-                                上傳本機檔案...
-                            </label>
-                            <div class="audio-dropdown-divider"></div>
-                            <!-- JS 動態生成的 sample 列表容器 -->
-                            <div id="sampleListContainer">
-                                <div class="audio-dropdown-item" style="color:var(--text-muted); font-size: var(--font-xs); pointer-events:none;">讀取 sample 資料夾中...</div>
-                            </div>
-                        </div>
-                    </div>
-                    <input type="file" id="audioFile" accept="audio/*" hidden />
-                </div>
+      <div class="transport">
+        <button type="button" class="play" id="play" aria-label="播放"></button>
+        <div class="seek" id="seek-row" hidden><input id="seek" type="range" min="0" max="1" step="any" value="0" aria-label="播放位置"><span class="num muted" id="time">0:00 / 0:00</span></div>
+        <div class="field"><label for="volume">音量</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.4"><output id="volume-v" for="volume"></output></div>
+        <p class="warn">戴耳機時先把音量調小；高頻與噪音聽起來會比想像中大聲。</p>
+      </div>
+    </section>
 
-                <div class="transport-center">
-                    <button id="playPauseBtn" class="play-btn" disabled>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                    </button>
+    <section aria-labelledby="h-scope">
+      <h2 id="h-scope">時域：波形</h2>
+      <p class="caption" id="scope-caption">橫軸是時間，縱軸是振幅。</p>
+      <div class="chart"><canvas id="scope" role="img" aria-label="聲音的波形"></canvas></div>
+    </section>
 
-                    <div class="track-info">
-                        <div class="track-meta">
-                            <span id="trackName" class="track-name">尚未載入音頻檔案...</span>
-                            <div class="time-display">
-                                <span id="currentTime">00:00</span> / <span id="duration">00:00</span>
-                            </div>
-                        </div>
-
-                        <div class="waveform-wrapper" id="waveformWrapper">
-                            <canvas id="waveformCanvas" class="waveform-canvas"></canvas>
-                            <div class="waveform-loading" id="waveformLoading">等待音軌...</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="transport-right">
-                    <div class="btn-group">
-                        <button id="previewBtn" class="control-btn btn-preview">Preview</button>
-                        <button id="resetBtn" class="control-btn btn-reset">Reset</button>
-                    </div>
-                    <button id="scaleBtn" class="control-btn btn-scale">Scale: Log</button>
-                </div>
-            </div>
-
-            <audio id="audioPlayer" hidden></audio>
-
-            <!-- 即時頻譜／EQ 曲線面板 -->
-            <div class="spectrum-panel">
-                <canvas id="spectrumCanvas"></canvas>
-                <div id="canvasOverlay" class="canvas-overlay">
-                    等待音訊輸入...
-                </div>
-            </div>
-
-            <!-- 底部：左側預設選單 + 右側旋鈕面板 -->
-            <div class="eq-panel">
-                <div class="preset-sidebar">
-                    <div class="preset-title">Presets</div>
-
-                    <div class="custom-dropdown-container" id="presetDropdownContainer">
-                        <div class="custom-dropdown-selected" id="presetDropdownSelected">手動調整中...</div>
-                        <div class="custom-dropdown-list" id="presetDropdownList">
-                            <!-- JS 動態生成下拉選項 -->
-                        </div>
-                    </div>
-
-                    <div class="preset-desc-box" id="presetDesc">
-                        從上方選單載入 EQ 經典設定
-                    </div>
-                </div>
-
-                <!-- 右側旋鈕操作介面區塊 -->
-                <div class="eq-layout" id="eqContainer">
-                    <!-- 透過 JS 渲染 5 個 PEQ 控制面板 (旋鈕) -->
-                </div>
-            </div>
-
+    <section aria-labelledby="h-spectrum">
+      <h2 id="h-spectrum">頻域：頻譜</h2>
+      <p class="caption">橫軸是頻率，縱軸是這個頻率的相對音量（dB）。量的是經過等化器之後的聲音。</p>
+      <div class="chart" id="spectrum-box"><canvas id="spectrum" role="img" aria-label="即時頻譜"></canvas><div class="tooltip" id="tooltip" hidden></div></div>
+      <div class="chart-tools">
+        <span class="label">FFT 長度 N</span>
+        <div class="seg small" role="group" aria-label="FFT 長度" id="fft-size">
+          <button type="button" data-fft="512" aria-pressed="false">512</button>
+          <button type="button" data-fft="2048" aria-pressed="false">2048</button>
+          <button type="button" data-fft="16384" aria-pressed="true">16384</button>
         </div>
-    </div>
-    <script src="assets/js/main.js"></script>
+        <span class="num" id="resolution"></span>
+        <span class="label">刻度</span>
+        <div class="seg small" role="group" aria-label="頻率刻度" id="scale">
+          <button type="button" data-log="1" aria-pressed="true">對數（像耳朵）</button>
+          <button type="button" data-log="0" aria-pressed="false">線性（像 FFT）</button>
+        </div>
+      </div>
+      <p class="hint">N 越大，頻率分得越細（Δf 越小），但每次要等更長的一段聲音，畫面反應比較慢。用正弦波切換 N，看那根線變粗或變細。</p>
+    </section>
+
+    <section aria-labelledby="h-eq">
+      <h2 id="h-eq">等化器</h2>
+      <p class="caption">縱軸是增益（dB）：往上是放大、往下是減弱。拖曳圓點可以調頻率和增益。</p>
+      <div class="chart"><canvas id="curve" tabindex="-1" role="img" aria-label="等化器曲線"></canvas></div>
+      <div class="eq-tools">
+        <div class="seg" role="group" aria-label="比較" id="bypass">
+          <button type="button" data-bypass="0" aria-pressed="true">聽等化後</button>
+          <button type="button" data-bypass="1" aria-pressed="false">聽原音</button>
+        </div>
+        <select id="preset" aria-label="預設音色"></select>
+        <button type="button" class="text-button" id="reset">全部歸零</button>
+      </div>
+      <p class="preset-desc" id="preset-desc"></p>
+      <div class="bands" id="bands"></div>
+    </section>
+
+    <p class="sources">範例錄音：EBU SQAM 測試音源；鋼琴由程式合成。訊號產生器的聲音都是瀏覽器即時產生的。</p>
+  </main>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
