@@ -109,6 +109,24 @@ entries/
 
 可從 `templates/entry.meta.template.json` 複製。
 
+### 學期曆（`entries/tools/semester-calendar/`）
+
+輸入每週的課，在瀏覽器裡產生 A4 橫向的學期曆 PDF；課表只存在使用者自己的瀏覽器。頁面上的「備份課表」「讀入備份」存的是跟 Python 版 `schedule_data.json` 同格式的 JSON，兩邊可以互相讀。頁面上不放給開發者看的說明（見 DESIGN.md）。
+
+- 網址：`https://bambooooo-rat.github.io/bambook/entries/tools/semester-calendar/`（從頁尾「其他工具」進入）。
+- 沿用 Python 版的課表：按頁面最下面的「讀入備份」，選 `X:\30_academics\師大課表\semister-schedule\schedule_data.json`。
+- 換裝置或清除瀏覽資料前先按「備份課表」，不然課表會不見。
+- 字型是粉圓，外觀跟 Python 版（文鼎）不同；線條與位置相同。
+
+- 版面規則以 Python 版 `X:\30_academics\師大課表\semister-schedule\pdf_builder.py` 為標準答案（規則說明在那個檔案開頭）。`layout.js` 是它的逐行移植，只算座標；`app.js` 用同一份座標畫 SVG 預覽和 PDF（pdf-lib＋fontkit）。
+- **改版面規則的順序**：先改 Python 版 → 在 semister-schedule 資料夾重新產生標準答案 → 改 `layout.js` → `.venv\Scripts\python -m pytest tests` 全過。產生標準答案：
+  ```powershell
+  .venv\Scripts\python.exe export_layout_fixture.py X:\web\bambook\entries\tools\semester-calendar\fonts\jf-openhuninn-2.1.ttf X:\web\bambook\tests\fixtures\semester-calendar.json
+  ```
+  `tests/fixtures/semester-calendar.json` 不要手改。`tests/test_semester_calendar.py` 用 Node 跑 `layout.js`，每條線、每段文字跟標準答案比對，誤差要小於 0.01pt（沒有 Node 時跳過）。
+- 字型是 jf open 粉圓 2.1（SIL OFL 1.1，授權全文 `fonts/OFL.txt` 要跟字型放在一起）。PDF 嵌入整套字型（約 3MB）：pdf-lib 對這套字型做子集時會漏字。
+- 測試案例只用虛構課名，頁面原始碼也不能內建真實課表（測試會檢查）。
+
 ## 發布（commit 時自動建索引）
 
 GitHub Pages 不能讓瀏覽器即時掃描資料夾，所以網站讀的是 `site-manifest.json` 這個索引，另外每篇文章、每門課程都有一個短網址頁面（`a/<代號>/`、`c/<課程>/`）。這些都由 `tools/build-index.py` 產生，**不需要手動執行**：
@@ -117,7 +135,7 @@ GitHub Pages 不能讓瀏覽器即時掃描資料夾，所以網站讀的是 `si
   ```powershell
   git config core.hooksPath scripts/hooks
   ```
-  之後用 GitHub Desktop 按 Commit 時，`scripts/hooks/pre-commit` 會自動建索引、產生短網址頁面、驗證內容，並把產生的檔案加進同一個 commit。驗證有 ERROR 時會擋下 commit，GitHub Desktop 會顯示原因。
+  之後用 GitHub Desktop 按 Commit 時，`scripts/hooks/pre-commit` 會自動建索引、產生短網址頁面、驗證內容、跑測試（`tests/`），並把產生的檔案加進同一個 commit。驗證有 ERROR 或測試沒過時會擋下 commit，GitHub Desktop 會顯示原因。hook 優先用專案的 `.venv`；沒有 `.venv`、PATH 上的 python 又沒裝 pytest 時，只跳過測試，不擋 commit。
 - **不開 GitHub Desktop 時**：雙擊 `發布.bat`，輸入這次改了什麼，會自動建索引、驗證、commit、push。
 - 真的需要跳過檢查：`git commit --no-verify`。
 
@@ -143,12 +161,19 @@ python tools/validate-content.py
 ## 測試
 
 ```powershell
-python -m pytest tests
+.venv\Scripts\python -m pytest tests
 ```
 
-其中 `test_unused_code.py` 檢查 `site.css` 的每個 class、`site.js` 的每個函式與圖示都有地方用到：改版拿掉舊畫面後，它會列出跟著要刪的樣式。
+commit 時 hook 也會自動跑一次（見「發布」）。其中 `test_pre_commit_hook.py` 檢查 hook 本身：用 `.venv`、測試沒過會擋下 commit。 `test_unused_code.py` 檢查 `site.css` 的每個 class、`site.js` 的每個函式與圖示都有地方用到：改版拿掉舊畫面後，它會列出跟著要刪的樣式。
 
-瀏覽器端的測試（需要 Node 與 Playwright）：先 `python -m http.server 8001`，再 `node tests/test_site_routes.mjs http://127.0.0.1:8001/`。涵蓋短網址、首頁焦點研討、課程時間軸的收合、小考開放時間、深淺色跟隨系統。
+瀏覽器端的測試（需要 Node 與 Playwright）：先 `.venv\Scripts\python -m http.server 8001`，再 `node tests/test_site_routes.mjs http://127.0.0.1:8001/`。第一次在新電腦要先在 bambook 資料夾裝 Playwright（`node_modules/` 已在 .gitignore，`--no-save` 不會產生 `package.json`）：
+
+```powershell
+npm install --no-save playwright
+npx playwright install chromium
+```
+
+瀏覽器測試涵蓋短網址、首頁焦點研討、課程時間軸的收合、小考開放時間、深淺色跟隨系統。
 
 想看某個時間點的網站長什麼樣子（例如檢查小考解答何時出現），在網址的 `#` 前面加 `?now=`：`http://127.0.0.1:8001/?now=2026-12-09T20:31#materials=微積分乙`。只影響你自己的瀏覽器，不會改到網站。
 

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>學期曆 | Bambook</title>
+  <meta name="description" content="輸入每週的課，產生 A4 橫向、一週一列的學期曆 PDF。" />
+  <link rel="icon" type="image/svg+xml" href="../../../assets/icons/bambook.svg">
+  <!-- 深淺色跟主站相同：手動選過就照選擇（bambook-theme），沒選過就跟隨系統 -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("bambook-theme"); } catch (error) {}
+      var dark = saved ? saved === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      if (dark) document.documentElement.dataset.theme = "dark";
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../../assets/css/tokens.css">
+  <style>
+    /* 版面規則照 DESIGN.md：不用卡片；層級靠間距、muted 說明文字、字級字重；按鈕是文字按鈕、點擊範圍 40px 以上 */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #1c1c1e; --surface: #26262a; --surface-soft: #2f2f34; --text: #f0f0f0; --muted: #9a9a9e;
+      --border: #3d3d42; --accent: #5fb3f7; --accent-strong: #8fcdfb; --accent-soft: #1e3a4d; --danger: #ff8a80;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; } /* 下面的 input 樣式設了 display: block，不能讓它蓋掉 hidden */
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; }
+    main { max-width: 64rem; margin: 0 auto; padding: var(--space-4) 16px var(--space-8); }
+    a { color: var(--accent-strong); }
+    .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: .875rem; text-decoration: none; }
+    .back:hover { color: var(--accent-strong); }
+    h1 { margin: var(--space-3) 0 var(--space-1); font-size: var(--font-display); line-height: var(--leading-display); letter-spacing: -.02em; }
+    .lead { margin: 0; color: var(--muted); }
+    /* 一條路走到底：學期 → 每天的課 → 預覽 → 下載。不放區塊小標，組與組之間用 32px 間距分開 */
+    .step { margin-top: var(--space-6); }
+    .hint { display: block; margin: var(--space-1) 0 0; color: var(--muted); font-size: .8125rem; font-weight: 400; }
+
+    /* 手機：學期、週數同一列，開學日獨佔一列；640px 以上三個並排、靠左 */
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+    .field-start { grid-column: 1 / -1; grid-row: 2; }
+    @media (min-width: 640px) {
+      .fields { grid-template-columns: 9rem 13rem 7rem; }
+      .field-start { grid-column: auto; grid-row: auto; }
+    }
+    label { display: block; font-size: .875rem; font-weight: 600; }
+    input, textarea {
+      display: block; width: 100%; margin-top: var(--space-1); padding: .55rem .7rem; min-height: 44px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text);
+      font: inherit; font-size: 1rem; }
+    textarea { min-height: 5.75rem; resize: vertical; line-height: 1.5; }
+    input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+    .monday { color: var(--accent-strong); }
+
+    .days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+    @media (min-width: 640px) { .days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 960px) { .days { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+
+    .download { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); margin-top: var(--space-2); }
+    .backup { margin-top: var(--space-6); color: var(--muted); font-size: .875rem; }
+    .backup p { margin: 0; }
+    .backup-actions { display: flex; flex-wrap: wrap; column-gap: var(--space-5); }
+    .text-button {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none;
+      color: var(--accent-strong); font: inherit; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .text-button.is-primary { font-size: 1.0625rem; font-weight: 700; }
+    .text-button:disabled { color: var(--muted); cursor: default; opacity: .7; }
+    @media (hover: hover) and (pointer: fine) { .text-button:not(:disabled):hover { text-decoration: underline; text-underline-offset: 3px; } }
+    .text-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .status { margin: 0; color: var(--muted); font-size: .875rem; }
+    .status.is-error { color: var(--danger); }
+
+    /* 預覽是一張紙：深色模式也保持白紙，跟印出來的 PDF 一樣 */
+    .paper { overflow: hidden; border: 1px solid var(--border); border-radius: 4px; background: #fff; }
+    .paper svg { display: block; width: 100%; height: auto; }
+    .paper-empty { display: grid; place-items: center; aspect-ratio: 841.89 / 595.28; color: #666; font-size: .875rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../../../#tools">← 其他工具</a>
+    <h1>學期曆</h1>
+    <p class="lead">填好每天的課，下載可以直接印出來的學期曆。</p>
+
+    <div class="step fields">
+      <label>學期<input id="semester-code" type="text" placeholder="115-1" autocomplete="off"></label>
+      <label class="field-start">開學日<input id="start-date" type="date" aria-describedby="monday-hint">
+        <span class="hint" id="monday-hint" aria-live="polite"></span></label>
+      <label>週數<input id="weeks" type="number" min="1" max="30" step="1" inputmode="numeric"></label>
+    </div>
+
+    <div class="step days" id="days"></div>
+
+    <div class="step">
+      <div class="paper" id="preview"><div class="paper-empty">準備預覽中…</div></div>
+      <div class="download">
+        <button type="button" class="text-button is-primary" id="download-pdf" disabled>下載 PDF</button>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </div>
+
+    <div class="backup">
+      <p>課表只存在這台裝置。換裝置或清除瀏覽資料前，先備份。</p>
+      <div class="backup-actions">
+        <button type="button" class="text-button" id="export-json">備份課表</button>
+        <button type="button" class="text-button" id="import-json">讀入備份</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -15,9 +15,9 @@ set "MSG="
 set /p "MSG=這次改了什麼（直接按 Enter 用「更新內容」）："
 if "%MSG%"=="" set "MSG=更新內容"
 
-python tools\build-index.py
+".venv\Scripts\python.exe" tools\build-index.py
 if errorlevel 1 goto failed
-python tools\validate-content.py
+".venv\Scripts\python.exe" tools\validate-content.py
 if errorlevel 1 goto failed
 
 git add -A

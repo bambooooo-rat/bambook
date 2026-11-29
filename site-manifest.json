@@ -856,6 +856,26 @@
       "order": 40
     },
     {
+      "id": "semester-calendar",
+      "type": "tool",
+      "path": "entries/tools/semester-calendar/",
+      "title": "學期曆",
+      "date": "2026-11-30",
+      "status": "active",
+      "visibility": "public",
+      "description": "輸入每週的課，產生 A4 橫向、一週一列的學期曆 PDF。資料只存在自己的瀏覽器。",
+      "summary": "輸入每週的課，產生 A4 橫向、一週一列的學期曆 PDF。資料只存在自己的瀏覽器。",
+      "tags": [
+        "NTNU",
+        "課表",
+        "PDF"
+      ],
+      "thumbnail": "",
+      "action": "開啟頁面 →",
+      "icon": "↗",
+      "order": null
+    },
+    {
       "id": "truefalse-board",
       "type": "tool",
       "path": "entries/tools/truefalse-board/",
