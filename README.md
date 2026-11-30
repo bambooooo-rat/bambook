@@ -120,9 +120,24 @@ entries/
 
 SU 自己設計的教具（面積、截面法、圓盤／圓環法、剝殼法、弧長、旋轉體表面積），原檔在 `X:\30_academics\NTNU\1151_課輔社群_微積分乙\教材\積分應用立體教具.html`。
 
-- bambook 的 `index.html` 是原檔加上：`<!DOCTYPE html>`、網頁標題「積分應用立體教具 | Bambook」、bambook 圖示、左上角「← 其他工具」。其餘照原樣。
-- **之後要改，直接改 bambook 這份**；如果是在原檔改完再複製過來，要重新加上面那幾行（`tests/test_integral_applications.py` 會檢查返回連結與標題）。
-- 外部套件：three.js r128、OrbitControls（three@0.128.0）、math.js 11.8.0，都是固定版本。
+- bambook 的 `index.html` 是原檔加上：`<!DOCTYPE html>`、網頁標題「積分應用立體教具 | Bambook」、bambook 圖示、左上角「← 其他工具」。
+- 數學式用 KaTeX 排版（2026-11-30，SU 要求）：
+  - 例題的式子寫成 LaTeX（`formula`）。
+  - 精確值寫在 `exactTex`。
+  - 說明文字（`note`、`tip`）裡的數學用 `$…$` 包起來。
+  - 自訂函數直接用標準 LaTeX 輸入（2026-11-30，SU 要求）：
+    - `latex-input.js` 把 LaTeX 換成 math.js 的式子，交給 math.js 計算。
+    - 畫面上的式子框直接顯示輸入的 LaTeX。
+    - 認得的寫法：`^`（沒有大括號只吃一個字元，`x^23` 是 x²·3）、`\frac`／`\dfrac`、`\sqrt{}`、`\sqrt[n]{}`、`\sin \cos \tan \sec \csc \cot`、`\arcsin \arccos \arctan`、`\ln`、`\log`（以 10 為底）、`\log_b`、`\exp`、`\pi`、`e`、`\cdot`、`\times`、`\left( \right)`、`|x|`、省略乘號。
+    - `\sin 2x` 是 sin(2x)；`\sin x\cos x` 是兩個函數相乘。
+    - 範圍與旋轉軸也用 LaTeX。
+    - 舊的 math.js 寫法存檔（localStorage `i3d-custom`）不再讀，改存 `i3d-custom-tex`。
+    - 寫法的測試在 `tests/test_integral_applications.py`，用 `tests/latex_input_check.cjs` 求值；要加新寫法，先在 `LATEX_CASES` 加一列。
+  - 例題名稱在下拉選單裡，選單不能排版，維持一般文字。
+  - 在 JS 字串裡反斜線要寫兩個（`\\frac`）。
+  - 說明文字是單引號字串，導數撇號寫 `^{\\prime}`，不要寫 `'`。
+- **之後要改，直接改 bambook 這份**。原檔還是舊的 Unicode 式子：如果在原檔改完再整份複製過來，KaTeX 會被蓋掉，`tests/test_integral_applications.py` 會失敗提醒（它也檢查返回連結與標題）。
+- 外部套件：three.js r128、OrbitControls（three@0.128.0）、math.js 11.8.0、KaTeX 0.17.0（跟主站同版），都是固定版本。
 
 ### GeoMaster（`entries/tools/geomaster/`）
 

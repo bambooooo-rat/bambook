@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
 <style>
 /* 版面概念：Apple 產品頁的亮色版面。置中大標題、頂端半透明分段控制，繪圖台與控制面板是白色圓角卡片。只用亮色主題。 */
 :root {
@@ -75,7 +76,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; al
 .lbl, .field > label { font-size: .82rem; color: var(--muted); font-weight: 500; }
 select, input[type=text] { font: inherit; font-size: .95rem; padding: 8px 12px; border: 1px solid transparent; border-radius: 10px; background: var(--fill); color: var(--ink); width: 100%; min-width: 0; transition: border-color 200ms ease, background-color 200ms ease; }
 select { appearance: none; -webkit-appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
-input[type=text] { font-family: var(--font-math); font-size: 1.05rem; }
+input[type=text] { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .95rem; }
 input[type=text]:focus { background: #fff; border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(0,113,227,.18); }
 input[aria-invalid="true"] { border-color: var(--danger); background: var(--danger-bg); }
 .row { display: flex; align-items: center; gap: 12px; }
@@ -96,16 +97,22 @@ input[aria-invalid="true"] { border-color: var(--danger); background: var(--dang
 .spec .pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; }
 .spec .pair span { color: var(--muted); font-size: .84rem; }
 .spec .pair .btn { grid-column: 1 / -1; justify-self: end; }
+/* 範圍要放得下 -\sqrt{3} 這類 LaTeX：標籤在上一行，兩個輸入框用整列寬度 */
+.spec .cell.range > .pair { grid-column: 1 / -1; }
 .spec .axis { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
 .spec .axis span { font-family: var(--font-math); font-style: italic; }
 .msg { margin: 0; font-size: .84rem; color: var(--muted); }
 .msg:empty { display: none; }
 .msg.err { color: var(--danger); background: var(--danger-bg); padding: 8px 12px; border-radius: 10px; }
-.help { margin: 0; font-size: .8rem; color: var(--muted); }
-.help code { font-family: var(--font-math); font-size: .95rem; color: var(--ink); }
+.help { margin: 0; padding-left: 1.1em; font-size: .8rem; color: var(--muted); display: grid; gap: 4px; }
+.help code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92em; color: var(--ink); }
 
 .formula { font-family: var(--font-math); font-size: 1.15rem; padding: 12px 14px; background: var(--fill); border-radius: 12px; overflow-x: auto; white-space: nowrap; }
-.formula sub, .formula sup { font-size: .66em; }
+.formula .katex { font-size: 1.05em; }
+.note .katex, .tip .katex { font-size: 1.08em; }
+.readout dd .katex { font-size: 1.12em; }
+.val .katex { font-size: 1.1em; }
+.m { white-space: nowrap; }
 .note { font-size: .9rem; margin: 0; color: var(--muted); }
 .readout { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; border-top: 1px solid var(--rule); padding-top: 14px; align-items: baseline; }
 .readout dt { color: var(--muted); font-size: .88rem; }
@@ -163,14 +170,14 @@ input[aria-invalid="true"] { border-color: var(--danger); background: var(--dang
             <button type="button" data-v="y" aria-pressed="false"></button>
           </div>
         </div>
-        <div class="cell"><label for="c-f" id="c-f-l"></label><input id="c-f" type="text" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
-        <div class="cell" id="c-g-row"><label for="c-g" id="c-g-l"></label><input id="c-g" type="text" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
-        <div class="cell">
+        <div class="cell"><label for="c-f" id="c-f-l"></label><input id="c-f" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></div>
+        <div class="cell" id="c-g-row"><label for="c-g" id="c-g-l"></label><input id="c-g" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></div>
+        <div class="cell range">
           <label for="c-a" id="c-ab-l">範圍</label>
           <div class="pair">
-            <input id="c-a" type="text" spellcheck="false" autocomplete="off" aria-label="下限">
+            <input id="c-a" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="下限">
             <span>到</span>
-            <input id="c-b" type="text" spellcheck="false" autocomplete="off" aria-label="上限">
+            <input id="c-b" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="上限">
             <button class="btn quiet" id="c-roots" type="button">找交點</button>
           </div>
         </div>
@@ -183,7 +190,7 @@ input[aria-invalid="true"] { border-color: var(--danger); background: var(--dang
         </div>
         <div class="cell" id="c-k-row">
           <label for="c-k">旋轉軸</label>
-          <div class="axis"><span id="c-k-l">y =</span><input id="c-k" type="text" spellcheck="false" autocomplete="off"></div>
+          <div class="axis"><span id="c-k-l">y =</span><input id="c-k" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></div>
         </div>
         <div class="cell" id="c-shape-row">
           <label for="c-shape">截面形狀</label>
@@ -194,7 +201,15 @@ input[aria-invalid="true"] { border-color: var(--danger); background: var(--dang
           </select>
         </div>
         <p class="msg" id="c-msg" role="status"></p>
-        <p class="help">可用 <code>sqrt</code>、<code>sin</code>、<code>cos</code>、<code>tan</code>、<code>exp</code>、<code>ln</code>、<code>pi</code>、<code>e</code>，例如 <code>2x^2 - x^3</code>。</p>
+        <ul class="help">
+          <li>次方：<code>x^2</code>、<code>e^{-x}</code>（超過一個字要加大括號）</li>
+          <li>分數：<code>\frac{1}{2}</code>、<code>\frac{x+1}{x-1}</code></li>
+          <li>根號：<code>\sqrt{x}</code>、<code>\sqrt[3]{x}</code></li>
+          <li>函數：<code>\sin x</code>、<code>\cos(2x)</code>、<code>\ln x</code></li>
+          <li>常數：<code>\pi</code>、<code>e</code></li>
+          <li>乘號可省略：<code>2x</code>、<code>x\sin x</code></li>
+          <li>範圍和旋轉軸也這樣寫，例如 <code>-\sqrt{3}</code>、<code>\frac{\pi}{2}</code></li>
+        </ul>
       </fieldset>
 
       <div class="formula" id="formula"></div>
@@ -246,18 +261,41 @@ input[aria-invalid="true"] { border-color: var(--danger); background: var(--dang
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script src="latex-input.js"></script>
 <script>
 (() => {
 const TAU = Math.PI * 2;
 const $ = s => document.querySelector(s);
-const I = (lo, hi) => `∫<sub>${lo}</sub><sup>${hi}</sup>`;
+const I = (lo, hi) => `\\int_{${lo}}^{${hi}}`;
 const fmt = v => !isFinite(v) ? '—' : Math.abs(v) >= 1000 ? v.toFixed(1) : Math.abs(v) >= 100 ? v.toFixed(2) : v.toFixed(4);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lin = (a, b, n) => Array.from({ length: n + 1 }, (_, k) => a + (b - a) * k / n);
 const AREA = { square: s => s*s, semi: s => Math.PI*s*s/8, tri: s => Math.sqrt(3)/4*s*s };
-const SHAPE_TXT = { square: 'A = s²', semi: 'A = (π/8)s²', tri: 'A = (√3/4)s²' };
+const SHAPE_TXT = { square: 'A = s^2', semi: 'A = \\frac{\\pi}{8}s^2', tri: 'A = \\frac{\\sqrt{3}}{4}s^2' };
 const MJ = window.math || null;
 if (MJ) { try { MJ.import({ ln: x => Math.log(x) }, { override: true }); } catch (e) {} }
+/* 數學式用 KaTeX 排版：tex() 放整條式子，mixed() 放夾在文字裡的 $…$ */
+const KX = window.katex || null;
+const kx = s => KX ? KX.renderToString(s, { throwOnError: false }) : esc(s);
+/* 長式子在手機上縮小字級到放得下為止（最小 70%），不用左右捲 */
+const fit = el => { el.style.fontSize = ''; const base = parseFloat(getComputedStyle(el).fontSize); for (let k = 1; el.scrollWidth > el.clientWidth + 1 && k > 0.7; ) { k -= 0.05; el.style.fontSize = base * k + 'px'; } };
+/* 滑桿數值與結果數字也用 KaTeX；算不出來時顯示「—」 */
+const showNum = (el, s) => { if (s === '—') el.textContent = s; else el.innerHTML = kx(String(s)); };
+const tex = (el, s) => { el.innerHTML = s ? kx('\\displaystyle ' + s) : '&nbsp;'; fit(el); };
+/* 式子後面緊接的標點跟式子綁在一起，避免「，」掉到下一行開頭 */
+const mixed = (el, s) => {
+  const parts = String(s || '').split(/\$([^$]*)\$/);
+  el.innerHTML = parts.map((part, i) => {
+    if (i % 2 === 0) return esc(i > 0 ? part.replace(/^[，。；：、）]/, '') : part);
+    const p = (parts[i + 1] || '').match(/^[，。；：、）]/);
+    return `<span class="m">${kx(part)}${p ? p[0] : ''}</span>`;
+  }).join('');
+};
+/* 自訂函數用標準 LaTeX 輸入（latex-input.js 轉成 math.js 再算）；畫面上的式子直接用輸入的 LaTeX */
+const LI = window.LatexInput || null;
+const fromTex = (str, field, what) => { if (!LI) throw { field, msg: '輸入解析器沒有載入，請重新整理。' }; try { return LI.latexToMath(str); } catch (e) { throw { field, msg: `${what}「${str}」：${e.message}。` }; } };
+const showTex = s => String(s).replace(/−/g, '-').trim();
 
 /* ---------------- 題目資料：Handout6 例題（精確值已用 sympy 驗算） ----------------
    區域題：dir = 'x'（對 x 切）或 'y'（對 y 切），top/bot 是 u 處的上（右）、下（左）邊界
@@ -265,64 +303,64 @@ if (MJ) { try { MJ.import({ ln: x => Math.log(x) }, { override: true }); } catch
    旋轉軸：{ t: 'h' | 'v', k } 代表 y = k 或 x = k                                    */
 const TABS = {
   area: { title: '算面積', dim: 2, kind: 'region', rLabel: '長方形面積總和',
-    tip: '拉動切片數 n，看長方形面積的總和怎麼逼近真正的面積。左、右邊界各是一條完整的曲線時，改切水平長條（dy）。',
+    tip: '拉動切片數 $n$，看長方形面積的總和怎麼逼近真正的面積。左、右邊界各是一條完整的曲線時，改切水平長條（$dy$）。',
     ex: [
       { label: 'y = x² 與 y = 2x − x²', dir: 'x', lo: 0, hi: 1, top: x => 2*x - x*x, bot: x => x*x,
-        exact: 1/3, exactTxt: '1/3', formula: `A = ${I(0,1)} [(2x − x²) − x²] dx`, note: '高 = 上曲線 − 下曲線，底 = dx' },
+        exact: 1/3, exactTex: '\\frac{1}{3}', formula: `A = ${I(0,1)} \\left[(2x - x^2) - x^2\\right] dx`, note: '高 = 上曲線 − 下曲線，底 = $dx$' },
       { label: 'y² = 2x + 6 與 y = x − 1', dir: 'y', lo: -2, hi: 4, top: y => y + 1, bot: y => y*y/2 - 3,
-        exact: 18, exactTxt: '18', formula: `A = ${I('−2',4)} [(y + 1) − (½y² − 3)] dy`, note: '長 = 右曲線 − 左曲線，寬 = dy' } ],
-    custom: { dir: 'x', f: '7 - 2x^2', g: 'x^2 - 2', a: '-sqrt(3)', b: 'sqrt(3)', k: '0', axt: 'h', shape: 'square' },
+        exact: 18, exactTex: '18', formula: `A = ${I(-2,4)} \\left[(y + 1) - \\left(\\tfrac{1}{2}y^2 - 3\\right)\\right] dy`, note: '長 = 右曲線 − 左曲線，寬 = $dy$' } ],
+    custom: { dir: 'x', f: '7 - 2x^2', g: 'x^2 - 2', a: '-\\sqrt{3}', b: '\\sqrt{3}', k: '0', axt: 'h', shape: 'square' },
     customLabel: '自訂函數' },
   cross: { title: '截面法', dim: 3, kind: 'cross', rLabel: '薄片體積總和', noTheta: true,
     tip: '底面區域的每個 x 處都切出一片截面。拖動「截面位置」看截面大小怎麼變，體積 = 截面積 × 厚度的總和。',
     ex: [
       { label: '底面 y = x² 到 y = 1，截面為正方形', dir: 'x', lo: -1, hi: 1, top: () => 1, bot: x => x*x, shape: 'square',
-        exact: 16/15, exactTxt: '16/15', formula: `V = ${I('−1',1)} (1 − x²)² dx`, note: '邊長 s = 1 − x²，截面積 A(x) = s²' } ],
-    custom: { dir: 'x', f: '2sqrt(sin(x))', g: '0', a: '0', b: 'pi', k: '0', axt: 'h', shape: 'tri' },
+        exact: 16/15, exactTex: '\\frac{16}{15}', formula: `V = ${I(-1,1)} (1 - x^2)^2\\, dx`, note: '邊長 $s = 1 - x^2$，截面積 $A(x) = s^2$' } ],
+    custom: { dir: 'x', f: '2\\sqrt{\\sin x}', g: '0', a: '0', b: '\\pi', k: '0', axt: 'h', shape: 'tri' },
     customLabel: '自訂函數' },
   disk: { title: '圓盤／圓環法', dim: 3, kind: 'region', rLabel: '圓盤體積總和',
-    tip: '圓盤法是截面法的特例：垂直旋轉軸切一片，截面是圓盤；中間有洞就是圓環，A = π(R² − r²)。半徑一律是到旋轉軸的距離。',
+    tip: '圓盤法是截面法的特例：垂直旋轉軸切一片，截面是圓盤；中間有洞就是圓環，$A = \\pi(R^2 - r^2)$。半徑一律是到旋轉軸的距離。',
     ex: [
       { label: 'y = √x、y = 0、x = 4 繞 x 軸', dir: 'x', lo: 0, hi: 4, top: x => Math.sqrt(x), bot: () => 0, axis: { t: 'h', k: 0 },
-        exact: 8*Math.PI, exactTxt: '8π', formula: `V = ${I(0,4)} π(√x)² dx`, note: '圓盤：半徑 R = √x' },
+        exact: 8*Math.PI, exactTex: '8\\pi', formula: `V = ${I(0,4)} \\pi\\left(\\sqrt{x}\\right)^2 dx`, note: '圓盤：半徑 $R = \\sqrt{x}$' },
       { label: 'y = x 與 y = x² 繞 x 軸', dir: 'x', lo: 0, hi: 1, top: x => x, bot: x => x*x, axis: { t: 'h', k: 0 },
-        exact: 2*Math.PI/15, exactTxt: '2π/15', formula: `V = ${I(0,1)} π[x² − (x²)²] dx`, note: '圓環：外半徑 x，內半徑 x²' },
+        exact: 2*Math.PI/15, exactTex: '\\frac{2\\pi}{15}', formula: `V = ${I(0,1)} \\pi\\left[x^2 - (x^2)^2\\right] dx`, note: '圓環：外半徑 $x$，內半徑 $x^2$' },
       { label: 'y = x 與 y = x² 繞 y = 2', dir: 'x', lo: 0, hi: 1, top: x => x, bot: x => x*x, axis: { t: 'h', k: 2 },
-        exact: 8*Math.PI/15, exactTxt: '8π/15', formula: `V = ${I(0,1)} π[(2 − x²)² − (2 − x)²] dx`, note: '到 y = 2 的距離：外半徑 2 − x²，內半徑 2 − x' },
+        exact: 8*Math.PI/15, exactTex: '\\frac{8\\pi}{15}', formula: `V = ${I(0,1)} \\pi\\left[(2 - x^2)^2 - (2 - x)^2\\right] dx`, note: '到 $y = 2$ 的距離：外半徑 $2 - x^2$，內半徑 $2 - x$' },
       { label: 'y = x 與 y = x² 繞 x = −1', dir: 'y', lo: 0, hi: 1, top: y => Math.sqrt(y), bot: y => y, axis: { t: 'v', k: -1 },
-        exact: Math.PI/2, exactTxt: 'π/2', formula: `V = ${I(0,1)} π[(√y + 1)² − (y + 1)²] dy`, note: '對 y 切；到 x = −1 的距離：外半徑 √y + 1，內半徑 y + 1' } ],
+        exact: Math.PI/2, exactTex: '\\frac{\\pi}{2}', formula: `V = ${I(0,1)} \\pi\\left[(\\sqrt{y} + 1)^2 - (y + 1)^2\\right] dy`, note: '對 $y$ 切；到 $x = -1$ 的距離：外半徑 $\\sqrt{y} + 1$，內半徑 $y + 1$' } ],
     custom: { dir: 'x', f: 'x^2 + 1', g: 'x', a: '0', b: '1', k: '-1', axt: 'h', shape: 'square' },
     customLabel: '自訂函數' },
   shell: { title: '剝殼法', dim: 3, kind: 'region', rLabel: '圓殼體積總和',
-    tip: '平行旋轉軸切一條，轉一圈是一層圓殼。體積 ≈ 圓周長 2πr × 高 h × 厚度。',
+    tip: '平行旋轉軸切一條，轉一圈是一層圓殼。體積 ≈ 圓周長 $2\\pi r$ × 高 $h$ × 厚度。',
     ex: [
       { label: 'y = 2x² − x³ 與 y = 0 繞 y 軸', dir: 'x', lo: 0, hi: 2, top: x => 2*x*x - x*x*x, bot: () => 0, axis: { t: 'v', k: 0 },
-        exact: 16*Math.PI/5, exactTxt: '16π/5', formula: `V = ${I(0,2)} 2πx(2x² − x³) dx`, note: '殼半徑 r = x，殼高 h = 2x² − x³' },
+        exact: 16*Math.PI/5, exactTex: '\\frac{16\\pi}{5}', formula: `V = ${I(0,2)} 2\\pi x(2x^2 - x^3)\\, dx`, note: '殼半徑 $r = x$，殼高 $h = 2x^2 - x^3$' },
       { label: 'y = x 與 y = x² 繞 y 軸', dir: 'x', lo: 0, hi: 1, top: x => x, bot: x => x*x, axis: { t: 'v', k: 0 },
-        exact: Math.PI/6, exactTxt: 'π/6', formula: `V = ${I(0,1)} 2πx(x − x²) dx`, note: '殼半徑 r = x，殼高 h = x − x²' } ],
+        exact: Math.PI/6, exactTex: '\\frac{\\pi}{6}', formula: `V = ${I(0,1)} 2\\pi x(x - x^2)\\, dx`, note: '殼半徑 $r = x$，殼高 $h = x - x^2$' } ],
     custom: { dir: 'x', f: 'x - x^3', g: '0', a: '0', b: '1', k: '0', axt: 'v', shape: 'square' },
     customLabel: '自訂函數' },
   arc: { title: '弧長', dim: 2, kind: 'curve', rLabel: '線段總長',
-    tip: '用 n 段線段逼近曲線，線段長度的總和就是弧長的近似；n 越大越接近。',
+    tip: '用 $n$ 段線段逼近曲線，線段長度的總和就是弧長的近似；$n$ 越大越接近。',
     ex: [
       { label: 'y = ∫ tan t dt（π/4 到 x），0 ≤ x ≤ π/4', lo: 0, hi: Math.PI/4, pt: t => [t, -Math.log(Math.cos(t)) + Math.log(Math.SQRT1_2)],
-        exact: Math.log(1 + Math.SQRT2), exactTxt: 'ln(1 + √2)',
-        formula: `L = ${I(0,'π/4')} √(1 + tan²x) dx = ${I(0,'π/4')} sec x dx`, note: '每段長 = √(Δx² + Δy²)' },
+        exact: Math.log(1 + Math.SQRT2), exactTex: '\\ln\\left(1 + \\sqrt{2}\\right)',
+        formula: `L = ${I(0,'\\frac{\\pi}{4}')} \\sqrt{1 + \\tan^2 x}\\, dx = ${I(0,'\\frac{\\pi}{4}')} \\sec x\\, dx`, note: '每段長 $= \\sqrt{\\Delta x^2 + \\Delta y^2}$' },
       { label: 'y² = x，由 (0, 0) 到 (1, 1)', lo: 0, hi: 1, pt: t => [t*t, t],
-        exact: (2*Math.sqrt(5) + Math.log(2 + Math.sqrt(5)))/4, exactTxt: '(2√5 + ln(2 + √5))/4',
-        formula: `L = ${I(0,1)} √(1 + 4y²) dy`, note: '以 y 為變數：x = y²，x′ = 2y' } ],
-    custom: { dir: 'x', f: '(exp(x) + exp(-x))/2', g: '0', a: '0', b: '2', k: '0', axt: 'h', shape: 'square' },
+        exact: (2*Math.sqrt(5) + Math.log(2 + Math.sqrt(5)))/4, exactTex: '\\frac{2\\sqrt{5} + \\ln\\left(2 + \\sqrt{5}\\right)}{4}',
+        formula: `L = ${I(0,1)} \\sqrt{1 + 4y^2}\\, dy`, note: '以 $y$ 為變數：$x = y^2$，$x^{\\prime} = 2y$' } ],
+    custom: { dir: 'x', f: '\\frac{e^x + e^{-x}}{2}', g: '0', a: '0', b: '2', k: '0', axt: 'h', shape: 'square' },
     customLabel: '自訂函數' },
   surface: { title: '旋轉體表面積', dim: 3, kind: 'curve', rLabel: '圓台側面積總和',
-    tip: '把曲線切成 n 段，每段線段轉一圈是一個圓台側面。全部加起來逼近表面積。',
+    tip: '把曲線切成 $n$ 段，每段線段轉一圈是一個圓台側面。全部加起來逼近表面積。',
     ex: [
       { label: 'y = √(4 − x²)，−1 ≤ x ≤ 1 繞 x 軸', lo: -1, hi: 1, pt: t => [t, Math.sqrt(4 - t*t)], axis: { t: 'h', k: 0 },
-        exact: 8*Math.PI, exactTxt: '8π', ghostSphere: 2,
-        formula: `S = ${I('−1',1)} 2π√(4 − x²) · 2/√(4 − x²) dx = ${I('−1',1)} 4π dx`, note: '半徑 = y，寬 = √(1 + (y′)²) dx；淡線是半徑 2 的球' },
+        exact: 8*Math.PI, exactTex: '8\\pi', ghostSphere: 2,
+        formula: `S = ${I(-1,1)} 2\\pi\\sqrt{4 - x^2}\\cdot\\frac{2}{\\sqrt{4 - x^2}}\\, dx = ${I(-1,1)} 4\\pi\\, dx`, note: '半徑 $= y$，寬 $= \\sqrt{1 + (y^{\\prime})^2}\\, dx$；淡線是半徑 2 的球' },
       { label: 'x = ⅔y^(3/2)，0 ≤ y ≤ 3 繞 x 軸', lo: 0, hi: 3, pt: t => [2/3*Math.pow(t, 1.5), t], axis: { t: 'h', k: 0 },
-        exact: 232*Math.PI/15, exactTxt: '232π/15',
-        formula: `S = 2π ${I(0,3)} y√(1 + y) dy`, note: '以 y 為變數：半徑 = y，x′ = y<sup>1/2</sup>' } ],
-    custom: { dir: 'x', f: '2sqrt(x)', g: '0', a: '1', b: '2', k: '0', axt: 'h', shape: 'square' },
+        exact: 232*Math.PI/15, exactTex: '\\frac{232\\pi}{15}',
+        formula: `S = 2\\pi ${I(0,3)} y\\sqrt{1 + y}\\, dy`, note: '以 $y$ 為變數：半徑 $= y$，$x^{\\prime} = y^{1/2}$' } ],
+    custom: { dir: 'x', f: '2\\sqrt{x}', g: '0', a: '1', b: '2', k: '0', axt: 'h', shape: 'square' },
     customLabel: '自訂函數' }
 };
 const CUSTOM = -1;
@@ -332,10 +370,10 @@ const state = { tab: 'area', ex: {}, mode: 'slice', n: 8, theta: 240, xs: 0.3, p
 Object.keys(TABS).forEach(t => { state.ex[t] = 0; state.custom[t] = { ...TABS[t].custom }; });
 try {
   const m = localStorage.getItem('i3d-mode'); if (m === 'smooth' || m === 'slice') state.mode = m;
-  const c = JSON.parse(localStorage.getItem('i3d-custom') || 'null');
+  const c = JSON.parse(localStorage.getItem('i3d-custom-tex') || 'null');
   if (c) Object.keys(c).forEach(t => { if (state.custom[t]) Object.assign(state.custom[t], c[t]); });
 } catch (e) {}
-const saveCustom = () => { try { localStorage.setItem('i3d-custom', JSON.stringify(state.custom)); } catch (e) {} };
+const saveCustom = () => { try { localStorage.setItem('i3d-custom-tex', JSON.stringify(state.custom)); } catch (e) {} };
 
 /* ---------------- 自訂函數：解析與檢查 ---------------- */
 let customCache = { key: '', ex: null, err: null, field: null, info: '' };
@@ -343,7 +381,8 @@ function compile(str, v, field) {
   if (!MJ) throw { field, msg: '數學式解析器沒有載入，請確認網路後重新整理。' };
   if (!String(str).trim()) throw { field, msg: '這一欄還沒填。' };
   let node, code;
-  try { node = MJ.parse(String(str).replace(/−/g, '-').replace(/π/g, 'pi')); code = node.compile(); }
+  const js = fromTex(str, field, '式子');
+  try { node = MJ.parse(js); code = node.compile(); }
   catch (e) { throw { field, msg: `看不懂「${str}」，請檢查括號和運算符號。` }; }
   const bad = [];
   node.traverse((nd, path, parent) => {
@@ -359,7 +398,8 @@ function compile(str, v, field) {
 }
 function num(str, field) {
   let r;
-  try { r = MJ.evaluate(String(str).replace(/−/g, '-').replace(/π/g, 'pi')); } catch (e) { throw { field, msg: `範圍「${str}」看不懂。` }; }
+  const js = fromTex(str, field, '數值');
+  try { r = MJ.evaluate(js); } catch (e) { throw { field, msg: `「${str}」看不懂。` }; }
   if (typeof r !== 'number' || !isFinite(r)) throw { field, msg: `範圍「${str}」不是一個數。` };
   return r;
 }
@@ -414,13 +454,13 @@ function buildCustom(tab) {
       }
       out.ex = { lo, hi, top, bot, dir, axis, custom: true, shape: c.shape };
     }
-    const fs = esc(c.f), gs = esc(c.g), d = dir, a = esc(c.a), b = esc(c.b), w2 = w;
-    if (tab === 'area') { out.ex.formula = `A = ${I(a,b)} [(${fs}) − (${gs})] d${d}`; out.ex.note = d === 'x' ? '高 = 上曲線 − 下曲線' : '長 = 右曲線 − 左曲線'; }
-    if (tab === 'cross') { out.ex.formula = `V = ${I(a,b)} A(x) dx`; out.ex.note = `邊長 s = (${fs}) − (${gs})，${SHAPE_TXT[c.shape]}`; }
-    if (tab === 'disk') { out.ex.formula = `V = ${I(a,b)} π(R² − r²) d${d}`; out.ex.note = `R、r 是兩條${d === 'x' ? '曲線' : '曲線'}到 ${axis.t === 'h' ? 'y' : 'x'} = ${esc(c.k)} 的距離（較遠的是 R）`; }
-    if (tab === 'shell') { out.ex.formula = `V = ${I(a,b)} 2π · r · h d${d}`; out.ex.note = `殼半徑 r = |${d} − (${esc(c.k)})|，殼高 h = (${fs}) − (${gs})`; }
-    if (tab === 'arc') { out.ex.formula = `L = ${I(a,b)} √(1 + (${w2}′)²) d${d}`; out.ex.note = `${w2} = ${fs}`; }
-    if (tab === 'surface') { out.ex.formula = `S = ${I(a,b)} 2π r √(1 + (${w2}′)²) d${d}`; out.ex.note = `${w2} = ${fs}，r 是曲線到 ${axis.t === 'h' ? 'y' : 'x'} = ${esc(c.k)} 的距離`; }
+    const fs = showTex(c.f), gs = showTex(c.g), d = dir, a = showTex(c.a), b = showTex(c.b), w2 = w, kt = showTex(c.k), ax = axis && axis.t === 'h' ? 'y' : 'x';
+    if (tab === 'area') { out.ex.formula = `A = ${I(a,b)} \\left[(${fs}) - (${gs})\\right] d${d}`; out.ex.note = d === 'x' ? '高 = 上曲線 − 下曲線' : '長 = 右曲線 − 左曲線'; }
+    if (tab === 'cross') { out.ex.formula = `V = ${I(a,b)} A(x)\\, dx`; out.ex.note = `邊長 $s = (${fs}) - (${gs})$，$${SHAPE_TXT[c.shape]}$`; }
+    if (tab === 'disk') { out.ex.formula = `V = ${I(a,b)} \\pi(R^2 - r^2)\\, d${d}`; out.ex.note = `$R$、$r$ 是兩條曲線到 $${ax} = ${kt}$ 的距離（較遠的是 $R$）`; }
+    if (tab === 'shell') { out.ex.formula = `V = ${I(a,b)} 2\\pi\\, r\\, h\\, d${d}`; out.ex.note = `殼半徑 $r = \\left|${d} - (${kt})\\right|$，殼高 $h = (${fs}) - (${gs})$`; }
+    if (tab === 'arc') { out.ex.formula = `L = ${I(a,b)} \\sqrt{1 + (${w2}')^2}\\, d${d}`; out.ex.note = `$${w2} = ${fs}$`; }
+    if (tab === 'surface') { out.ex.formula = `S = ${I(a,b)} 2\\pi r\\sqrt{1 + (${w2}')^2}\\, d${d}`; out.ex.note = `$${w2} = ${fs}$，$r$ 是曲線到 $${ax} = ${kt}$ 的距離`; }
   } catch (e) { out.err = e.msg || String(e); out.field = e.field || null; }
   customCache = out; return out;
 }
@@ -752,15 +792,15 @@ function render() {
   if (state.tab === 'cross') {
     const xs = $('#xs'); xs.min = ex.lo; xs.max = ex.hi; xs.step = (ex.hi - ex.lo) / 400;
     if (state.xs < ex.lo || state.xs > ex.hi) state.xs = (ex.lo + ex.hi) / 2;
-    xs.value = state.xs; $('#xs-v').textContent = state.xs.toFixed(2);
+    xs.value = state.xs; showNum($('#xs-v'), state.xs.toFixed(2));
   }
   if (is3D && threeOK) { resize(); build3D(ex); } else if (!is3D) draw2D();
 
   const a = approx(ex), e = exactOf(ex), err = Math.abs(a - e) / Math.max(Math.abs(e), 1e-12);
-  $('#r-approx').textContent = fmt(a);
+  showNum($('#r-approx'), fmt(a));
   $('#r-exact-l').textContent = isCustom ? '數值積分' : '精確值';
-  $('#r-exact').textContent = isCustom ? fmt(e) : `${ex.exactTxt} ≈ ${fmt(e)}`;
-  $('#r-err').textContent = (err*100).toFixed(2) + '%';
+  showNum($('#r-exact'), !isFinite(e) ? '—' : isCustom ? fmt(e) : `${ex.exactTex} \\approx ${fmt(e)}`);
+  showNum($('#r-err'), isFinite(err) ? (err*100).toFixed(2) + '\\%' : '—');
   $('#r-bar').style.width = Math.min(100, err*100*4) + '%';
 }
 
@@ -799,14 +839,14 @@ function renderPanel() {
   document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.tab === state.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const nav = $('#tabs'), on = nav.querySelector('[aria-current="page"]');
   if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
-  $('#t-title').textContent = T.title; $('#t-tip').textContent = T.tip;
+  $('#t-title').textContent = T.title; mixed($('#t-tip'), T.tip);
   const sel = $('#ex');
   sel.innerHTML = T.ex.map((e, i) => `<option value="${i}">${e.label}</option>`).join('') + (MJ ? `<option value="${CUSTOM}">${T.customLabel}</option>` : '');
   sel.value = state.ex[state.tab];
   $('#custom').hidden = !isCustom;
   if (isCustom) syncCustomForm();
   const ex = cur();
-  $('#formula').innerHTML = ex ? ex.formula : '&nbsp;'; $('#note').innerHTML = ex ? ex.note : '';
+  tex($('#formula'), ex && ex.formula); mixed($('#note'), ex ? ex.note : '');
   $('#f-mode').hidden = T.dim !== 3;
   $('#f-theta').hidden = T.dim !== 3 || T.noTheta;
   $('#f-xs').hidden = state.tab !== 'cross';
@@ -814,7 +854,7 @@ function renderPanel() {
   $('#m-slice').setAttribute('aria-pressed', state.mode === 'slice');
   $('#m-slice').textContent = state.tab === 'surface' ? '圓台近似' : '切片近似';
   $('#m-smooth').textContent = state.tab === 'surface' ? '完整曲面' : '完整立體';
-  $('#n-l').textContent = T.kind === 'curve' ? '分段數 n' : '切片數 n';
+  mixed($('#n-l'), T.kind === 'curve' ? '分段數 $n$' : '切片數 $n$');
   $('#hint').textContent = T.dim === 3 ? '拖曳可旋轉視角，滾輪或雙指可縮放' : '';
   const lg = $('#legend'), sw = (c, t, cls) => `<span><i class="${cls || ''}" style="${cls ? '' : 'background:' + c}"></i>${t}</span>`;
   if (T.dim === 2) lg.innerHTML = sw(C.solid, '曲線') + sw(C.brass, state.tab === 'arc' ? '線段' : '長方形');
@@ -834,9 +874,9 @@ $('#tabs').addEventListener('click', e => {
 });
 window.addEventListener('hashchange', () => setTab(location.hash.slice(1)));
 $('#ex').addEventListener('change', e => { state.ex[state.tab] = +e.target.value; renderPanel(); });
-$('#n').addEventListener('input', e => { state.n = +e.target.value; $('#n-v').textContent = state.n; render(); });
-$('#theta').addEventListener('input', e => { state.theta = +e.target.value; $('#theta-v').textContent = state.theta + '°'; render(); });
-$('#xs').addEventListener('input', e => { state.xs = +e.target.value; $('#xs-v').textContent = state.xs.toFixed(2); render(); });
+$('#n').addEventListener('input', e => { state.n = +e.target.value; showNum($('#n-v'), state.n); render(); });
+$('#theta').addEventListener('input', e => { state.theta = +e.target.value; showNum($('#theta-v'), state.theta + '^{\\circ}'); render(); });
+$('#xs').addEventListener('input', e => { state.xs = +e.target.value; showNum($('#xs-v'), state.xs.toFixed(2)); render(); });
 function setMode(m) { state.mode = m; try { localStorage.setItem('i3d-mode', m); } catch (e) {} renderPanel(); }
 $('#m-smooth').addEventListener('click', () => setMode('smooth'));
 $('#m-slice').addEventListener('click', () => setMode('slice'));
@@ -894,7 +934,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (state.playing && TABS[state.tab].dim === 3 && !TABS[state.tab].noTheta) {
     state.theta = Math.min(360, state.theta + 90*dt);
-    $('#theta').value = Math.round(state.theta); $('#theta-v').textContent = Math.round(state.theta) + '°';
+    $('#theta').value = Math.round(state.theta); showNum($('#theta-v'), Math.round(state.theta) + '^{\\circ}');
     if (state.theta >= 360) { state.playing = false; $('#play').textContent = '播放'; }
     render();
   }
@@ -902,9 +942,10 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-$('#n').value = state.n; $('#n-v').textContent = state.n; $('#theta').value = state.theta;
+$('#n').value = state.n; showNum($('#n-v'), state.n); $('#theta').value = state.theta;
 setTab(location.hash.slice(1) || 'area');
 requestAnimationFrame(loop);
-if (document.fonts) document.fonts.ready.then(() => { if (TABS[state.tab].dim === 2) draw2D(); });
+if (document.fonts) document.fonts.ready.then(() => { if (TABS[state.tab].dim === 2) draw2D(); fit($('#formula')); });
+addEventListener('resize', () => fit($('#formula')));
 })();
 </script>
