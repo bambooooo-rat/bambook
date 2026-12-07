@@ -38,6 +38,8 @@ content/
 
 可從 `templates/article.template.md` 複製。
 
+圖片：多篇文章共用的放 `media/`，用 `![說明](media/檔名.png)`；只給一篇用的可以放在文章旁邊，用 `![說明](檔名.png)`。
+
 `content/` 根目錄下只保留一個 Markdown 檔，作為首頁說明文字。
 
 ### 讓文章出現在教材頁的「延伸文章」區塊
