@@ -106,6 +106,21 @@ await page.goto(at("2026-11-26T12:00", "#materials=" + encodeURIComponent("工�
 await page.waitForSelector(".tl-wrap");
 check("整門課都結束時只露出最後兩次", (await page.$$eval(".tl-wrap > .tl .tl-session", r => r.length)) === 2 && !!(await page.$(".tl-fold.is-before")));
 
+// 12b. 手機寬度：小考「題目／解答」換行時，第二行對齊第一個項目，不會跑到 QUIZ 標籤底下
+const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
+if (process.env.BAMBOOK_TEST_MIRROR) await require(process.env.BAMBOOK_TEST_MIRROR)(phone);
+await phone.goto(at("2026-12-08T12:00", course));
+await phone.waitForSelector(".tl-session.is-next .file-group");
+const misaligned = await phone.$$eval(".file-group", gs => gs.flatMap(g => {
+  const label = g.querySelector(".file-group-label").getBoundingClientRect();
+  return [...g.querySelectorAll(".file-group-items > *")]
+    .filter(it => it.getBoundingClientRect().left < label.right)
+    .map(it => it.textContent);
+}));
+const unwrapped = await phone.$$eval(".file-group", gs => gs.filter(g => !g.querySelector(".file-group-items")).length);
+check("手機上檔案連結換行仍對齊", !misaligned.length && !unwrapped, JSON.stringify({ misaligned, unwrapped }));
+await phone.close();
+
 // 13. 沒手動選過時，深淺色跟隨系統
 const darkPage = await browser.newPage({ colorScheme: "dark" });
 if (process.env.BAMBOOK_TEST_MIRROR) await require(process.env.BAMBOOK_TEST_MIRROR)(darkPage);

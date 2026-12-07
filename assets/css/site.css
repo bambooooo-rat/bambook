@@ -938,8 +938,10 @@ details.resource-details[open] .resource-item { padding-left: var(--space-2); }
 /* 2.3（SU 回饋）：講義／小考用跟課本相同的 PDF 連結；測驗不另外上色；之後的研討也收合 */
 /* 2.4（SU 回饋）：Handout／Quiz 各成一組，組內分題目、解答 */
 .file-links { display: flex; flex-direction: column; gap: 0; margin-top: 2px; }
-.file-group { display: flex; flex-wrap: wrap; align-items: center; column-gap: .75rem; min-height: 40px; }
-.file-group-label { width: 3.9rem; flex: none; color: var(--muted); font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+/* 2.5（SU 回饋，手機）：標籤一欄、項目一欄；項目放不下時在自己那欄換行，對齊第一個項目 */
+.file-group { display: grid; grid-template-columns: 3.9rem minmax(0, 1fr); align-items: start; column-gap: .75rem; }
+.file-group-label { display: flex; align-items: center; min-height: 40px; color: var(--muted); font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.file-group-items { display: flex; flex-wrap: wrap; align-items: center; column-gap: .75rem; min-width: 0; }
 .file-links .resource-document-link { gap: .3rem; margin: 0 -.35rem; min-height: 40px; font-weight: 600; }
 .file-links .resource-document-link .ui-icon { width: 1.25rem; height: 1.25rem; }
 .file-links .file-locked { min-height: 40px; font-size: .8125rem; }

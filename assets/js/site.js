@@ -743,7 +743,8 @@ function sessionFileLinks(session) {
       return `<a class="resource-document-link" href="${safeURL(file.path)}" target="_blank" rel="noopener" aria-label="開啟 PDF：${label} ${name}" title="${label} ${name}（PDF）">${name}${file.answer ? ICONS.pdfAnswer : ICONS.pdfBlank}</a>`;
     });
     if (noun === "小考" && session.quizMissing) items.push(`<span class="file-locked">尚未放上</span>`);
-    return items.length ? `<div class="file-group"><span class="file-group-label">${label}</span>${items.join("")}</div>` : "";
+    // 項目包在 .file-group-items 裡：手機上放不下而換行時，第二行對齊第一個項目，不會跑到標籤底下
+    return items.length ? `<div class="file-group"><span class="file-group-label">${label}</span><span class="file-group-items">${items.join("")}</span></div>` : "";
   }).filter(Boolean);
   return groups.length ? `<div class="file-links">${groups.join("")}</div>` : "";
 }
