@@ -217,6 +217,11 @@
           "title": "quiz5",
           "problem": "materials/微積分乙/handout/quiz5_題目.pdf",
           "solution": "materials/微積分乙/handout/quiz5_解答.pdf"
+        },
+        {
+          "title": "quiz6",
+          "problem": "materials/微積分乙/handout/quiz6_題目.pdf",
+          "solution": "materials/微積分乙/handout/quiz6_解答.pdf"
         }
       ],
       "slides": [
