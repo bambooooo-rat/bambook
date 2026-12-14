@@ -52,7 +52,11 @@ ul,ol{margin:6px 0;padding-left:1.5em}
 .env > .lab{font-family:var(--sans);font-weight:700;color:var(--accent);margin-right:.35em}
 .env > .nm{font-family:var(--sans);font-weight:600;color:var(--ink);margin-right:.3em}
 .env[data-t="定理"],.env[data-t="命題"]{padding-left:12px;border-left:2px solid var(--accent)}
+.intuit{margin:10px 0;padding-left:12px;border-left:2px solid var(--rule);color:#44403c}
+.intuit::before{content:"直觀";font-family:var(--sans);font-weight:700;font-size:.85em;color:var(--muted);margin-right:.6em}
 .proof{margin:6px 0 16px}
+h2.sum{margin-top:60px}
+ol.mist li{margin:4px 0}
 .proof > .plab{font-style:italic;color:var(--muted);margin-right:.4em}
 .proof::after{content:"∎";float:right;color:var(--muted)}
 .hw{font-family:var(--sans);font-size:.78rem;color:var(--accent);margin-left:.3em;white-space:nowrap}
@@ -111,20 +115,27 @@ canvas{width:100%;display:block}
 <div class="read">
 <h1>第 4 章　角度調變</h1>
 <p class="scope">考試範圍：4.1、4.2。作業：4.1、4.3、4.4、4.7、4.10、4.11、4.12、4.15。</p>
+<p>第 3 章的振幅調變把訊息放在載波的<b>振幅</b>上。這有兩個問題：通道雜訊直接加在振幅上，接收端無法把訊號和雜訊分開；一般 AM 還把大部分功率花在不帶訊息的載波上。</p>
+<p>角度調變換一個思路：振幅固定為 \(A_c\)，把訊息放在波的<b>快慢</b>，也就是相位或頻率。雜訊主要擾動振幅，接收機可以先把振幅削平再解調，所以角度調變比較抗雜訊；代價是頻寬變大。</p>
+<p>本章回答兩個問題：訊息要怎麼寫進角度（4.1），寫進去之後訊號佔多少頻寬（4.2）。至於「到底多抗雜訊」，要等第 5 章建立雜訊的語言之後，在第 6 章回答。</p>
 <p>記號約定：把調變器看成函數。\(\mathrm{FM}(x)\)、\(\mathrm{PM}(x)\) 表示把訊號 \(x(t)\) 調變後得到的波形；\(\mathrm{int}\)、\(\mathrm{diff}\) 表示（乘上適當常數的）積分與微分。</p>
 
 <h2 id="ch4-1">4.1　角度調變的表示</h2>
 
 <h3 id="ch4-1-1">4.1.1　相位與瞬時頻率</h3>
+<p>先建立描述「角度」的語言。一個弦波 \(\cos\theta\) 只由括號內的角度 \(\theta\) 決定，所以我們把括號內的東西拆成「載波本來就有的部分」和「訊息造成的偏移」。</p>
 <div class="env" data-t="定義" id="d4-angle"><span class="nm">（角度調變訊號）</span>
 形如
 \[u(t)=A_c\cos\theta(t),\qquad \theta(t)=2\pi f_ct+\phi(t)\]
 的訊號稱為<dfn>角度調變訊號</dfn>。\(A_c\) 為載波振幅，\(f_c\) 為載波頻率，\(\theta(t)\) 稱為<dfn>瞬時相位</dfn>，\(\phi(t)\) 稱為<dfn>相位偏移</dfn>。訊息 \(m(t)\) 透過 \(\phi(t)\) 編入載波。</div>
 
+<p>訊息放進 \(\phi(t)\) 之後，波形看起來會時密時疏。我們需要一個量來描述「此刻的波有多密」。對 \(\cos(2\pi ft)\) 來說，頻率 \(f\) 就是角度對時間的變化率再除以 \(2\pi\)；當角度不再是時間的直線函數時，就逐點看它的斜率。</p>
+<p class="intuit">把 \(\theta(t)\) 想成時鐘指針累積轉過的角度，\(f_i(t)\) 就是指針此刻的轉速（每秒幾圈）。轉得快，波就密。</p>
 <div class="env" data-t="定義" id="d4-fi"><span class="nm">（瞬時頻率）</span>
 \[f_i(t)=\frac{1}{2\pi}\frac{d\theta(t)}{dt}=f_c+\frac{1}{2\pi}\phi'(t).\]</div>
 <p>當 \(\theta\) 是 \(t\) 的一次函數，\(f_i\) 就是平常的頻率。例如 \(\theta=2\pi f_ct+2\pi f_1t\) 給出 \(f_i=f_c+f_1\)。注意 \(2\pi(f_c+f_1)\) 是角頻率（rad/s），頻率要再除以 \(2\pi\)。</p>
 
+<p>有了「相位」和「頻率」兩個量，把訊息編進載波最自然的方式有兩種：讓相位的偏移和 \(m\) 成正比，或讓頻率的偏移和 \(m\) 成正比。後者的積分式不是憑空出現的，而是從「\(f_i-f_c\propto m\)」反推出來的。</p>
 <div class="env" data-t="定義" id="d4-pmfm"><span class="nm">（PM、FM）</span>
 給定訊息 \(m(t)\)：
 \[\mathrm{PM}:\ \phi(t)=k_p\,m(t),\qquad \mathrm{FM}:\ \phi(t)=2\pi k_f\int_{-\infty}^{t}m(\tau)\,d\tau .\]
@@ -151,11 +162,15 @@ canvas{width:100%;display:block}
 </div>
 </figure>
 
+<p>要比較不同的調變強弱，需要一個量化的指標。最直接的是偏移量的最大值；再把它化成無單位的數 \(\beta\)，之後的頻寬（Carson 法則）和輸出 SNR（第 6 章）都只由 \(\beta\) 決定。</p>
+<p class="intuit">\(\beta\) 是相位的最大擺幅（弧度）。對 FM 來說，它也是「頻率擺動的幅度是訊息頻寬的幾倍」：\(\beta\) 大，表示頻率擺得遠、擺得慢。</p>
 <div class="env" data-t="定義" id="d4-dev"><span class="nm">（最大偏移、調變指數）</span>
 <dfn>最大相位偏移</dfn> \(\Delta\phi_{\max}=\max|\phi(t)|\)，<dfn>最大頻率偏移</dfn> \(\Delta f_{\max}=\max|f_i(t)-f_c|\)。訊息頻寬為 \(W\) 時，<dfn>調變指數</dfn>定義為
 \[\beta_p=k_p\max|m(t)|,\qquad \beta_f=\frac{k_f\max|m(t)|}{W}=\frac{\Delta f_{\max}}{W}.\]</div>
 
+<p>注意 \(\beta_f\) 的分母是訊息頻寬 \(W\)。單音訊息 \(a\cos2\pi f_mt\) 的頻寬就是 \(f_m\)，所以單音時 \(\beta_f=\Delta f_{\max}/f_m\)。</p>
 <h3 id="ch4-1-2">4.1.2　FM 與 PM 的關係</h3>
+<p>圖 4.1 中 FM 和 PM 的波形差很多，但它們的定義只差一個積分。這個觀察很有用：分析上只需要研究其中一種，另一種直接套用；實作上，有了 PM 調變器就能做出 FM 調變器，反之亦然。</p>
 <div class="env" data-t="命題" id="p4-comp">
 令 \(\mathrm{int}(m)=\dfrac{2\pi k_f}{k_p}\displaystyle\int_{-\infty}^{t}m(\tau)\,d\tau\)，\(\mathrm{diff}(m)=\dfrac{k_p}{2\pi k_f}m'(t)\)。則
 \[\mathrm{FM}=\mathrm{PM}\circ\mathrm{int},\qquad \mathrm{PM}=\mathrm{FM}\circ\mathrm{diff}.\]</div>
@@ -169,6 +184,7 @@ canvas{width:100%;display:block}
 兩者的 \(f_i=f_c+\beta f_m\cos2\pi f_mt\)，\(\Delta f_{\max}=\beta f_m\)。微分 \(\sin2\pi f_mt\) 時連鎖律帶出的 \(2\pi f_m\)，除以 \(2\pi\) 後只剩 \(f_m\)。</div>
 
 <h3 id="ch4-1-3">4.1.3　單音調變</h3>
+<p>一般的訊息很難直接算出結果。先看最簡單的訊息：單一弦波。它是 Fourier 分析的積木，答案可以完整算出來，而且考題幾乎都用它。</p>
 <div class="env" data-t="命題" id="p4-tone">
 設 \(m(t)=a\cos2\pi f_mt\)。
 \[\begin{aligned}
@@ -180,6 +196,7 @@ canvas{width:100%;display:block}
 <div class="env" data-t="注意">FM 的相位來自積分，所以 \(f_m\) 在<b>分母</b>：\(\beta_f\propto1/f_m\)。PM 的頻率來自微分，所以 \(\Delta f_{\max}\propto f_m\)。</div>
 
 <h3 id="ch4-1-4">4.1.4　窄頻角度調變</h3>
+<p>角度調變的困難在於 \(\cos(2\pi f_ct+\phi)\) 對 \(\phi\) 是非線性的。如果 \(\phi\) 很小，就能用線性近似，看看角度調變在這個極端下長什麼樣子，並和熟悉的 AM 比較。</p>
 <div class="env" data-t="命題" id="p4-nb">
 若 \(|\phi(t)|\ll1\)，則 \(u(t)\approx A_c\cos2\pi f_ct-A_c\phi(t)\sin2\pi f_ct\)。單音 \(\phi=\beta\sin2\pi f_mt\) 時
 \[u(t)\approx A_c\cos2\pi f_ct+\frac{\beta A_c}{2}\Big[\cos2\pi(f_c+f_m)t-\cos2\pi(f_c-f_m)t\Big].\]</div>
@@ -189,15 +206,20 @@ canvas{width:100%;display:block}
 <h2 id="ch4-2">4.2　角度調變訊號的頻譜</h2>
 
 <h3 id="ch4-2-1">4.2.1　Bessel 函數與單音頻譜</h3>
+<p>AM 的頻譜只是把 \(M(f)\) 搬到 \(\pm f_c\)，因為 AM 對訊息是線性的。角度調變是把訊息放進 \(\cos\) 裡面，是非線性的，頻譜不再是單純搬家，而會長出許多新的頻率成分。即使訊息只是單一弦波，也會出現無限多條邊帶。我們需要一個工具來描述每條邊帶有多大，這個工具就是 Bessel 函數。</p>
 <div class="env" data-t="定義" id="d4-bessel"><span class="nm">（第一類 Bessel 函數）</span>
 \[J_n(\beta)=\frac{1}{2\pi}\int_{-\pi}^{\pi}e^{j(\beta\sin x-nx)}\,dx,\qquad n\in\mathbb Z.\]</div>
 <div class="env" data-t="命題" id="p4-expand">
 \[A_c\cos(2\pi f_ct+\beta\sin2\pi f_mt)=A_c\sum_{n=-\infty}^{\infty}J_n(\beta)\cos2\pi(f_c+nf_m)t.\]
 因此頻譜為 \(U(f)=\frac{A_c}{2}\sum_nJ_n(\beta)\big[\delta(f-f_c-nf_m)+\delta(f+f_c+nf_m)\big]\)。</div>
 <div class="proof">\(e^{j\beta\sin2\pi f_mt}\) 是週期 \(1/f_m\) 的函數，其 Fourier 級數係數恰為 \(J_n(\beta)\)。取 \(u=\mathrm{Re}\{A_ce^{j2\pi f_ct}e^{j\beta\sin2\pi f_mt}\}\)。</div>
+<p class="intuit">Bessel 函數不是什麼神秘的東西：\(e^{j\beta\sin2\pi f_mt}\) 是一個週期函數，週期函數可以展開成 Fourier 級數，\(J_n(\beta)\) 只是這個級數的係數的名字。所以譜線一定落在 \(f_c+nf_m\)，間距等於訊息頻率。</p>
 <div class="env" data-t="命題" id="p4-bprop">
 (1) \(J_{-n}(\beta)=(-1)^nJ_n(\beta)\)；(2) \(\sum_nJ_n^2(\beta)=1\)；(3) \(\beta\ll1\) 時 \(J_n(\beta)\approx\frac{1}{n!}(\beta/2)^n\)；(4) \(J_0(2.405)=J_0(5.520)=0\)；(5) \(|n|>\beta+1\) 時 \(J_n(\beta)\approx0\)。</div>
 <p>由 (1)，第 \(-1\) 條譜線係數為 \(-J_1\)，和命題 <a class="ref" href="#p4-nb"></a> 的負號一致；(3) 給出 \(J_0\approx1\)、\(J_1\approx\beta/2\)。</p>
+<p>考試通常會附 Bessel 表。下表列出常用的值（負號表示該譜線的係數為負，振幅取絕對值）：</p>
+<table><tr><th>\(\beta\)</th><th>\(J_0\)</th><th>\(J_1\)</th><th>\(J_2\)</th><th>\(J_3\)</th><th>\(J_4\)</th><th>\(J_5\)</th></tr><tr><td>0.5</td><td>0.938</td><td>0.242</td><td>0.031</td><td>0.003</td><td>0.000</td><td>0.000</td></tr><tr><td>1</td><td>0.765</td><td>0.440</td><td>0.115</td><td>0.020</td><td>0.002</td><td>0.000</td></tr><tr><td>2</td><td>0.224</td><td>0.577</td><td>0.353</td><td>0.129</td><td>0.034</td><td>0.007</td></tr><tr><td>3</td><td>−0.260</td><td>0.339</td><td>0.486</td><td>0.309</td><td>0.132</td><td>0.043</td></tr><tr><td>4</td><td>−0.397</td><td>−0.066</td><td>0.364</td><td>0.430</td><td>0.281</td><td>0.132</td></tr><tr><td>5</td><td>−0.178</td><td>−0.328</td><td>0.047</td><td>0.365</td><td>0.391</td><td>0.261</td></tr></table>
+<p class="intuit">表中可以看到：\(\beta\) 越大，最大的係數越往高階 \(n\) 移動，而 \(n>\beta+1\) 之後迅速變小。這就是下一小節 Carson 法則的根據。</p>
 
 <figure id="fig4-2">
 <figcaption><b>圖 4.2</b>　單音角度調變。上：\(u(t)\) 與 \(f_i(t)\)（黑線，右軸）；下：譜線高度 \(|J_n(\beta)|\)，位置 \(f-f_c=nf_m\)，淡色底為 Carson 頻寬。</figcaption>
@@ -219,22 +241,28 @@ canvas{width:100%;display:block}
 </figure>
 
 <h3 id="ch4-2-2">4.2.2　功率</h3>
+<p>頻譜多了這麼多邊帶，功率從哪裡來？AM 的邊帶需要額外的功率，角度調變則不同。為了回答這個問題，先把「功率」說清楚。</p>
 <div class="env" data-t="定義" id="d4-power"><span class="nm">（訊號的平均功率）</span>
 \[P_x=\lim_{T\to\infty}\frac{1}{T}\int_{-T/2}^{T/2}x^2(t)\,dt.\]</div>
 <div class="env" data-t="命題" id="p4-power">
 (1) \(P\{A\cos(2\pi f_0t+\theta)\}=A^2/2\)。(2) 頻率相異的弦波相加，功率相加。(3) 角度調變訊號的功率為 \(A_c^2/2\)，與 \(m(t)\) 無關。</div>
 <div class="proof">(1) \(\cos^2\alpha=\tfrac12(1+\cos2\alpha)\)，第二項平均為 0。(2) 交叉項積化和差後是頻率 \(f_1\pm f_2\) 的弦波，平均為 0。(3) \(u^2=\frac{A_c^2}{2}+\frac{A_c^2}{2}\cos(4\pi f_ct+2\phi)\)，\(f_c\) 遠大於訊息頻率，第二項平均為 0；或由命題 <a class="ref" href="#p4-expand"></a> 與 \(\sum J_n^2=1\)。</div>
 <p>調變不改變總功率，只把功率從載波（比例 \(J_0^2\)）重新分配到邊帶。</p>
+<p class="intuit">振幅永遠是 \(A_c\)，波只是時密時疏，所以每個週期的平均功率都一樣。訊息越強，\(\beta\) 越大，就有越多功率從載波搬到邊帶；當 \(J_0(\beta)=0\) 時，載波完全消失。</p>
 
 <h3 id="ch4-2-3">4.2.3　頻寬：Carson 法則</h3>
+<p>理論上譜線有無限多條，頻寬是無限大，但實際上距離載波太遠的譜線幾乎沒有功率。實務需要一個「有效頻寬」，用來決定電台之間要隔多遠。</p>
+<p class="intuit">瞬時頻率在 \(f_c\pm\Delta f_{\max}\) 之間來回擺動，本身就佔了 \(2\Delta f_{\max}\)；擺動的速度由訊息決定，兩側再各多出約一個 \(W\)。合起來就是 \(2(\Delta f_{\max}+W)\)。</p>
 <div class="env" data-t="命題" id="p4-carson"><span class="nm">（Carson 法則）</span>
 角度調變訊號的有效頻寬約為
 \[B_c\approx2(\beta+1)W=2(\Delta f_{\max}+W)\quad(\text{FM}).\]</div>
 <div class="proof">（單音的說明）由命題 <a class="ref" href="#p4-bprop"></a>(5)，只需保留 \(|n|\le\beta+1\) 的譜線，間距 \(f_m\)。</div>
+<p>Carson 頻寬內通常包含 98% 以上的功率。一般訊息時，\(\beta\) 用定義 <a class='ref' href='#d4-dev'></a> 中以 \(W\) 計算的值：FM 為 \(\beta_f=k_f\max|m|/W\)，PM 為 \(\beta_p=k_p\max|m|\)。</p>
 <div class="env" data-t="例" id="e4-b2">
 \(\beta=2\)：\(J_0=0.224,\ J_1=0.577,\ J_2=0.353,\ J_3=0.129\)。係數依序為 \(n=-2,-1,0,1,2\)：\(A_cJ_2,\,-A_cJ_1,\,A_cJ_0,\,A_cJ_1,\,A_cJ_2\)。\(B_c=6f_m\)（\(|n|\le3\)），含功率 \(J_0^2+2(J_1^2+J_2^2+J_3^2)\approx0.998\)。</div>
 
 <h3 id="ch4-2-4">4.2.4　FM 與 PM 頻寬隨 \(f_m\) 的變化</h3>
+<p>實際的訊息頻率會變，例如語音有高音也有低音。如果頻寬隨訊息頻率大幅變動，就很難事先分配頻道。FM 和 PM 在這點上表現不同，這也是廣播選 FM 的原因之一。</p>
 <div class="env" data-t="命題" id="p4-bwcmp">
 單音、振幅固定時：
 \[\text{FM：}\ \Delta f_{\max}=k_fa\ \text{固定},\ B_c=2(k_fa+f_m);\qquad \text{PM：}\ \beta_p=k_pa\ \text{固定},\ B_c=2(\beta_p+1)f_m.\]
@@ -260,6 +288,20 @@ FM 頻寬對 \(f_m\) 不敏感，PM 頻寬與 \(f_m\) 成正比。</div>
 <li>功率 \(A_c^2/2\)；頻寬 \(2(\beta+1)f_m\)；譜線 \(f_c+nf_m\)，振幅 \(A_c|J_n(\beta)|\)。</li>
 <li>反推 \(m\)：PM \(m=\phi/k_p\)；FM \(m=\phi'/(2\pi k_f)\)。</li>
 </ol></div>
+<div class="env" data-t="例" id="e4-full"><span class="nm">（完整例題）</span>
+\(u(t)=100\cos\!\big(2\pi\cdot10^8t+4\sin(2\pi\cdot10^3t)\big)\)。
+<ol>
+<li>\(\phi(t)=4\sin(2\pi\cdot10^3t)\)，\(\Delta\phi_{\max}=4\)。</li>
+<li>\(\dfrac{\phi'}{2\pi}=\dfrac{4\cdot2\pi\cdot10^3}{2\pi}\cos(2\pi\cdot10^3t)=4000\cos(2\pi\cdot10^3t)\)，所以 \(f_i=10^8+4000\cos(2\pi\cdot10^3t)\)，\(\Delta f_{\max}=4\) kHz。</li>
+<li>\(\beta=\Delta\phi_{\max}=\Delta f_{\max}/f_m=4\)。</li>
+<li>功率 \(P=\frac{100^2}{2}=5000\) W；\(B_c=2(4+1)\cdot1\text{ kHz}=10\) kHz。</li>
+<li>載波（\(n=0\)）振幅 \(100|J_0(4)|=39.7\)；第 \(\pm1\) 條 \(100|J_1(4)|=6.6\)；第 \(\pm2\) 條 \(36.4\)。</li>
+<li>若為 FM、\(k_f=1000\) Hz/V：\(m=\dfrac{\phi'}{2\pi k_f}=4\cos(2\pi\cdot10^3t)\)。若為 PM、\(k_p=2\) rad/V：\(m=\dfrac{\phi}{k_p}=2\sin(2\pi\cdot10^3t)\)。</li>
+</ol></div>
+<h2 class="sum" id="ch4-sum">本章速查</h2>
+<table><tr><th>主題</th><th>結果</th></tr><tr><td>瞬時頻率</td><td>\(f_i=f_c+\frac{1}{2\pi}\phi'(t)\)</td></tr><tr><td>PM</td><td>\(\phi=k_pm\)；\(f_i=f_c+\frac{k_p}{2\pi}m'\)；\(\beta_p=k_p\max|m|\)</td></tr><tr><td>FM</td><td>\(\phi=2\pi k_f\int m\)；\(f_i=f_c+k_fm\)；\(\Delta f_{\max}=k_f\max|m|\)；\(\beta_f=\Delta f_{\max}/W\)</td></tr><tr><td>合成</td><td>\(\mathrm{FM}=\mathrm{PM}\circ\mathrm{int}\)，\(\mathrm{PM}=\mathrm{FM}\circ\mathrm{diff}\)</td></tr><tr><td>單音</td><td>\(\beta=\Delta\phi_{\max}=\Delta f_{\max}/f_m\)</td></tr><tr><td>頻譜</td><td>譜線 \(f_c+nf_m\)，係數 \(A_cJ_n(\beta)\)，\(J_{-n}=(-1)^nJ_n\)</td></tr><tr><td>功率</td><td>\(A_c^2/2\)，與訊息無關；載波占 \(J_0^2\)</td></tr><tr><td>頻寬</td><td>\(B_c=2(\beta+1)W\)；FM 也可寫 \(2(\Delta f_{\max}+W)\)</td></tr><tr><td>窄頻</td><td>\(\beta\ll1\)：載波 + 兩邊帶，頻寬 \(2W\)，下邊帶為負</td></tr></table>
+<h3>常見錯誤</h3>
+<ol class="mist"><li>\(\theta'(t)\) 是角頻率（rad/s），瞬時頻率要再除以 \(2\pi\)。</li><li>微分 \(\sin(2\pi f_mt)\) 會帶出 \(2\pi f_m\)；除以 \(2\pi\) 後只剩 \(f_m\)。例如 \(\phi=5\sin(2\pi\cdot10t)\) 的 \(\Delta f_{\max}=5\cdot10=50\) Hz，不會留下 \(1/\pi\)。</li><li>\(\phi\) 不是訊息；FM 反推 \(m\) 要先對 \(\phi\) 微分。</li><li>FM 的相位來自積分，\(f_m\) 在分母：\(f_m\) 變大，\(\beta_f\) 變小，\(\Delta f_{\max}\) 不變。</li><li>\(k_f\) 單位 Hz/V（乘出頻率），\(k_p\) 單位 rad/V（乘出相位），不要代錯。</li><li>算出的頻寬若遠大於訊息頻率好幾個數量級，先回頭檢查參數。</li></ol>
 </div>
 <nav class="pager"><span></span><a href="#ch5">下一章：Ch5 機率與隨機過程 →</a></nav>
 </article>
@@ -268,10 +310,13 @@ FM 頻寬對 \(f_m\) 不敏感，PM 頻寬與 \(f_m\) 成正比。</div>
 <div class="read">
 <h1>第 5 章　機率與隨機過程</h1>
 <p class="scope">考試範圍：5.1–5.3。作業：5.3、5.4、5.5、5.10、5.18、5.20、5.33、5.39。</p>
+<p>第 6 章要回答：雜訊進入接收機之後，輸出的訊號還有多乾淨？困難在於雜訊是隨機的：每次觀察到的波形都不同，無法寫成一個確定的函數。我們能掌握的只有它的<b>統計性質</b>：平均功率多大、功率分布在哪些頻率、通過濾波器之後變成怎樣。</p>
+<p>本章建立描述這些性質的語言。5.1 處理「某一時刻的隨機量」（隨機變數）；5.2 處理「隨時間變化的隨機量」（隨機過程），並把它連到頻域與濾波器；5.3 介紹通訊中最重要的雜訊模型：白高斯雜訊與帶通雜訊。</p>
 
 <h2 id="ch5-1">5.1　機率與隨機變數</h2>
 
 <h3 id="ch5-1-1">5.1.1　條件機率與 Bayes</h3>
+<p>接收端看到的是收到的訊號 \(Y\)，想推斷送出的是什麼 \(X\)。這正是「已知一件事發生了，另一件事的機率變成多少」的問題，所以從條件機率開始。</p>
 <div class="env" data-t="定義" id="d5-cond"><span class="nm">（條件機率、獨立）</span>
 設 \(P(B)>0\)，\(P(A\mid B)=\dfrac{P(A\cap B)}{P(B)}\)。若 \(P(A\cap B)=P(A)P(B)\)，稱 \(A\)、\(B\) <dfn>獨立</dfn>。</div>
 <div class="env" data-t="命題" id="p5-bayes">
@@ -281,6 +326,7 @@ FM 頻寬對 \(f_m\) 不敏感，PM 頻寬與 \(f_m\) 成正比。</div>
 互斥事件 \(A,B\) 獨立 \(\iff P(A)=0\) 或 \(P(B)=0\)。</div>
 <div class="proof">互斥給出 \(P(A\cap B)=0\)；獨立要求它等於 \(P(A)P(B)\)。</div>
 
+<p>下面用最簡單的數位通道模型，把上面三條規則用一次。</p>
 <div class="env" data-t="定義" id="d5-bsc"><span class="nm">（二元對稱通道）</span>
 輸入 \(X\in\{0,1\}\)、輸出 \(Y\in\{0,1\}\)，且 \(P(Y\ne X\mid X=x)=\varepsilon\)（\(x=0,1\)），稱為<dfn>二元對稱通道</dfn>（BSC），\(\varepsilon\) 為交越機率。</div>
 <div class="env" data-t="例" id="e5-bsc"><span class="hw">HW 5.3、5.5</span>
@@ -289,15 +335,44 @@ FM 頻寬對 \(f_m\) 不敏感，PM 頻寬與 \(f_m\) 成正比。</div>
 分子是「路徑 \(1\to1\)」的機率（先驗 × 轉移）。若誤把 \(P(X=1,Y=1)\) 寫成 \(P(X=1)P(Y=1)\)，會得到後驗 = 先驗。</div>
 
 <h3 id="ch5-1-2">5.1.2　期望值與高斯分布</h3>
+<p>先把「隨機變數」說清楚。實驗的每個結果對應一個數，這個對應就是隨機變數；描述它的方式是 CDF 或 PDF。</p>
+<div class="env" data-t="定義" id="d5-rv"><span class="nm">（隨機變數、CDF、PDF）</span>
+<dfn>隨機變數</dfn>是函數 \(X:\Omega\to\mathbb R\)。其<dfn>累積分布函數</dfn>（CDF）為 \(F_X(x)=P(X\le x)\)；若 \(F_X\) 可微，<dfn>機率密度函數</dfn>（PDF）為 \(f_X=F_X'\)，且
+\[P(a\lt X\le b)=\int_a^bf_X(x)\,dx,\qquad \int_{-\infty}^{\infty}f_X=1.\]
+<dfn>均勻分布</dfn> \(U[a,b]\)：\(f_X=\frac{1}{b-a}\)（\(a\le x\le b\)），其他為 0。</div>
+<p class="intuit">PDF 本身不是機率，\(f_X(x)\,dx\) 才是「落在 \(x\) 附近寬 \(dx\) 小區間」的機率。所以 PDF 可以大於 1，但總面積一定是 1。</p>
+<p>描述一個隨機量時，我們通常不需要整個分布，只需要幾個數字：平均值（訊號的直流成分）與均方值（訊號的功率）。這些都是期望值。</p>
 <div class="env" data-t="定義" id="d5-E"><span class="nm">（期望值）</span>
 \(E[g(X)]=\int g(x)f_X(x)\,dx\)，\(\mathrm{Var}(X)=E[X^2]-E[X]^2\)。</div>
 <p>積分變數是隨機變數的值，其他變數（例如時間 \(t\)）一律視為常數。</p>
+<div class="env" data-t="命題" id="p5-Eprop"><span class="nm">（期望值的性質）</span>
+(1) 線性：\(E[aX+bY+c]=aE[X]+bE[Y]+c\)（不需獨立）。
+(2) 若 \(X,Y\) 獨立，\(E[XY]=E[X]E[Y]\)。
+(3) \(\mathrm{Var}(aX+b)=a^2\mathrm{Var}(X)\)。</div>
+<div class="proof">(1) 積分是線性的。(2) 獨立時 \(f_{X,Y}=f_Xf_Y\)，二重積分拆成兩個積分的乘積。(3) \(E[(aX+b-aE[X]-b)^2]=a^2E[(X-E[X])^2]\)。</div>
+<div class="env" data-t="命題" id="p5-phase"><span class="nm">（隨機相位引理）</span>
+若 \(\Theta\sim U[0,2\pi)\)，\(c\) 為常數，\(k\) 為非零整數，則 \(E[\cos(c+k\Theta)]=0\)，\(E[\sin(c+k\Theta)]=0\)。</div>
+<div class="proof">\(\frac{1}{2\pi}\int_0^{2\pi}\cos(c+k\theta)\,d\theta=\frac{1}{2\pi k}\big[\sin(c+k\theta)\big]_0^{2\pi}=\frac{1}{2\pi k}[\sin(c+2k\pi)-\sin c]=0\)。</div>
+<p class="intuit">相位在一整圈上均勻分布，代表「從哪個角度開始」完全隨機；所有角度平均起來，\(\cos\) 的正負互相抵消。本章所有「相位隨機的弦波」的計算都靠這一條。</p>
+<table><tr><th>分布</th><th>PDF</th><th>\(E[X]\)</th><th>\(\mathrm{Var}(X)\)</th></tr><tr><td>\(U[a,b]\)</td><td>\(\frac{1}{b-a}\)</td><td>\(\frac{a+b}{2}\)</td><td>\(\frac{(b-a)^2}{12}\)</td></tr><tr><td>\(\mathcal N(m,\sigma^2)\)</td><td>\(\frac{1}{\sqrt{2\pi}\sigma}e^{-(x-m)^2/2\sigma^2}\)</td><td>\(m\)</td><td>\(\sigma^2\)</td></tr><tr><td>Rayleigh</td><td>\(\frac{x}{\sigma^2}e^{-x^2/2\sigma^2}\)</td><td>\(\sigma\sqrt{\pi/2}\)</td><td>\((2-\frac\pi2)\sigma^2\)</td></tr></table>
+<p>例：\(U[-1,1]\) 的 \(E[X]=0\)，\(E[X^2]=\mathrm{Var}=\frac{2^2}{12}=\frac13\)（作業 5.33 會用到）。</p>
+<p>熱雜訊是大量電子隨機運動的總和。由中央極限定理，大量獨立小量的總和近似高斯分布，所以高斯是通訊中最重要的分布。</p>
+<p class="intuit">「錯誤」通常發生在雜訊超過某個門檻時，所以錯誤機率都是高斯分布的尾巴面積。\(Q\) 函數就是把這個尾巴面積查表化。</p>
 <div class="env" data-t="定義" id="d5-Q"><span class="nm">（高斯分布、\(Q\) 函數）</span>
 \(X\sim\mathcal N(m,\sigma^2)\) 指 \(f_X(x)=\frac{1}{\sqrt{2\pi}\sigma}e^{-(x-m)^2/2\sigma^2}\)。\(Q(x)=P(Z>x)\)，\(Z\sim\mathcal N(0,1)\)。</div>
 <div class="env" data-t="命題" id="p5-Q"><span class="hw">HW 5.10</span>
 \(aX+b\sim\mathcal N(am+b,a^2\sigma^2)\)；\(P(X>x)=Q\big(\frac{x-m}{\sigma}\big)\)；\(Q(-x)=1-Q(x)\)。</div>
+<div class="proof">\(P(X>x)=P\big(\frac{X-m}{\sigma}>\frac{x-m}{\sigma}\big)\)，而 \(\frac{X-m}{\sigma}\sim\mathcal N(0,1)\)（標準化）。\(Q(-x)=P(Z>-x)=P(Z\lt x)=1-Q(x)\) 由對稱性。</div>
+<p>更一般地，常需要求隨機變數經過函數後的分布。</p>
+<div class="env" data-t="命題" id="p5-func"><span class="nm">（隨機變數的函數）</span>
+設 \(Y=g(X)\)，且方程 \(g(x)=y\) 的解為 \(x_1,x_2,\dots\)。則
+\[f_Y(y)=\sum_i\frac{f_X(x_i)}{|g'(x_i)|}.\]
+特例 \(Y=aX+b\)：\(f_Y(y)=\frac{1}{|a|}f_X\big(\frac{y-b}{a}\big)\)。</div>
+<div class="proof">單調時 \(P(y\lt Y\le y+dy)=P(x\lt X\le x+dx)\)，即 \(f_Y|dy|=f_X|dx|\)，故 \(f_Y=f_X/|dy/dx|\)。非單調時把每個反像的貢獻相加。</div>
+<p class="intuit">\(g\) 把 \(x\) 軸上一小段拉長成 \(|g'|\) 倍，同樣的機率攤在更寬的區間上，所以密度要除以 \(|g'|\)。</p>
 
 <h3 id="ch5-1-3">5.1.3　多個隨機變數</h3>
+<p>下一節的隨機過程需要同時看好幾個時刻的值，所以必須先會處理多個隨機變數之間的關係。</p>
 <div class="env" data-t="定義" id="d5-joint"><span class="nm">（聯合 PDF）</span>
 \((X,Y)\) 的<dfn>聯合 PDF</dfn> \(f_{X,Y}\) 滿足 \(P((X,Y)\in D)=\iint_Df_{X,Y}\)。<dfn>邊際 PDF</dfn> \(f_X(x)=\int f_{X,Y}(x,y)\,dy\)。</div>
 <div class="env" data-t="命題" id="p5-joint">
@@ -315,6 +390,9 @@ FM 頻寬對 \(f_m\) 不敏感，PM 頻寬與 \(f_m\) 成正比。</div>
 <tr><td>\(f_X(x\mid X+2Y>1)\)，\(E\)</td><td>\(\int_{(1-x)/2}^1(x+y)dy\div\frac78\)</td><td>\(\frac37(x+1)^2\)，\(\frac{17}{28}\)</td></tr>
 </table></div>
 
+<p>以 \(P(X+Y>1)\) 示範如何定上下限：區域是單位正方形中直線 \(y=1-x\) 的上方。固定 \(x\)，\(y\) 從 \(1-x\) 到 1：</p>
+\[\int_0^1\!\!\int_{1-x}^{1}(x+y)\,dy\,dx=\int_0^1\Big[x\cdot x+\frac{1-(1-x)^2}{2}\Big]dx=\int_0^1\Big(\frac{x^2}{2}+x\Big)dx=\frac16+\frac12=\frac23.\]
+<p>把高斯分布推廣到多個變數。這是 5.3 節「高斯過程」的基礎：雜訊在不同時刻的值，會是一組聯合高斯的隨機變數。</p>
 <div class="env" data-t="定義" id="d5-gvec"><span class="nm">（高斯隨機向量）</span>
 若 \(Z_1,\dots,Z_n\) 的任意線性組合皆為高斯隨機變數，稱 \(\mathbf Z=(Z_1,\dots,Z_n)^T\) 為<dfn>高斯隨機向量</dfn>（\(Z_i\) 為<dfn>聯合高斯</dfn>）。其 PDF 為
 \[f_{\mathbf Z}(\mathbf z)=\frac{1}{(2\pi)^{n/2}\sqrt{\det C}}\exp\!\Big(-\tfrac12(\mathbf z-\mathbf m)^TC^{-1}(\mathbf z-\mathbf m)\Big),\]
@@ -324,6 +402,7 @@ FM 頻寬對 \(f_m\) 不敏感，PM 頻寬與 \(f_m\) 成正比。</div>
 <div class="proof">(2) \(C\) 為對角矩陣時，\(\det C=\prod\sigma_i^2\)、二次式為 \(\sum z_i^2/\sigma_i^2\)，PDF 分解為邊際 PDF 的乘積。</div>
 <p>一般隨機變數只有「獨立 \(\Rightarrow\) 不相關」；高斯是例外。另外，各分量各自為高斯，不保證聯合高斯。</p>
 
+<p>最後一個分布有很具體的用途：帶通雜訊的振幅（包絡）服從它，AM 的包絡檢波器看到的就是這個量（命題 <a class='ref' href='#p5-env'></a>）。</p>
 <div class="env" data-t="定義" id="d5-ray"><span class="nm">（Rayleigh 分布）</span>
 \(f_X(x)=\frac{x}{\sigma^2}e^{-x^2/2\sigma^2}\)，\(x>0\)。</div>
 <div class="env" data-t="命題" id="p5-ray"><span class="hw">HW 5.20</span>
@@ -333,16 +412,22 @@ FM 頻寬對 \(f_m\) 不敏感，PM 頻寬與 \(f_m\) 成正比。</div>
 <h2 id="ch5-2">5.2　隨機過程</h2>
 
 <h3 id="ch5-2-1">5.2.1　平均值、自相關與 WSS</h3>
+<p>隨機變數描述的是一個數，但雜訊是一整條隨時間變化的波形，而且每次觀察都不一樣。我們需要「隨機的函數」這個概念。</p>
 <div class="env" data-t="定義" id="d5-rp"><span class="nm">（隨機過程）</span>
 設 \((\Omega,P)\) 為機率空間。<dfn>隨機過程</dfn>是函數 \(X:\Omega\times\mathbb R\to\mathbb R\)，\((\omega,t)\mapsto X(\omega,t)\)，簡記 \(X(t)\)。固定 \(\omega\) 得到的函數 \(t\mapsto X(\omega,t)\) 稱為<dfn>樣本函數</dfn>；固定 \(t\)，\(X(t)\) 為隨機變數。</div>
+<p>要完整描述一個隨機過程，需要任意多個時刻的聯合分布，資訊量太大。工程上只取兩個量：每個時刻的平均值，以及任兩個時刻之間的關聯。</p>
+<p class="intuit">自相關暗藏頻率資訊。若 \(R_X(t,t+\tau)\) 隨 \(\tau\) 很快掉到 0，表示相鄰時刻的值幾乎無關，波形變化很快，也就是高頻成分多；若掉得很慢，波形變化慢，以低頻為主。5.2.3 會把這個想法精確化。</p>
 <div class="env" data-t="定義" id="d5-mR"><span class="nm">（平均值、自相關）</span>
 \(m_X(t)=E[X(t)]\)，\(R_X(t_1,t_2)=E[X(t_1)X(t_2)]\)。</div>
 <p>\(R_X(t_1,t_2)\) 衡量兩時刻的值「多相像」；\(R_X(t,t)=E[X^2(t)]\) 是時刻 \(t\) 的平均功率。\(\mathrm{Cov}(X(t_1),X(t_2))=R_X(t_1,t_2)-m_X(t_1)m_X(t_2)\)。</p>
+<p>如果統計性質隨時間改變，每個時刻都要分開分析，非常麻煩。多數雜訊的物理機制不隨時間改變（例如固定溫度下的熱雜訊），所以我們要求：平均值與自相關不因為「從哪個時刻開始看」而改變。</p>
 <div class="env" data-t="定義" id="d5-wss"><span class="nm">（廣義平穩）</span>
 若 \(m_X(t)\) 為常數且 \(R_X(t_1,t_2)\) 只依賴 \(\tau=t_1-t_2\)，稱 \(X\) 為<dfn>廣義平穩</dfn>（WSS），記 \(R_X(\tau)=E[X(t+\tau)X(t)]\)。若所有有限維分布對時間平移不變，稱為<dfn>嚴格平穩</dfn>。</div>
 <div class="env" data-t="命題" id="p5-Rprop">
 實數 WSS 過程：(1) \(R_X(0)=E[X^2]\)；(2) \(R_X(-\tau)=R_X(\tau)\)；(3) \(|R_X(\tau)|\le R_X(0)\)。</div>
 <div class="proof">(2) 令 \(s=t-\tau\)。(3) Cauchy–Schwarz \(|E[UV]|\le\sqrt{E[U^2]E[V^2]}\)。</div>
+<p>第 4 章把功率定義為時間平均 \(\lim\frac1T\int x^2\,dt\)。隨機過程的功率定義為這個時間平均的期望值；對 WSS 過程，它就等於 \(R_X(0)\)：</p>
+\[P_X=E\Big[\lim_{T\to\infty}\frac1T\int_{-T/2}^{T/2}X^2(t)\,dt\Big]=\lim_{T\to\infty}\frac1T\int_{-T/2}^{T/2}R_X(t,t)\,dt=R_X(0).\]
 
 <div class="env" data-t="例" id="e5-sin"><span class="nm">（相位隨機的弦波）</span>
 \(X(t)=A\cos(2\pi f_0t+\Theta)\)，\(\Theta\sim U[0,2\pi)\)。
@@ -364,6 +449,7 @@ FM 頻寬對 \(f_m\) 不敏感，PM 頻寬與 \(f_m\) 成正比。</div>
 依賴 \(t_1t_2\)，不是 WSS。</div>
 
 <h3 id="ch5-2-2">5.2.2　互相關</h3>
+<p>接收機裡常同時出現兩個相關的隨機過程，例如濾波器的輸入和輸出。要描述它們之間的關聯，就把自相關推廣到兩個過程。</p>
 <div class="env" data-t="定義" id="d5-cross"><span class="nm">（互相關、聯合平穩）</span>
 \(R_{XY}(t_1,t_2)=E[X(t_1)Y(t_2)]\)。若 \(X,Y\) 皆 WSS 且 \(R_{XY}\) 只依賴 \(\tau\)，稱為<dfn>聯合平穩</dfn>，記 \(R_{XY}(\tau)=E[X(t+\tau)Y(t)]\)。</div>
 <div class="env" data-t="命題" id="p5-539"><span class="hw">HW 5.39</span>
@@ -371,23 +457,37 @@ FM 頻寬對 \(f_m\) 不敏感，PM 頻寬與 \(f_m\) 成正比。</div>
 <div class="proof">令 \(s=t+\tau\)：\(R_{XY}(\tau)=E[Y(s-\tau)X(s)]=R_{YX}(-\tau)\)。取 Fourier 轉換並令 \(u=-\tau\)，\(S_{XY}=\int R_{YX}(u)e^{+j2\pi fu}du=\big[\int R_{YX}(u)e^{-j2\pi fu}du\big]^*\)，用到 \(R_{YX}\) 為實數。</div>
 
 <h3 id="ch5-2-3">5.2.3　功率頻譜密度</h3>
+<p>第 2 章用 Fourier 轉換看確定訊號的頻率成分。隨機訊號每次的波形都不同，不能直接做轉換；但它的自相關 \(R_X(\tau)\) 是一個確定的函數，而且如 5.2.1 所說，已經包含了「變化快慢」的資訊。所以轉換 \(R_X\)。</p>
+<p class="intuit">\(R_X\) 窄（很快衰減）\(\iff\) \(S_X\) 寬（高頻成分多）；\(R_X\) 寬 \(\iff\) \(S_X\) 窄。這和第 2 章「時域越窄、頻域越寬」是同一件事。</p>
 <div class="env" data-t="定義" id="d5-psd"><span class="nm">（功率頻譜密度）</span>
 WSS 過程的<dfn>功率頻譜密度</dfn>（PSD）為 \(S_X(f)=\mathcal F\{R_X(\tau)\}\)（Wiener–Khinchin）。</div>
 <div class="env" data-t="命題" id="p5-psd">
 (1) \(P_X=R_X(0)=\int S_X(f)\,df\)；(2) \(S_X\) 為實數、非負、偶函數。</div>
 <div class="proof">(1) 反轉換在 \(\tau=0\)。(2) 由 <a class="ref" href="#p5-Rprop"></a> 的偶性；非負性由 \(S_X=\lim E|X_T(f)|^2/T\)。</div>
 <div class="env" data-t="例">例 <a class="ref" href="#e5-sin"></a> 的弦波：\(S_X(f)=\frac{A^2}{4}[\delta(f-f_0)+\delta(f+f_0)]\)，積分為 \(\frac{A^2}{2}\)。</div>
+<p>計算 PSD 時要大量用到第 2 章的 Fourier 轉換對。最常用的幾個：</p>
+<table><tr><th>\(R_X(\tau)\)</th><th>\(S_X(f)\)</th></tr><tr><td>\(\delta(\tau)\)</td><td>\(1\)</td></tr><tr><td>\(1\)</td><td>\(\delta(f)\)</td></tr><tr><td>\(\cos2\pi f_0\tau\)</td><td>\(\frac12[\delta(f-f_0)+\delta(f+f_0)]\)</td></tr><tr><td>\(2W\,\mathrm{sinc}(2W\tau)\)</td><td>\(\Pi\big(\frac{f}{2W}\big)\)（寬 \(2W\)、高 1 的長方形）</td></tr><tr><td>\(\Lambda\big(\frac{\tau}{T}\big)\)（半寬 \(T\) 的三角形）</td><td>\(T\,\mathrm{sinc}^2(fT)\)</td></tr><tr><td>\(e^{-a|\tau|}\)</td><td>\(\dfrac{2a}{a^2+4\pi^2f^2}\)</td></tr></table>
+<p>其中 \(\mathrm{sinc}(x)=\frac{\sin\pi x}{\pi x}\)。長方形的寬度同時出現在 sinc 前面的係數和 sinc 裡面的縮放。</p>
+<div class="env" data-t="例" id="e5-mod"><span class="nm">（隨機訊號乘上隨機相位的載波）</span>
+設 \(X\) 為 WSS，\(\Theta\sim U[0,2\pi)\) 與 \(X\) 獨立，\(Y(t)=X(t)\cos(2\pi f_0t+\Theta)\)。則
+\[R_Y(\tau)=\tfrac12R_X(\tau)\cos2\pi f_0\tau,\qquad S_Y(f)=\tfrac14\big[S_X(f-f_0)+S_X(f+f_0)\big].\]</div>
+<div class="proof">由獨立性 \(R_Y=E[X(t+\tau)X(t)]\,E[\cos(\cdot+\Theta)\cos(\cdot+\Theta)]=R_X(\tau)\cdot\frac12\cos2\pi f_0\tau\)（後者同例 <a class='ref' href='#e5-sin'></a>，\(A=1\)）。取 Fourier 轉換，乘上 \(\cos\) 即把頻譜往 \(\pm f_0\) 各搬一份並乘 \(\frac12\)。</div>
+<p class="intuit">這就是「調變」的隨機版：功率頻譜被搬到 \(\pm f_0\)，總功率變成原來的一半（\(\cos^2\) 平均為 \(\frac12\)）。</p>
 
 <h3 id="ch5-2-4">5.2.4　通過 LTI 系統</h3>
+<p>接收機本質上是一串濾波器。我們要知道雜訊經過這些濾波器之後還剩多少功率、分布在哪些頻率。</p>
 <div class="env" data-t="定理" id="t5-lti">
 WSS 過程 \(X\) 通過 LTI 系統（\(h\)、\(H\)），輸出 \(Y=X*h\)。則 \(X,Y\) 聯合平穩且
 \[m_Y=m_XH(0),\qquad S_Y(f)=|H(f)|^2S_X(f),\qquad R_{XY}(\tau)=R_X(\tau)*h(-\tau),\qquad R_Y=R_X*h*h(-\cdot).\]</div>
 <div class="proof">\(m_Y=\int h(s)E[X(t-s)]ds=m_XH(0)\)。\(R_{XY}(\tau)=E[X(t+\tau)\int h(s)X(t-s)ds]=\int h(s)R_X(\tau+s)ds\)；同理 \(R_Y=R_{XY}*h\)。取 Fourier，\(h(-\tau)\leftrightarrow H^*(f)\)。</div>
 <p>功率是振幅的平方，所以乘 \(|H|^2\)。增益為常數 \(K\) 時，功率乘 \(K^2\)。</p>
+<div class="env" data-t="例" id="e5-diff"><span class="nm">（微分器）</span>
+微分器 \(Y=\frac{d}{dt}X\) 的頻率響應為 \(H(f)=j2\pi f\)，所以 \(S_Y(f)=4\pi^2f^2S_X(f)\)。若再乘 \(\frac{1}{2\pi}\)（FM 解調器），\(S_Y=f^2S_X\)。第 6 章 FM 輸出雜訊呈拋物線，就是這個原因。</div>
 
 <h2 id="ch5-3">5.3　高斯過程與白雜訊</h2>
 
 <h3 id="ch5-3-1">5.3.1　高斯過程</h3>
+<p>前面的工具對任何 WSS 過程都適用。通訊中的雜訊還有兩個額外的特性：它是高斯的，而且它的頻譜非常平坦。本節依序把這兩個特性加進來。</p>
 <div class="env" data-t="定義" id="d5-gp"><span class="nm">（高斯過程）</span>
 若對任意 \(t_1,\dots,t_n\)，\((X(t_1),\dots,X(t_n))\) 皆為高斯隨機向量，稱 \(X\) 為<dfn>高斯過程</dfn>。</div>
 <div class="env" data-t="命題" id="p5-gp">
@@ -395,6 +495,7 @@ WSS 過程 \(X\) 通過 LTI 系統（\(h\)、\(H\)），輸出 \(Y=X*h\)。則 \
 <div class="proof">(1) 平移後平均向量與共變異矩陣不變（WSS），由 <a class="ref" href="#p5-gindep"></a>(1) 分布相同。(2) 輸出是輸入的線性組合之極限。(3) 由 <a class="ref" href="#p5-gindep"></a>(2)。</div>
 
 <h3 id="ch5-3-2">5.3.2　白雜訊</h3>
+<p>熱雜訊的 PSD 在極寬的頻率範圍內幾乎是常數（直到約 \(10^{12}\) Hz），遠比任何通訊系統的頻寬都寬。對系統來說，它看起來就是「所有頻率都一樣多」，於是理想化成下面的模型。</p>
 <div class="env" data-t="定義" id="d5-white"><span class="nm">（白過程）</span>
 若 \(S_X(f)=\frac{N_0}{2}\) 對所有 \(f\) 成立，稱 \(X\) 為<dfn>白過程</dfn>。零平均的白高斯過程稱為<dfn>白高斯雜訊</dfn>。</div>
 <div class="env" data-t="命題" id="p5-white">
@@ -406,25 +507,33 @@ WSS 過程 \(X\) 通過 LTI 系統（\(h\)、\(H\)），輸出 \(Y=X*h\)。則 \
 \[S_Y(f)=\tfrac{N_0}{2}\ (|f|\lt W),\qquad P_Y=N_0W,\qquad R_Y(\tau)=N_0W\,\mathrm{sinc}(2W\tau).\]
 \(R_Y(k/2W)=0\)（\(k\ne0\)）：間隔 \(\frac{1}{2W}\) 的樣本互相獨立。檢查：\(R_Y(0)=P_Y\)。</div>
 
+<p>\(R_Y\) 的計算步驟（直接積分，不必背轉換對）：</p>
+\[R_Y(\tau)=\int_{-W}^{W}\frac{N_0}{2}e^{j2\pi f\tau}df=\frac{N_0}{2}\cdot\frac{\sin(2\pi W\tau)}{\pi\tau}=\frac{N_0}{2}\cdot2W\cdot\frac{\sin(\pi\cdot2W\tau)}{\pi\cdot2W\tau}=N_0W\,\mathrm{sinc}(2W\tau).\]
 <figure id="fig5-2">
 <figcaption><b>圖 5.2</b>　白雜訊通過頻寬 \(W\) 的理想低通（\(N_0=1\)）。左：\(S_Y(f)\)；右：\(R_Y(\tau)\)，<span class="k3">點</span>為零點 \(k/2W\)。</figcaption>
 <div class="ctrl"><label>\(W\) = <b id="wV"></b><input type="range" id="w52" min="0.5" max="4" step="0.1" value="1.5"></label></div>
 <div class="grid2"><canvas id="c52a" data-h="170"></canvas><canvas id="c52b" data-h="170"></canvas></div>
 </figure>
 
+<p>實際的濾波器不是理想長方形，但我們仍想沿用「雜訊功率 = \(N_0\times\) 頻寬」這個簡單的公式，因此定義一個等效的頻寬。</p>
 <div class="env" data-t="定義" id="d5-neq"><span class="nm">（雜訊等效頻寬）</span>
 \(B_{\text{neq}}=\dfrac{\int|H(f)|^2df}{2|H|_{\max}^2}\)。則白雜訊通過 \(H\) 的功率為 \(N_0B_{\text{neq}}|H|^2_{\max}\)。</div>
 
 <h3 id="ch5-3-3">5.3.3　帶通雜訊</h3>
+<p>接收機的第一級是以 \(f_c\) 為中心的帶通濾波器，所以進入解調器的雜訊是帶通的。要算解調器的輸出，最方便的做法是把雜訊寫成和調變訊號相同的形式：一路乘 \(\cos\)、一路乘 \(\sin\)。</p>
 <div class="env" data-t="定義" id="d5-bp"><span class="nm">（帶通過程）</span>
 若 WSS 過程的 \(S_X(f)\) 只在 \(\big||f|-f_c\big|\lt W\) 不為零且 \(W\ll f_c\)，稱為<dfn>帶通過程</dfn>。</div>
 <div class="env" data-t="例" id="e5-bp">
 白雜訊通過中心 \(f_c\)、頻寬 \(2W\) 的理想帶通：\(S_n=\frac{N_0}{2}\)（\(\big||f|-f_c\big|\lt W\)），\(P_n=\frac{N_0}{2}\cdot2W\cdot2=2N_0W\)。</div>
+<p class="intuit">窄頻雜訊看起來像「頻率約為 \(f_c\) 的弦波，但振幅和相位緩慢地隨機飄動」（圖 5.3）。既然是載波頻率的弦波，就能拆成 \(\cos\) 和 \(\sin\) 兩個分量，係數就是緩慢變化的 \(n_c\)、\(n_s\)。</p>
 <div class="env" data-t="定理" id="t5-iq"><span class="nm">（同相／正交表示）</span>
 零平均帶通高斯過程可寫成 \(n(t)=n_c(t)\cos2\pi f_ct-n_s(t)\sin2\pi f_ct\)，其中<dfn>同相分量</dfn> \(n_c\)、<dfn>正交分量</dfn> \(n_s\) 為零平均、聯合高斯的低通過程，且
 \[S_{n_c}=S_{n_s}=\big[S_n(f-f_c)+S_n(f+f_c)\big]_{|f|\lt W},\qquad P_{n_c}=P_{n_s}=P_n.\]
 若 \(S_n\) 對 \(f_c\) 對稱，\(n_c(t)\)、\(n_s(t)\) 互相獨立。</div>
 <p>例 <a class="ref" href="#e5-bp"></a>：兩塊 \(\frac{N_0}{2}\) 搬到 0 疊起來，\(S_{n_c}=N_0\)（\(|f|\lt W\)），\(P_{n_c}=2N_0W=P_n\)。同調解調：\(n(t)\cdot2\cos2\pi f_ct\) 經低通後只剩 \(n_c(t)\)。</p>
+<p>同調解調的展開：</p>
+\[n(t)\cdot2\cos2\pi f_ct=2n_c\cos^2(2\pi f_ct)-2n_s\sin(2\pi f_ct)\cos(2\pi f_ct)=n_c+\underbrace{n_c\cos4\pi f_ct-n_s\sin4\pi f_ct}_{\text{在 }2f_c\text{ 附近，被低通濾掉}}.\]
+<p>乘上 \(\cos2\pi f_ct\)（不乘 2）時剩下 \(\frac12n_c\)，功率為 \(\frac14P_{n_c}\)。第 6 章的計算都從這裡開始。</p>
 <div class="env" data-t="命題" id="p5-env">
 寫成 \(n=V\cos(2\pi f_ct+\Phi)\)，則包絡 \(V=\sqrt{n_c^2+n_s^2}\) 為 Rayleigh 分布（\(\sigma^2=P_n\)），\(\Phi\sim U[0,2\pi)\)，兩者獨立。</div>
 <div class="proof">極座標 \(n_c=V\cos\Phi\)、\(n_s=V\sin\Phi\)，Jacobian 為 \(v\)：\(f_{V,\Phi}=\frac{v}{\sigma^2}e^{-v^2/2\sigma^2}\cdot\frac{1}{2\pi}\)。</div>
@@ -434,6 +543,10 @@ WSS 過程 \(X\) 通過 LTI 系統（\(h\)、\(H\)），輸出 \(Y=X*h\)。則 \
 <div class="ctrl"><label>\(f_c/W\) = <b id="rV"></b><input type="range" id="r53" min="2" max="40" step="1" value="15"></label><label>&nbsp;<button class="btn" id="rs53">重新抽樣</button></label></div>
 <canvas id="c53" data-h="200"></canvas>
 </figure>
+<h2 class="sum" id="ch5-sum">本章速查</h2>
+<table><tr><th>主題</th><th>結果</th></tr><tr><td>Bayes</td><td>\(P(A_j\mid B)=\frac{P(A_j)P(B\mid A_j)}{\sum_iP(A_i)P(B\mid A_i)}\)</td></tr><tr><td>高斯</td><td>\(P(X>x)=Q\big(\frac{x-m}{\sigma}\big)\)；線性變換仍為高斯</td></tr><tr><td>隨機相位</td><td>\(E[\cos(c+k\Theta)]=0\)（\(\Theta\sim U[0,2\pi)\)）</td></tr><tr><td>WSS</td><td>\(m_X\) 常數，\(R_X\) 只依賴 \(\tau\)</td></tr><tr><td>功率</td><td>\(P=R_X(0)=\int S_X\,df\)</td></tr><tr><td>互相關</td><td>\(R_{XY}(\tau)=R_{YX}(-\tau)\)，\(S_{XY}=S_{YX}^*\)</td></tr><tr><td>LTI</td><td>\(m_Y=m_XH(0)\)，\(S_Y=|H|^2S_X\)</td></tr><tr><td>調變</td><td>\(X\cos(2\pi f_0t+\Theta)\)：\(S_Y=\frac14[S_X(f-f_0)+S_X(f+f_0)]\)</td></tr><tr><td>白雜訊</td><td>\(S=\frac{N_0}{2}\)，\(R=\frac{N_0}{2}\delta(\tau)\)；低通 \(W\) 後 \(P=N_0W\)，\(R=N_0W\mathrm{sinc}(2W\tau)\)</td></tr><tr><td>帶通雜訊</td><td>\(n=n_c\cos-n_s\sin\)；\(P_{n_c}=P_{n_s}=P_n\)；中心 \(f_c\)、寬 \(2W\) 時 \(P_n=2N_0W\)</td></tr></table>
+<h3>常見錯誤</h3>
+<ol class="mist"><li>Bayes 的分子與「判錯機率」都要乘先驗機率；不能把 \(P(X,Y)\) 寫成 \(P(X)P(Y)\)。</li><li>互斥 ≠ 獨立；不相關 ≠ 獨立（只有聯合高斯時不相關 ⇒ 獨立）。</li><li>求 \(E[\,\cdot\,]\) 是對隨機變數積分，時間 \(t\) 是常數，反導函數不要除以 \(2\pi f_0\)。</li><li>\(\mathrm{Cov}(X(t_1),X(t_2))=R_X(t_1,t_2)-m_X(t_1)m_X(t_2)\)；只有 WSS 時才寫成 \(R_X(\tau)-m_X^2\)。</li><li>WSS 高斯過程平移後是「同分布」，不是「獨立」。</li><li>\(R_X\) 的變數是時間差 \(\tau\)；共變異要代入 \(\tau=t_1-t_2\) 再判斷是否為 0。</li><li>濾波器增益 \(K\) ⇒ 功率乘 \(K^2\)；解調時乘 \(\cos\) 帶出的 \(\frac12\) ⇒ 功率乘 \(\frac14\)。</li><li>帶通雜訊在 \(\pm f_c\) 各有一塊，功率要算兩塊。答案裡不會出現積分變數 \(f\)。</li></ol>
 </div>
 <nav class="pager"><a href="#ch4">← Ch4 角度調變</a><a href="#ch6">下一章：Ch6 雜訊的影響 →</a></nav>
 </article>
@@ -442,34 +555,49 @@ WSS 過程 \(X\) 通過 LTI 系統（\(h\)、\(H\)），輸出 \(Y=X*h\)。則 \
 <div class="read">
 <h1>第 6 章　雜訊對類比通訊系統的影響</h1>
 <p class="scope">考試範圍：6.1–6.3。作業：6.3、6.4、6.8、6.10、6.11、6.20（6.20 屬 6.5 節，超出範圍）。</p>
+<p>第 3、4 章在沒有雜訊的假設下設計了各種調變。現在要問：在相同的發射功率下，哪一種調變的輸出最乾淨？要公平比較，就固定接收功率 \(P_R\)、雜訊強度 \(N_0\)、訊息頻寬 \(W\)，比較各種解調器輸出的訊雜比。</p>
+<p>方法都一樣：寫出接收訊號 = 調變訊號 + 帶通雜訊；照解調器的步驟處理；把輸出拆成訊號項和雜訊項，各自用第 5 章的工具算功率。</p>
+<p>結論先講：振幅調變類（DSB、SSB、AM）最多和「不調變直接傳」一樣好；角度調變可以用頻寬換取更高的訊雜比，但雜訊太大時會突然崩潰（門檻效應）。</p>
 <p>本章的通道模型：接收訊號 \(r(t)=u(t)+n_w(t)\)，\(n_w\) 為白高斯雜訊（\(S=\frac{N_0}{2}\)）。接收機先用頻寬等於調變訊號頻寬的帶通濾波器，得到帶通雜訊 \(n(t)=n_c\cos2\pi f_ct-n_s\sin2\pi f_ct\)（定理 <a class="ref" href="#t5-iq"></a>）。所有功率都指<b>接收端</b>的功率。</p>
 
+<p>本章記號：</p>
+<table><tr><th>記號</th><th>意義</th></tr><tr><td>\(P_T,\ P_R\)</td><td>發射功率、接收功率</td></tr><tr><td>\(\frac{N_0}{2}\)</td><td>通道白雜訊的（雙邊）PSD</td></tr><tr><td>\(W\)</td><td>訊息頻寬</td></tr><tr><td>\(B_T\)</td><td>調變訊號的頻寬（接收端帶通濾波器的寬度）</td></tr><tr><td>\(P_M,\ P_{M_n}\)</td><td>訊息功率、正規化訊息功率</td></tr><tr><td>\((S/N)_b,\ (S/N)_o\)</td><td>基頻訊雜比（比較基準）、解調器輸出訊雜比</td></tr><tr><td>\(\eta\)</td><td>AM 的調變效率</td></tr></table>
 <h2 id="ch6-1">6.1　振幅調變系統的雜訊</h2>
 
 <h3 id="ch6-1-1">6.1.1　比較基準：基頻系統</h3>
+<p>比較之前，需要一個單一的品質指標。訊號和雜訊在輸出端是相加的，最自然的指標是兩者的功率比。</p>
 <div class="env" data-t="定義" id="d6-snr"><span class="nm">（輸出訊雜比）</span>
 解調器輸出為「訊號 + 雜訊」相加時，<dfn>輸出訊雜比</dfn>為 \(\big(\frac SN\big)_o=\dfrac{P_{so}}{P_{no}}\)，即輸出訊號功率與輸出雜訊功率之比。</div>
+<p>不同調變的「訊號功率」定義方式不同，直接比輸出 SNR 會不公平。所以先定一把共同的尺：用相同的接收功率、相同的訊息頻寬，完全不調變、直接以基頻傳送時能得到的 SNR。之後每種調變都寫成「這把尺的幾倍」。</p>
 <div class="env" data-t="定義" id="d6-base"><span class="nm">（基頻訊雜比）</span>
 接收功率 \(P_R\)、訊息頻寬 \(W\) 時，定義
 \[\Big(\frac SN\Big)_b=\frac{P_R}{N_0W}.\]
 這是不經調變、只用頻寬 \(W\) 的理想低通接收時的 SNR（雜訊功率 \(N_0W\)，例 <a class="ref" href="#e5-lpf"></a>），作為各種調變的比較基準。</div>
+<p>AM 的調變指數和角度調變的 \(\beta\) 都用到訊息的<b>峰值</b> \(\max|m|\)，而輸出功率用的是<b>平均</b>功率，所以結果會出現兩者的比值。</p>
+<p class="intuit">\(P_{M_n}\) 衡量訊號「平均有多滿」。弦波為 \(\frac12\)；語音大部分時間很小聲、偶爾很大聲，\(P_{M_n}\) 只有約 0.1。</p>
 <div class="env" data-t="定義" id="d6-norm"><span class="nm">（正規化訊息）</span>
 \(m_n(t)=\dfrac{m(t)}{\max|m(t)|}\)，其功率 \(P_{M_n}=\dfrac{P_M}{(\max|m|)^2}\)（平均功率對峰值功率比）。</div>
 <div class="env" data-t="注意" id="r6-db"><span class="nm">（dB 與衰減）</span>
 \(x_{\text{dB}}=10\log_{10}x\)。通道衰減 \(L\) dB 表示 \(P_R=P_T\cdot10^{-L/10}\)。例：衰減 80 dB 時 \(P_R=10^{-8}P_T\)。</div>
 
 <h3 id="ch6-1-2">6.1.2　DSB-SC</h3>
+<p>先算最簡單的 DSB。它的解調器是線性的（乘上載波再低通），訊號和雜訊可以分開計算。</p>
 <div class="env" data-t="命題" id="p6-dsb">
 DSB-SC（\(u=A_cm(t)\cos2\pi f_ct\)）以同調解調時，
 \[\Big(\frac SN\Big)_{o,\text{DSB}}=\frac{P_R}{N_0W}=\Big(\frac SN\Big)_b,\qquad B_T=2W.\]</div>
 <div class="proof">\(r(t)=[A_cm+n_c]\cos2\pi f_ct-n_s\sin2\pi f_ct\)。乘上 \(\cos2\pi f_ct\) 再低通：\(y=\frac12[A_cm(t)+n_c(t)]\)。
 \(P_{so}=\frac{A_c^2}{4}P_M\)，\(P_{no}=\frac14P_{n_c}=\frac14P_n=\frac14\cdot2N_0W\)（帶通寬 \(2W\)）。
 故 \((S/N)_o=\frac{A_c^2P_M}{2N_0W}\)，而 \(P_R=\frac{A_c^2P_M}{2}\)。</div>
+<p>上面證明中「乘上 \(\cos\) 再低通」的細節：</p>
+\[r(t)\cos2\pi f_ct=\tfrac12[A_cm+n_c]+\underbrace{\tfrac12[A_cm+n_c]\cos4\pi f_ct-\tfrac12n_s\sin4\pi f_ct}_{\text{在 }2f_c\text{ 附近，被低通濾掉}}.\]
+<p>這裡用了 \(\cos^2\alpha=\frac12(1+\cos2\alpha)\)、\(\sin\alpha\cos\alpha=\frac12\sin2\alpha\)。訊號項係數 \(\frac12A_c\)，功率 \(\frac14A_c^2P_M\)；雜訊項 \(\frac12n_c\)，功率 \(\frac14P_{n_c}\)。</p>
 <p>DSB 沒有比基頻更好：訊號功率與雜訊功率都只取了同相分量。</p>
+<p class="intuit">解調器乘上 \(\cos2\pi f_ct\)，只「看得到」和載波同相的東西。訊號全部在同相方向；雜訊則一半在同相、一半在正交，正交那一半被丟掉。但帶通雜訊本來就比基頻雜訊多了一倍（頻寬 \(2W\)），一來一往剛好打平。</p>
 <div class="env" data-t="例" id="e6-63"><span class="hw">HW 6.3</span>
 若題目給的是訊息的 PSD \(S_M(f)\)，先由 \(P_M=\int S_M\,df\) 求訊息功率，再代入上式；或直接計算 \(P_{so}=\frac{A_c^2}{4}\int S_M\)、\(P_{no}=\frac14P_n\)。</div>
 
 <h3 id="ch6-1-3">6.1.3　SSB</h3>
+<p>SSB 只用一半的頻寬，濾波器只讓一半的雜訊進來。這樣會比 DSB 好嗎？</p>
 <div class="env" data-t="命題" id="p6-ssb">
 SSB（\(u=A_cm\cos2\pi f_ct\pm A_c\hat m\sin2\pi f_ct\)）以同調解調時，
 \[\Big(\frac SN\Big)_{o,\text{SSB}}=\frac{P_R}{N_0W}=\Big(\frac SN\Big)_b,\qquad B_T=W.\]</div>
@@ -477,6 +605,7 @@ SSB（\(u=A_cm\cos2\pi f_ct\pm A_c\hat m\sin2\pi f_ct\)）以同調解調時，
 <p>SSB 頻寬減半，雜訊也減半，訊號功率的定義跟著改變，結果與 DSB 相同。</p>
 
 <h3 id="ch6-1-4">6.1.4　一般 AM</h3>
+<p>一般 AM 比 DSB 多送了一個載波，載波讓接收機可以用簡單的包絡檢波，但它不帶任何訊息卻吃掉功率。我們用一個比例描述「有多少功率真正花在訊息上」。</p>
 <div class="env" data-t="定義" id="d6-eta"><span class="nm">（調變效率）</span>
 一般 AM \(u=A_c[1+am_n(t)]\cos2\pi f_ct\)（\(m_n\) 零平均）的<dfn>調變效率</dfn>為
 \[\eta=\frac{a^2P_{M_n}}{1+a^2P_{M_n}}.\]</div>
@@ -486,9 +615,14 @@ SSB（\(u=A_cm\cos2\pi f_ct\pm A_c\hat m\sin2\pi f_ct\)）以同調解調時，
 <div class="proof">解調並去掉直流：\(y=\frac12A_cam_n+\frac12n_c\)。\(P_{so}=\frac14A_c^2a^2P_{M_n}\)，\(P_{no}=\frac14\cdot2N_0W\)。
 \((S/N)_o=\frac{A_c^2a^2P_{M_n}}{2N_0W}=\frac{a^2P_{M_n}}{1+a^2P_{M_n}}\cdot\frac{P_R}{N_0W}\)。</div>
 <p>\(\eta\lt1\)：大部分功率花在載波上。例如 \(a=0.8\)、\(P_{M_n}\approx0.1\)（語音）時 \(\eta\approx0.06\)，約損失 12 dB。</p>
+<p>上面的結果假設同調解調。AM 實際使用的是包絡檢波，這是非線性的操作；雜訊小時它的表現和同調解調一樣，雜訊大時則會出問題。</p>
 <div class="env" data-t="命題" id="p6-envth"><span class="nm">（包絡檢波的門檻）</span>
 包絡 \(V_r=\sqrt{[A_c(1+am_n)+n_c]^2+n_s^2}\)。高 SNR 時 \(V_r\approx A_c(1+am_n)+n_c\)，與同調解調相同；低 SNR 時 \(V_r\approx V_n+\frac{A_cn_c}{V_n}(1+am_n)\)，訊號被雜訊<b>相乘</b>，無法定義 SNR（低於門檻）。</div>
 
+<div class="env" data-t="定義" id="d6-predet"><span class="nm">（解調前訊雜比）</span>
+接收端帶通濾波器輸出的訊號功率與雜訊功率之比，稱為<dfn>解調前訊雜比</dfn>：
+\[\Big(\frac SN\Big)_{\text{pre}}=\frac{P_R}{N_0B_T}.\]
+帶通寬 \(B_T\)、高 \(\frac{N_0}{2}\) 的兩塊，雜訊功率為 \(N_0B_T\)。DSB、AM：\(B_T=2W\)；SSB：\(B_T=W\)。</div>
 <div class="env" data-t="例" id="e6-proc"><span class="nm">（AM 類解題流程）</span><span class="hw">HW 6.4、6.8</span>
 <ol>
 <li>由衰減求 \(P_R\)；由 \(W\)、\(N_0\) 求 \((S/N)_b=P_R/(N_0W)\)。</li>
@@ -498,9 +632,19 @@ SSB（\(u=A_cm\cos2\pi f_ct\pm A_c\hat m\sin2\pi f_ct\)）以同調解調時，
 <li>\(P_{M_n}\)：訊息在 \([-1,1]\) 均勻分布時 \(P_{M_n}=\frac13\)；弦波 \(\frac12\)；給 \(R_M\) 時 \(P_M=R_M(0)\)。</li>
 </ol></div>
 
+<div class="env" data-t="例" id="e6-num"><span class="nm">（數值範例）</span><span class="hw">HW 6.4、6.8 同型</span>
+\(P_T=1\) kW，通道衰減 60 dB，\(W=5\) kHz，\(N_0=2\times10^{-12}\) W/Hz。
+<ol>
+<li>\(P_R=10^3\times10^{-6}=10^{-3}\) W；\((S/N)_b=\dfrac{10^{-3}}{2\times10^{-12}\cdot5\times10^3}=10^5\)，即 50 dB。</li>
+<li>解調前：DSB、AM 為 \(\dfrac{P_R}{2N_0W}=5\times10^4\)（47 dB）；SSB 為 \(\dfrac{P_R}{N_0W}=10^5\)（50 dB）。</li>
+<li>輸出：DSB、SSB 皆為 50 dB。一般 AM，\(a=0.8\)、\(P_{M_n}=0.2\)：\(\eta=\dfrac{0.128}{1.128}=0.113\)（\(-9.5\) dB），輸出 40.5 dB。</li>
+<li>反求：若要求 AM 輸出 50 dB，需 \(P_T=1\text{ kW}/0.113\approx8.8\) kW。</li>
+</ol></div>
 <h2 id="ch6-2">6.2　角度調變系統的雜訊</h2>
 
 <h3 id="ch6-2-0">輸出雜訊與輸出 SNR</h3>
+<p>角度調變的訊息在相位上，所以要問的是：雜訊讓相位抖動了多少？</p>
+<p class="intuit">用相量圖想：載波是長度 \(A_c\) 的向量，雜訊是一個小向量加在它的尖端。雜訊垂直於載波的分量會讓合成向量轉一個小角度，大小約為「垂直分量 \(/A_c\)」；平行的分量只改變長度，而長度會被限幅器削掉。所以載波越強，同樣的雜訊造成的相位抖動越小。這是角度調變抗雜訊的根本原因。</p>
 <div class="env" data-t="定理" id="t6-angle">
 高 SNR（\(P(V_n\ll A_c)\approx1\)）時，解調器輸出
 \[y(t)=\begin{cases}k_pm(t)+Y_n(t) & \text{PM}\\ k_fm(t)+\frac{1}{2\pi}\frac{d}{dt}Y_n(t) & \text{FM}\end{cases},\qquad Y_n=\frac{1}{A_c}\big[n_s\cos\phi-n_c\sin\phi\big],\]
@@ -516,6 +660,7 @@ SSB（\(u=A_cm\cos2\pi f_ct\pm A_c\hat m\sin2\pi f_ct\)）以同調解調時，
 <p class="readout" id="r61"></p>
 </figure>
 
+<p>有了輸出雜訊功率，再除進訊號功率，就能看出 \(\beta\) 扮演的角色。</p>
 <div class="env" data-t="命題" id="p6-snr">
 令 \(\beta_p=k_p\max|m|\)、\(\beta_f=\frac{k_f\max|m|}{W}\)。則
 \[\Big(\frac SN\Big)_{o,\text{PM}}=\beta_p^2P_{M_n}\Big(\frac SN\Big)_b,\qquad \Big(\frac SN\Big)_{o,\text{FM}}=3\beta_f^2P_{M_n}\Big(\frac SN\Big)_b.\]</div>
@@ -529,7 +674,11 @@ FM：\(\frac{3k_f^2P_MA_c^2}{2N_0W^3}=\frac{3k_f^2P_M}{W^2}(S/N)_b=3\beta_f^2P_{
 <li>用頻寬擴展因子 \(\Omega=B_c/W=2(\beta+1)\) 表示，\(\beta=\frac{\Omega}{2}-1\)。</li>
 </ul></div>
 
+<div class="env" data-t="例" id="e6-fmnum"><span class="nm">（弦波訊息的 FM）</span>
+弦波 \(P_{M_n}=\frac12\)、\(\beta=5\)：\((S/N)_o=3\cdot25\cdot\frac12(S/N)_b=37.5(S/N)_b\)，比基頻好 15.7 dB；代價是頻寬 \(B_c=2(5+1)W=12W\)，是 DSB 的 6 倍。</div>
 <h3 id="ch6-2-1">6.2.1　門檻效應</h3>
+<p>上面的推導假設雜訊遠小於載波。如果不是呢？</p>
+<p class="intuit">當雜訊向量偶爾比載波還長，合成向量可能繞著原點轉一整圈，相位突然多出 \(2\pi\)。FM 解調器輸出的是相位的微分，這一圈會變成一個尖脈衝，聽起來是「喀」一聲。雜訊越大，喀聲越頻繁，輸出品質會急遽變差。</p>
 <div class="env" data-t="定義" id="d6-th"><span class="nm">（門檻）</span>
 當解調器輸入的 SNR 低於某值，訊號與雜訊在輸出端無法分離、輸出 SNR 急遽下降，稱為<dfn>門檻效應</dfn>；該輸入 SNR 稱為<dfn>門檻 SNR</dfn>。</div>
 <div class="env" data-t="命題" id="p6-th">
@@ -549,6 +698,7 @@ FM 的門檻近似為
 <p class="readout" id="r62"></p>
 </figure>
 
+<p>設計 FM 系統時，\(\beta\) 越大 SNR 越高，但同時受到兩個限制：頻寬（Carson 法則）和門檻（\(\beta\) 大，門檻也跟著提高）。下面的流程就是在這兩個限制下挑 \(\beta\)。</p>
 <div class="env" data-t="例" id="e6-fmdesign"><span class="nm">（FM 設計流程）</span><span class="hw">HW 6.10、6.11</span>
 <p><b>給通道頻寬 \(B_c\) 與所需 \((S/N)_o\)，求最小功率：</b></p>
 <ol>
@@ -559,11 +709,21 @@ FM 的門檻近似為
 </ol>
 <p><b>給功率與頻寬，求最高 \((S/N)_o\)：</b>\(\beta\le\frac{B_c}{2W}-1\) 且 \(\beta\le\frac{(S/N)_b}{20}-1\)，取兩者較小者代入 \(3\beta^2P_{M_n}(S/N)_b\)。</p></div>
 
+<div class="env" data-t="例" id="e6-fmdesign-num"><span class="nm">（FM 設計數值範例）</span><span class="hw">HW 6.11 同型</span>
+\(W=15\) kHz，通道頻寬 \(B_c=180\) kHz，\(P_{M_n}=0.5\)，要求 \((S/N)_o=60\) dB \(=10^6\)。
+<ol>
+<li>頻寬限制：\(\beta_{\text{BW}}=\frac{180}{2\cdot15}-1=5\)。</li>
+<li>門檻限制：\(60\beta^2(\beta+1)(0.5)=10^6\Rightarrow\beta_{\text{th}}\approx31.9\)。</li>
+<li>取 \(\beta=\min(5,31.9)=5\)。\((S/N)_b=\dfrac{10^6}{3\cdot25\cdot0.5}\approx2.67\times10^4\)（44.3 dB），高於門檻 \(20(5+1)=120\)。</li>
+<li>\(P_R=2.67\times10^4\cdot N_0W\)，再乘上衰減得 \(P_T\)。</li>
+</ol></div>
 <h3 id="ch6-2-2">6.2.2　預強調與去強調</h3>
+<p>圖 6.1 顯示 FM 輸出雜訊的 PSD 是拋物線，高頻的雜訊最多。但聲音訊號的能量大多集中在低頻，高頻成分很小，所以高頻部分的 SNR 特別差。解決方法是：發射前先把訊號的高頻放大，接收後再壓回來。</p>
 <div class="env" data-t="定義" id="d6-pre"><span class="nm">（預強調、去強調）</span>
 發射端在調變前加高通濾波器 \(H_p(f)\)（<dfn>預強調</dfn>），接收端在解調後加 \(H_d(f)=1/H_p(f)\)（<dfn>去強調</dfn>）。常用一階 RC：
 \[H_d(f)=\frac{1}{1+jf/f_0},\qquad f_0=\frac{1}{2\pi\cdot75\,\mu\text{s}}\approx2100\text{ Hz}.\]</div>
 <p>想法：\(H_p\) 在低頻為常數、高頻近似 \(K|f|\)（微分器），所以低頻像 FM、高頻像 PM（\(\mathrm{PM}=\mathrm{FM}\circ\mathrm{diff}\)）。訊號經兩個濾波器後不變，只有雜訊被 \(H_d\) 壓低。</p>
+<p>對應的預強調濾波器為 \(H_p(f)=1+\dfrac{jf}{f_0}\)：\(|f|\ll f_0\) 時約為 1（不動），\(|f|\gg f_0\) 時約為 \(\frac{jf}{f_0}\)（微分器，放大高頻）。</p>
 <div class="env" data-t="命題" id="p6-pre">
 去強調後的雜訊功率 \(P_{n,\text{PD}}=\frac{2N_0f_0^3}{A_c^2}\big[\frac{W}{f_0}-\arctan\frac{W}{f_0}\big]\)，SNR 改善倍數為
 \[\frac{(S/N)_{o,\text{PD}}}{(S/N)_o}=\frac{\frac13\big(\frac{W}{f_0}\big)^3}{\frac{W}{f_0}-\arctan\frac{W}{f_0}}.\]</div>
@@ -571,6 +731,7 @@ FM 的門檻近似為
 <p>FM 廣播 \(W=15\) kHz、\(f_0=2100\) Hz：改善約 21.3 倍（13.3 dB）。</p>
 
 <h2 id="ch6-3">6.3　類比調變系統的比較</h2>
+<p>現在可以把所有調變放在同一把尺上比較。選擇調變永遠是在三者之間取捨：頻寬、功率、接收機的複雜度。</p>
 <table>
 <tr><th>調變</th><th>頻寬</th><th>\((S/N)_o\)</th><th>接收機</th></tr>
 <tr><td>DSB-SC</td><td>\(2W\)</td><td>\((S/N)_b\)</td><td>需同調解調</td></tr>
@@ -585,6 +746,10 @@ FM 的門檻近似為
 <li><b>功率效率</b>：FM 最好（抗雜訊），用於高傳真廣播、衛星與微波鏈路。一般 AM 與 VSB+C 最差。</li>
 <li><b>實作</b>：一般 AM 接收機最簡單，適合廣播；DSB、SSB 需同調解調，不用於廣播。</li>
 </ul>
+<h2 class="sum" id="ch6-sum">本章速查</h2>
+<table><tr><th>主題</th><th>結果</th></tr><tr><td>基準</td><td>\((S/N)_b=\frac{P_R}{N_0W}\)</td></tr><tr><td>DSB／SSB</td><td>\((S/N)_o=(S/N)_b\)；頻寬 \(2W\)／\(W\)</td></tr><tr><td>一般 AM</td><td>\((S/N)_o=\eta(S/N)_b\)，\(\eta=\frac{a^2P_{M_n}}{1+a^2P_{M_n}}\)；\(P_R=\frac{A_c^2}{2}(1+a^2P_{M_n})\)</td></tr><tr><td>解調前</td><td>\(\frac{P_R}{N_0B_T}\)</td></tr><tr><td>PM</td><td>\((S/N)_o=\beta_p^2P_{M_n}(S/N)_b\)</td></tr><tr><td>FM</td><td>\((S/N)_o=3\beta_f^2P_{M_n}(S/N)_b\)；弦波 \(\frac32\beta^2\)</td></tr><tr><td>輸出雜訊</td><td>PM：\(\frac{N_0}{A_c^2}\)（平坦）；FM：\(\frac{N_0}{A_c^2}f^2\)（拋物線）</td></tr><tr><td>門檻</td><td>\((S/N)_{b,\text{th}}=20(\beta+1)\)；剛好在門檻：\((S/N)_o=60\beta^2(\beta+1)P_{M_n}\)</td></tr><tr><td>去強調</td><td>改善 \(\dfrac{\frac13(W/f_0)^3}{W/f_0-\arctan(W/f_0)}\)</td></tr></table>
+<h3>常見錯誤</h3>
+<ol class="mist"><li>先把 dB 換成倍數再計算：\(x=10^{x_{\text{dB}}/10}\)；衰減 \(L\) dB ⇒ \(P_R=P_T\cdot10^{-L/10}\)。</li><li>雜訊功率：基頻 \(N_0W\)；DSB、AM 帶通 \(2N_0W\)；SSB 帶通 \(N_0W\)。</li><li>解調時乘 \(\cos\) 帶出的 \(\frac12\)：訊號與雜訊的功率都乘 \(\frac14\)，所以會互相抵消。</li><li>AM 的 \(P_{M_n}\) 用正規化訊息（除以峰值）計算；\(P_R\) 包含載波功率。</li><li>FM 一般訊息的 \(\beta_f\) 用訊息頻寬 \(W\)，不是 \(f_m\)。</li><li>門檻公式 \(20(\beta+1)\) 是倍數，不是 dB；比較時要用同一種單位。</li><li>FM 設計時 \(\beta\) 同時受頻寬與門檻限制，取兩者中較小的。</li></ol>
 </div>
 <nav class="pager"><a href="#ch5">← Ch5 機率與隨機過程</a><a href="#ch7">下一章：Ch7 取樣 →</a></nav>
 </article>
@@ -593,12 +758,16 @@ FM 的門檻近似為
 <div class="read">
 <h1>第 7 章　取樣</h1>
 <p class="scope">考試範圍：7.1。作業（加分）：7.1、7.4、7.21（7.21 後段 PCM 超出範圍）。</p>
+<p>前面討論的都是類比傳輸。要用數位方式傳送類比訊號，必須先把它變成一串數字：取樣（把時間離散化）、量化（把數值離散化）、編碼。本節處理第一步：每秒要取多少個樣本，才不會遺失資訊？</p>
+<p class="intuit">連續訊號在任兩個樣本之間有無限多個值，取樣似乎一定會遺失資訊。但如果訊號的頻寬有限，它就不能變化得太快；只要樣本夠密，樣本之間的值其實已經被決定了。取樣定理把「夠密」精確化為每秒 \(2W\) 個樣本。</p>
 
 <h2 id="ch7-1">7.1　訊號的取樣與重建</h2>
 
 <h3 id="ch7-1-1">7.1.1　取樣定理</h3>
+<p>取樣定理的前提是訊號不能變化得任意快，用頻域的語言說就是頻寬有限。</p>
 <div class="env" data-t="定義" id="d7-bl"><span class="nm">（頻寬受限）</span>
 若 \(X(f)=0\) 對所有 \(|f|\ge W\) 成立，稱 \(x(t)\) <dfn>頻寬受限於 \(W\)</dfn>。</div>
+<p>為了在頻域分析取樣，把「取樣」寫成「乘上一串脈衝」。這樣就能用第 2 章「時域相乘 ↔ 頻域摺積」的性質。</p>
 <div class="env" data-t="定義" id="d7-samp"><span class="nm">（脈衝取樣）</span>
 以間隔 \(T_s\)（<dfn>取樣間隔</dfn>，\(f_s=1/T_s\) 為<dfn>取樣率</dfn>）取樣得到的脈衝串為
 \[x_\delta(t)=\sum_{n=-\infty}^{\infty}x(nT_s)\,\delta(t-nT_s)=x(t)\sum_n\delta(t-nT_s).\]</div>
@@ -606,15 +775,22 @@ FM 的門檻近似為
 \[X_\delta(f)=\frac{1}{T_s}\sum_{n=-\infty}^{\infty}X\Big(f-\frac{n}{T_s}\Big).\]
 取樣後的頻譜是原頻譜每隔 \(f_s\) 複製一份，並乘上 \(\frac{1}{T_s}\)。</div>
 <div class="proof">時域相乘 ↔ 頻域摺積；\(\mathcal F\{\sum_n\delta(t-nT_s)\}=\frac{1}{T_s}\sum_n\delta(f-\frac{n}{T_s})\)；而 \(X(f)*\delta(f-f_1)=X(f-f_1)\)。</div>
+<p class="intuit">時域上每隔 \(T_s\) 取一點，頻域上就每隔 \(f_s\) 把原頻譜複製一份。取樣越密（\(f_s\) 越大），複本之間隔得越開。</p>
 
+<p>如果取樣太疏，複本之間的距離 \(f_s\) 小於頻譜的寬度 \(2W\)，複本就會互相重疊。</p>
+<p class="intuit">電影裡車輪看起來倒轉，就是混疊：攝影機的取樣率太低，高速轉動被誤認成慢速的反向轉動。</p>
 <div class="env" data-t="定義" id="d7-alias"><span class="nm">（混疊、Nyquist 取樣率）</span>
 若相鄰複本互相重疊，原頻譜無法分離，稱為<dfn>混疊</dfn>（aliasing）。不發生混疊的最小取樣率 \(f_s=2W\) 稱為<dfn>Nyquist 取樣率</dfn>。</div>
 
+<p>只要複本不重疊，中間那一份就是原訊號的頻譜（乘上 \(\frac1{T_s}\)），用一個低通濾波器把它取出來就能完整還原。這就是取樣定理。</p>
 <div class="env" data-t="定理" id="t7-samp"><span class="nm">（取樣定理）</span>
 設 \(x\) 頻寬受限於 \(W\)，\(T_s\le\frac{1}{2W}\)。則
 \[x(t)=\sum_{n=-\infty}^{\infty}2W'T_s\,x(nT_s)\,\mathrm{sinc}\big[2W'(t-nT_s)\big],\]
 其中 \(W'\) 為滿足 \(W\le W'\le\frac{1}{T_s}-W\) 的任意數。特別地 \(T_s=\frac{1}{2W}\) 時，\(x(t)=\sum_nx(nT_s)\,\mathrm{sinc}\big(\frac{t}{T_s}-n\big)\)。</div>
 <div class="proof">\(T_s\le\frac{1}{2W}\) 時複本不重疊。用 \(H(f)=T_s\,\Pi\big(\frac{f}{2W'}\big)\) 濾波：\(X(f)=X_\delta(f)H(f)\)。反轉換 \(h(t)=2W'T_s\,\mathrm{sinc}(2W't)\)，\(x=x_\delta*h\)。</div>
+<p class="intuit">重建公式是「每個樣本放一個 sinc，全部加起來」。在 \(T_s=\frac1{2W}\) 時，第 \(n\) 個 sinc 在自己的取樣時刻等於 1、在其他取樣時刻等於 0，所以加起來的曲線剛好通過每個樣本點，並在樣本之間平滑地補上數值。</p>
+<div class="env" data-t="例" id="e7-alias"><span class="nm">（弦波的混疊）</span>
+\(x(t)=\cos2\pi f_0t\) 以 \(f_s\lt2f_0\) 取樣（但 \(f_s>f_0\)）。複本 \(\delta(f\pm f_0)\) 搬移 \(\pm f_s\) 後，會在 \(\pm(f_s-f_0)\) 出現譜線，落在低通濾波器 \(|f|\lt\frac{f_s}{2}\) 之內。重建出來的是頻率 \(f_s-f_0\) 的弦波，而不是 \(f_0\)。</div>
 
 <div class="env" data-t="命題" id="p7-filter"><span class="nm">（重建濾波器的條件）</span>
 重建濾波器只需滿足：\(H(f)=T_s\)（\(|f|\lt W\)），\(H(f)=0\)（\(|f|\ge\frac{1}{T_s}-W\)）；中間的過渡區可任意。</div>
@@ -627,6 +803,7 @@ FM 的門檻近似為
 </figure>
 
 <h3 id="ch7-1-2">7.1.2　保護頻帶</h3>
+<p>取樣率剛好是 \(2W\) 時，複本緊貼在一起，必須用理想的長方形低通濾波器才能分開，而理想濾波器做不出來。實際的濾波器需要一段過渡區，所以要取樣得更密一些，在複本之間留出空隙。</p>
 <div class="env" data-t="定義" id="d7-guard"><span class="nm">（保護頻帶）</span>
 實際取樣率高於 Nyquist 率，使重建濾波器可實現。相鄰複本間的空隙 \(W_G=f_s-2W\) 稱為<dfn>保護頻帶</dfn>，即
 \[f_s=2W+W_G.\]</div>
@@ -635,6 +812,7 @@ FM 的門檻近似為
 若改取樣 \(x_1(t)=x(t)\cos2\pi f_ct\)，其頻譜搬到 \(f_c\pm W\)，最高頻率 \(f_c+W\)，視為低通訊號時 \(T_{s,\max}=\dfrac{1}{2(f_c+W)}\)。</div>
 
 <h3 id="ch7-1-3">7.1.3　任意脈波的重建與隨機訊號</h3>
+<p>實際電路不會送出理想的脈衝，而是有寬度的脈波（例如取樣保持電路輸出的方波）。這會讓頻譜多乘上一個 \(P(f)\)，重建時要把它補償回來。</p>
 <div class="env" data-t="命題" id="p7-pulse"><span class="hw">HW 7.4</span>
 \(x_p(t)=\sum_nx(nT_s)\,p(t-nT_s)\) 等於 \(x_\delta*p\)，所以
 \[X_p(f)=\frac{P(f)}{T_s}\sum_nX\Big(f-\frac{n}{T_s}\Big).\]
@@ -642,6 +820,10 @@ FM 的門檻近似為
 <div class="proof">\(x_\delta*p=\sum_nx(nT_s)p(t-nT_s)\)；頻域乘上 \(P(f)\)，再由命題 <a class="ref" href="#p7-spec"></a>。乘上 \(H\) 後在 \(|f|\lt W\) 得 \(X(f)\)。</div>
 <div class="env" data-t="例"><span class="hw">HW 7.21</span>
 WSS 過程的功率 \(P=\int S_X(f)\,df=R_X(0)\)（命題 <a class="ref" href="#p5-psd"></a>）。若 \(S_X\) 是高 \(h\)、半寬 \(W\) 的三角形，\(P=hW\)。取樣率由 \(S_X\) 的頻寬決定：\(f_s=2W+W_G\)。</div>
+<h2 class="sum" id="ch7-sum">本章速查</h2>
+<table><tr><th>主題</th><th>結果</th></tr><tr><td>取樣頻譜</td><td>\(X_\delta(f)=\frac1{T_s}\sum_nX(f-nf_s)\)</td></tr><tr><td>Nyquist</td><td>\(f_s\ge2W\)，即 \(T_s\le\frac1{2W}\)</td></tr><tr><td>重建</td><td>\(x(t)=\sum_nx(nT_s)\,\mathrm{sinc}\big(\frac{t}{T_s}-n\big)\)（\(T_s=\frac1{2W}\)）</td></tr><tr><td>重建濾波器</td><td>\(|f|\lt W\)：\(T_s\)；\(|f|\ge f_s-W\)：0</td></tr><tr><td>保護頻帶</td><td>\(f_s=2W+W_G\)</td></tr><tr><td>任意脈波</td><td>\(X_p=\frac{P(f)}{T_s}\sum_nX(f-nf_s)\)；重建 \(H=\frac{T_s}{P(f)}\)</td></tr></table>
+<h3>常見錯誤</h3>
+<ol class="mist"><li>\(W\) 是訊號的<b>最高</b>頻率；調變後的 \(x(t)\cos2\pi f_ct\) 最高頻率是 \(f_c+W\)。</li><li>Nyquist 率是 \(2W\)（取樣率），Nyquist 間隔是 \(\frac1{2W}\)（取樣間隔），不要混用。</li><li>取樣頻譜有 \(\frac1{T_s}\) 的係數，所以重建濾波器的增益是 \(T_s\)。</li><li>求隨機訊號功率用 \(\int S_X\,df\)，三角形面積是 \(\frac12\times\) 底 \(\times\) 高。</li></ol>
 </div>
 <nav class="pager"><a href="#ch6">← Ch6 雜訊的影響</a><span></span></nav>
 </article>
