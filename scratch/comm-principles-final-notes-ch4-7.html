@@ -55,6 +55,8 @@ ul,ol{margin:6px 0;padding-left:1.5em}
 .intuit{margin:10px 0;padding-left:12px;border-left:2px solid var(--rule);color:#44403c}
 .intuit::before{content:"直觀";font-family:var(--sans);font-weight:700;font-size:.85em;color:var(--muted);margin-right:.6em}
 .proof{margin:6px 0 16px}
+.svgwrap{overflow-x:auto}
+.svgwrap svg{display:block;width:100%;min-width:760px;height:auto}
 h2.sum{margin-top:60px}
 ol.mist li{margin:4px 0}
 .proof > .plab{font-style:italic;color:var(--muted);margin-right:.4em}
@@ -562,6 +564,141 @@ WSS 過程 \(X\) 通過 LTI 系統（\(h\)、\(H\)），輸出 \(Y=X*h\)。則 \
 
 <p>本章記號：</p>
 <table><tr><th>記號</th><th>意義</th></tr><tr><td>\(P_T,\ P_R\)</td><td>發射功率、接收功率</td></tr><tr><td>\(\frac{N_0}{2}\)</td><td>通道白雜訊的（雙邊）PSD</td></tr><tr><td>\(W\)</td><td>訊息頻寬</td></tr><tr><td>\(B_T\)</td><td>調變訊號的頻寬（接收端帶通濾波器的寬度）</td></tr><tr><td>\(P_M,\ P_{M_n}\)</td><td>訊息功率、正規化訊息功率</td></tr><tr><td>\((S/N)_b,\ (S/N)_o\)</td><td>基頻訊雜比（比較基準）、解調器輸出訊雜比</td></tr><tr><td>\(\eta\)</td><td>AM 的調變效率</td></tr></table>
+<figure id="fig6-0" class="chain">
+<figcaption><b>圖 6.0</b>　完整通訊過程與所有符號。上半：訊號實際經過的路徑；下半：計算用的捷徑鏈。給 \(P_T\) 求 SNR 時往右走；給 SNR 要求反求 \(P_T\) 時往左走（每個箭頭的運算反過來）。</figcaption>
+<div class="svgwrap">
+<svg viewBox="-50 0 1010 640" role="img" aria-labelledby="fig60t" xmlns="http://www.w3.org/2000/svg">
+<title id="fig60t">通訊過程：訊息、調變、通道、接收、解調，以及 P_T 到 (S/N)_o 的計算鏈</title>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57534e"/></marker>
+  <marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#92400e"/></marker>
+</defs>
+<style>
+  .t{font-family:"Noto Serif TC","Songti TC","Times New Roman",serif;font-size:15px;fill:#1c1917}
+  .s{font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;font-size:12.5px;fill:#57534e}
+  .h{font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;font-size:13px;font-weight:700;fill:#92400e}
+  .big{font-size:18px;font-style:italic}
+  .op{font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;font-size:12.5px;fill:#92400e}
+  .ln{stroke:#57534e;stroke-width:1.4;fill:none}
+  .la{stroke:#92400e;stroke-width:1.8;fill:none}
+  .gd{stroke:#d6d3d1;stroke-width:1;stroke-dasharray:3 4}
+  .dot{fill:#1c1917}
+  .base{fill:#fef3c7;stroke:#92400e;stroke-width:1;stroke-dasharray:4 3}
+  .sub{font-size:72%;baseline-shift:sub}
+  .sup{font-size:70%;baseline-shift:super}
+</style>
+
+<!-- ===== 區塊標題 ===== -->
+<text x="-30" y="26" class="h">訊號實際經過的路徑</text>
+
+<!-- ===== 主幹：四個訊號節點 ===== -->
+<line x1="70" y1="70" x2="268" y2="70" class="ln" marker-end="url(#ah)"/>
+<line x1="312" y1="70" x2="518" y2="70" class="ln" marker-end="url(#ah)"/>
+<line x1="562" y1="70" x2="768" y2="70" class="ln" marker-end="url(#ah)"/>
+<circle cx="60" cy="70" r="6" class="dot"/><circle cx="290" cy="70" r="6" class="dot"/>
+<circle cx="540" cy="70" r="6" class="dot"/><circle cx="790" cy="70" r="6" class="dot"/>
+
+<!-- 箭頭上的運算 -->
+<text x="175" y="58" class="op" text-anchor="middle">調變</text>
+<text x="175" y="92" class="s" text-anchor="middle">參數 A<tspan class="sub">c</tspan>、a 或 β</text>
+<text x="415" y="50" class="op" text-anchor="middle">通道</text>
+<text x="415" y="64" class="s" text-anchor="middle">衰減 L dB：×10<tspan class="sup">−L/10</tspan></text>
+<text x="415" y="92" class="s" text-anchor="middle">＋白雜訊 n<tspan class="sub">w</tspan>(t)，PSD N<tspan class="sub">0</tspan>/2</text>
+<text x="415" y="112" class="s" text-anchor="middle">再經接收機帶通（寬 B<tspan class="sub">T</tspan>）</text>
+<text x="665" y="58" class="op" text-anchor="middle">解調 ＋ 低通（寬 W）</text>
+<text x="665" y="92" class="s" text-anchor="middle">同調／包絡／鑑頻器</text>
+
+<!-- 節點名稱 -->
+<text x="60" y="140" class="t big" text-anchor="middle">m(t)</text>
+<text x="290" y="140" class="t big" text-anchor="middle">u(t)</text>
+<text x="540" y="140" class="t big" text-anchor="middle">r(t)</text>
+<text x="790" y="140" class="t big" text-anchor="middle">y(t)</text>
+
+<!-- 各節點的量 -->
+<g class="s">
+  <text x="60" y="164" text-anchor="middle">訊息</text>
+  <text x="60" y="184" text-anchor="middle">頻寬 W</text>
+  <text x="60" y="204" text-anchor="middle">功率 P<tspan class="sub">M</tspan></text>
+  <text x="60" y="224" text-anchor="middle">P<tspan class="sub">Mn</tspan> = P<tspan class="sub">M</tspan>/(max|m|)<tspan class="sup">2</tspan></text>
+
+  <text x="290" y="164" text-anchor="middle">發射訊號</text>
+  <text x="290" y="184" text-anchor="middle">功率 P<tspan class="sub">T</tspan></text>
+  <text x="290" y="204" text-anchor="middle">頻寬 B<tspan class="sub">T</tspan></text>
+  <text x="290" y="224" text-anchor="middle">DSB、AM：2W；SSB：W</text>
+  <text x="290" y="244" text-anchor="middle">FM、PM：2(β+1)W</text>
+
+  <text x="540" y="164" text-anchor="middle">= αu(t) + n(t)（解調前）</text>
+  <text x="540" y="184" text-anchor="middle">訊號功率 P<tspan class="sub">R</tspan> = P<tspan class="sub">T</tspan>·10<tspan class="sup">−L/10</tspan></text>
+  <text x="540" y="204" text-anchor="middle">雜訊功率 P<tspan class="sub">n</tspan> = N<tspan class="sub">0</tspan>B<tspan class="sub">T</tspan></text>
+  <text x="540" y="224" text-anchor="middle">n = n<tspan class="sub">c</tspan>cos − n<tspan class="sub">s</tspan>sin，P<tspan class="sub">nc</tspan> = P<tspan class="sub">ns</tspan> = P<tspan class="sub">n</tspan></text>
+  <text x="540" y="248" text-anchor="middle" style="fill:#1c1917">(S/N)<tspan class="sub">pre</tspan> = P<tspan class="sub">R</tspan> / (N<tspan class="sub">0</tspan>B<tspan class="sub">T</tspan>)</text>
+
+  <text x="790" y="164" text-anchor="middle">= 訊號項 + 雜訊項</text>
+  <text x="790" y="184" text-anchor="middle">訊號功率 P<tspan class="sub">so</tspan></text>
+  <text x="790" y="204" text-anchor="middle">雜訊功率 P<tspan class="sub">no</tspan></text>
+  <text x="790" y="224" text-anchor="middle">同調解調：只留 ½(訊號 + n<tspan class="sub">c</tspan>)</text>
+  <text x="790" y="248" text-anchor="middle" style="fill:#1c1917">(S/N)<tspan class="sub">o</tspan> = P<tspan class="sub">so</tspan> / P<tspan class="sub">no</tspan></text>
+</g>
+
+<!-- ===== 垂直導引線：上下對應 ===== -->
+<line x1="290" y1="256" x2="290" y2="330" class="gd"/>
+<line x1="540" y1="256" x2="540" y2="330" class="gd"/>
+<line x1="790" y1="256" x2="790" y2="330" class="gd"/>
+
+<!-- ===== 下半：計算鏈 ===== -->
+<text x="-30" y="300" class="h">計算用的捷徑鏈</text>
+
+<text x="290" y="356" class="t big" text-anchor="middle">P<tspan class="sub">T</tspan></text>
+<text x="540" y="356" class="t big" text-anchor="middle">P<tspan class="sub">R</tspan></text>
+<rect x="612" y="330" width="96" height="40" rx="6" class="base"/>
+<text x="660" y="356" class="t big" text-anchor="middle">(S/N)<tspan class="sub">b</tspan></text>
+<text x="805" y="356" class="t big" text-anchor="middle">(S/N)<tspan class="sub">o</tspan></text>
+
+<line x1="318" y1="350" x2="512" y2="350" class="la" marker-end="url(#ahA)"/>
+<line x1="568" y1="350" x2="606" y2="350" class="la" marker-end="url(#ahA)"/>
+<line x1="714" y1="350" x2="764" y2="350" class="la" marker-end="url(#ahA)"/>
+<text x="415" y="340" class="op" text-anchor="middle">×10<tspan class="sup">−L/10</tspan></text>
+<text x="415" y="372" class="s" text-anchor="middle">反求：×10<tspan class="sup">L/10</tspan></text>
+<text x="587" y="326" class="op" text-anchor="middle">÷N<tspan class="sub">0</tspan>W</text>
+<text x="739" y="340" class="op" text-anchor="middle">×倍數</text>
+<text x="790" y="392" class="s" text-anchor="middle">反求：÷倍數</text>
+
+<text x="660" y="392" class="s" text-anchor="middle">= P<tspan class="sub">R</tspan>/(N<tspan class="sub">0</tspan>W)</text>
+<text x="660" y="410" class="s" text-anchor="middle">假想基準：不調變、</text>
+<text x="660" y="426" class="s" text-anchor="middle">只用頻寬 W 接收</text>
+<text x="660" y="442" class="s" text-anchor="middle" style="fill:#92400e">與調變方式無關</text>
+
+<!-- ===== 倍數表 ===== -->
+<g transform="translate(-30,470)">
+  <text x="0" y="0" class="h">「×倍數」依調變而定</text>
+  <line x1="0" y1="12" x2="920" y2="12" stroke="#1c1917" stroke-width="1.2"/>
+  <text x="0" y="32" class="s" style="font-weight:700;fill:#1c1917">調變</text>
+  <text x="150" y="32" class="s" style="font-weight:700;fill:#1c1917">倍數 (S/N)<tspan class="sub">o</tspan>/(S/N)<tspan class="sub">b</tspan></text>
+  <text x="430" y="32" class="s" style="font-weight:700;fill:#1c1917">B<tspan class="sub">T</tspan></text>
+  <text x="560" y="32" class="s" style="font-weight:700;fill:#1c1917">附帶條件</text>
+  <line x1="0" y1="42" x2="920" y2="42" stroke="#1c1917" stroke-width="0.8"/>
+
+  <text x="0" y="62" class="t">DSB、SSB</text><text x="150" y="62" class="t">1</text>
+  <text x="430" y="62" class="t">2W、W</text><text x="560" y="62" class="s">同調解調</text>
+
+  <text x="0" y="86" class="t">一般 AM</text>
+  <text x="150" y="86" class="t">η = a²P<tspan class="sub">Mn</tspan>/(1+a²P<tspan class="sub">Mn</tspan>)</text>
+  <text x="430" y="86" class="t">2W</text><text x="560" y="86" class="s">P<tspan class="sub">R</tspan> 含載波功率；包絡檢波在低 SNR 有門檻</text>
+
+  <text x="0" y="110" class="t">PM</text>
+  <text x="150" y="110" class="t">β<tspan class="sub">p</tspan>²P<tspan class="sub">Mn</tspan></text>
+  <text x="430" y="110" class="t">2(β<tspan class="sub">p</tspan>+1)W</text><text x="560" y="110" class="s">β<tspan class="sub">p</tspan> = k<tspan class="sub">p</tspan>max|m|</text>
+
+  <text x="0" y="134" class="t">FM</text>
+  <text x="150" y="134" class="t">3β<tspan class="sub">f</tspan>²P<tspan class="sub">Mn</tspan>（加預強調再 × 改善倍數）</text>
+  <text x="430" y="134" class="t">2(β<tspan class="sub">f</tspan>+1)W</text>
+  <text x="560" y="134" class="s">B<tspan class="sub">T</tspan> ≤ 通道頻寬；(S/N)<tspan class="sub">b</tspan> ≥ 20(β+1)（門檻）</text>
+  <line x1="0" y1="148" x2="920" y2="148" stroke="#1c1917" stroke-width="1.2"/>
+</g>
+</svg>
+</div>
+</figure>
+<p>讀圖的方式：上半是物理上發生的事，每個節點下面是在那裡量得到的量；下半是計算時實際走的路。兩者用虛線對應：\(P_T\) 在發射端，\(P_R\) 是解調前的訊號功率，\((S/N)_o\) 在解調器輸出。唯一沒有實體位置的是 \((S/N)_b\)，它只是比較用的基準，所以畫成虛線框。</p>
 <h2 id="ch6-1">6.1　振幅調變系統的雜訊</h2>
 
 <h3 id="ch6-1-1">6.1.1　比較基準：基頻系統</h3>
