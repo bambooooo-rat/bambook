@@ -10,6 +10,6 @@
 - 雲端環境連不到 jsdelivr 與 Google Fonts 時：先 `node tests/cdn-mirror/build.mjs`，瀏覽器測試再加 `BAMBOOK_TEST_MIRROR=tests/cdn-mirror/mirror.cjs`（絕對路徑）。
 - 產生的檔案（`site-manifest.json`、`a/`、`c/`）不要手改，由 commit hook 產生。
 - 教科書與簡報照放；權利人通知時再取下。解答只要網頁上時間到之前沒有按鈕即可，不做真正的鎖定。
-- commit／push：SU 平常用 GitHub Desktop；**SU 明確要求時 Claude 才 commit、push**（2026-11-30 起），每次要求只算那一次。
+- commit／push：SU 平常用 GitHub Desktop；**SU 明確要求時 Claude 才 commit、push**（2026-11-30 起），每次要求只算那一次。commit 訊息不加 `Co-Authored-By: Claude` 或任何把 Claude 列為作者的行（SU，2026-12-15）。
 - 不另開待辦 txt、交接以外的說明檔（SU，2026-11-30）：給 SU 的實測清單寫在交付的回覆裡；長期有用的使用說明寫進 README.md，給 Claude 的規則寫進本檔，版面決定寫進 DESIGN.md，進度寫進 `交接_開發進度.md`。
 - 每階段交付：改了什麼、測試結果、截圖、SU 的手機實測清單；結束後跑 retro，把 SU 的修改意見寫回本檔或 DESIGN.md。
