@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>適性化職涯性向測驗結果報表（國中版）</title>
+<style>
+  :root{
+    --c1:#2e9fe0; --c2:#e8484b; --c3:#43b649; --c4:#f7941d;
+    --c5:#f5d21c; --c6:#8f7c9f; --c7:#4fb0c6; --c8:#e9836f;
+    --hdr:#2f6cc0; --ink:#555; --line:#b9bcc4;
+    --pad:clamp(14px,4vw,40px);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:#fff;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);line-height:1.5}
+  main{max-width:900px;margin:0 auto;padding:0 var(--pad)}
+
+  /* banner */
+  .banner{position:relative;min-height:clamp(96px,18vw,150px);margin:0 calc(-1 * var(--pad));
+    background:
+      linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px) 0 0/22px 100%,
+      linear-gradient(180deg,#0f7fd0 0%,#2aa7e4 30%,#7ad6ef 62%,#e9fbfd 100%);
+    display:flex;align-items:flex-end;justify-content:center;padding:20px 12px clamp(14px,3.5vw,30px);text-align:center}
+  .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0 55%,rgba(255,255,255,.55) 100%)}
+  .banner h1{position:relative;z-index:1;margin:0;font-size:clamp(24px,5.6vw,46px);line-height:1.2;font-weight:900;color:#fff;
+    text-shadow:0 0 2px #0d4f8f,0 0 6px #0d4f8f,2px 2px 0 #0b5fa0,0 0 14px rgba(255,255,255,.9)}
+  .banner h1 small{font-size:.62em;white-space:nowrap}
+
+  /* section bars */
+  .sec{min-height:30px;margin:22px 0 14px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#c8f1f7 0%,#5ad0e2 45%,#bdeef6 100%);
+    color:#fff;font-weight:700;letter-spacing:2px;text-shadow:0 0 3px #1a8fb0}
+  .banner + .sec{margin-top:6px}
+
+  /* basic info */
+  .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));column-gap:24px;row-gap:10px;font-size:clamp(15px,2.2vw,17px)}
+  .info div{border-bottom:2px solid var(--line);padding:2px 0 4px}
+  .info div::before{content:"";display:inline-block;width:12px;height:12px;background:#2f7fd0;margin-right:8px;vertical-align:-1px}
+
+  /* scores */
+  .scores{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:24px;align-items:start}
+  table.sc{border-collapse:separate;border-spacing:5px;width:100%}
+  table.sc th{background:var(--hdr);color:#fff;font-weight:700;padding:6px 8px;font-size:15px;white-space:nowrap;border:2px solid #fff;outline:1px solid #c9d6ea}
+  table.sc td{height:36px;text-align:center;font-size:16px}
+  table.sc td.n{width:52px;color:#fff}
+  table.sc td.name{min-width:110px;color:#fff;font-weight:700;letter-spacing:2px;white-space:nowrap}
+  table.sc td.v{width:52px;background:#e7e7e7;color:#888;font-size:18px;border:1px dashed #cfcfcf}
+  .k1{background:var(--c1)}.k2{background:var(--c2)}.k3{background:var(--c3)}.k4{background:var(--c4)}
+  .k5{background:var(--c5)}.k6{background:var(--c6)}.k7{background:var(--c7)}.k8{background:var(--c8)}
+  .chart svg{display:block;width:100%;height:auto}
+  .note{color:#3fb7d0;font-size:13px;margin:8px 0 0;text-align:right}
+
+  .lead{font-size:clamp(15px,2.2vw,17px);margin:18px 0 10px}
+
+  /* description tables */
+  table.desc{width:100%;border-collapse:separate;border-spacing:0 6px}
+  table.desc th{background:var(--hdr);color:#fff;padding:6px;font-size:15px;border:1px solid #fff}
+  table.desc th:first-child{width:clamp(76px,17vw,150px)}
+  table.desc td{font-size:clamp(14px,2vw,16px);line-height:1.85;letter-spacing:1.5px;padding:6px 0 6px clamp(10px,2.4vw,18px);border-top:2px solid #c7c7c7;vertical-align:middle}
+  table.desc td.lbl{border:2px solid #888;outline:2px solid #fff;outline-offset:-5px;text-align:center;letter-spacing:1px;padding:14px 4px;font-size:clamp(15px,2.2vw,18px)}
+  table.desc.g th{background:#5cbb5c}
+
+  /* categories */
+  .cats{display:grid;grid-template-columns:auto 1fr;gap:22px}
+  .tag{display:block;padding:5px 0;max-width:180px;text-align:center;color:#fff;font-weight:700;letter-spacing:2px}
+  .tag.a{background:#2f6cc0}
+  .tag.b{background:#2cc8d8}
+  .grid{display:grid;grid-template-columns:repeat(5,auto);column-gap:16px;row-gap:12px;margin-top:14px;font-size:16px}
+  .general{margin-top:14px;font-size:16px}
+  .cb{white-space:nowrap}
+  .cb::before{content:"";display:inline-block;width:15px;height:15px;border:1.5px solid #777;margin-right:8px;vertical-align:-2px;background:#fff}
+  .cb.on::before{content:"✓";font-size:14px;line-height:14px;text-align:center;color:#555}
+
+  .remark{font-size:14px;font-weight:700;margin:4px 0 24px}
+  .remind{text-align:center;font-size:clamp(16px,2.6vw,20px);font-weight:700;line-height:1.9;margin:0 0 28px}
+  .footer{margin:0 calc(-1 * var(--pad));background:#f5d230;color:#fff;text-align:center;padding:12px var(--pad);font-size:clamp(13px,2vw,15px);letter-spacing:1px;text-shadow:0 0 2px #c9a400}
+
+  /* tablet / phone */
+  @media (max-width:760px){
+    .scores{grid-template-columns:1fr}
+    .cats{grid-template-columns:1fr}
+    .grid{grid-template-columns:repeat(3,auto);justify-content:start}
+  }
+  @media (max-width:420px){
+    table.sc{border-spacing:4px}
+    table.sc td.n{width:36px}
+    table.sc td.name{min-width:0;letter-spacing:1px}
+    table.sc td.v{width:46px}
+    .grid{grid-template-columns:repeat(2,auto)}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="banner"><h1>適性化職涯性向測驗結果報表<small>(國中版)</small></h1></header>
+
+  <div class="sec">基本資料</div>
+  <div class="info">
+    <div>學校：市立秀峰高中附設國中</div>
+    <div>姓名：蘇賢晉</div>
+    <div>施測日期：2019/4/10</div>
+    <div>學號：1065120</div>
+    <div>性別：男</div>
+    <div>測驗完成度：100%</div>
+  </div>
+
+  <div class="sec">施測分數</div>
+  <div class="scores">
+    <table class="sc">
+      <thead><tr><th>編號</th><th>分測驗名稱</th><th>分數</th><th>PR</th></tr></thead>
+      <tbody>
+        <tr><td class="n k1">1</td><td class="name k1">語文</td><td class="v">99</td><td class="v">95</td></tr>
+        <tr><td class="n k2">2</td><td class="name k2">數學</td><td class="v">101</td><td class="v">94</td></tr>
+        <tr><td class="n k3">3</td><td class="name k3">科學推理</td><td class="v">93</td><td class="v">84</td></tr>
+        <tr><td class="n k4">4</td><td class="name k4">觀察</td><td class="v">106</td><td class="v">98</td></tr>
+        <tr><td class="n k5">5</td><td class="name k5">邏輯推理</td><td class="v">95</td><td class="v">87</td></tr>
+        <tr><td class="n k6">6</td><td class="name k6">空間</td><td class="v">90</td><td class="v">76</td></tr>
+        <tr><td class="n k7">7</td><td class="name k7">美感</td><td class="v">87</td><td class="v">66</td></tr>
+        <tr><td class="n k8">8</td><td class="name k8">創意</td><td class="v">110</td><td class="v">99</td></tr>
+      </tbody>
+    </table>
+    <div class="chart"><svg id="chart" viewBox="0 0 400 370" role="img" aria-label="八項分測驗 PR 長條圖"></svg></div>
+  </div>
+  <p class="note">PR值：代表你的能力贏過他人的人數比例。例如：PR85表示你贏過全國85%的學生。</p>
+
+  <p class="lead">最高分的三個能力：</p>
+  <table class="desc">
+    <thead><tr><th>測驗名稱</th><th>敘述</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">創意</td><td>你在此測驗的表現，顯示你在短時間內針對某個主題，能夠提出不同的構想，並且能夠改變思考方式，突破成規，從不同角度思同一主題。此能力較突顯者，能提出與眾不同、新奇獨到的見解。</td></tr>
+      <tr><td class="lbl">觀察</td><td>你在此測驗的表現，顯示你對於文字、符號或圖形間異同比較的敏銳度。此能力較突顯者，能正確的覺察和辨別實物或現象在圖形與外形上的改變或細小差別，並快速擷取資訊。</td></tr>
+      <tr><td class="lbl">語文</td><td>你在此測驗的表現，顯示出你在不同情境下的口語表達以及理解文本內容的能力。對於此能力較突顯者，能夠所處在不同場合或情況，理解對方所表達的內容，加以整理並做出合適之應對。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sec">適合發展的類群</div>
+  <p class="lead" style="margin-top:0">在以下的領域，你有較高的發展潛能：</p>
+  <div class="cats">
+    <div><span class="tag a">一般高中</span><div class="general"><span class="cb on">普通高中班</span></div></div>
+    <div><span class="tag b">高職類群</span>
+      <div class="grid">
+        <span class="cb">商業管理群</span><span class="cb">動力機械群</span><span class="cb">電機電子群</span><span class="cb">土木建築群</span><span class="cb">藝術群</span>
+        <span class="cb">機械群</span><span class="cb">外語群</span><span class="cb">設計群</span><span class="cb">化工群</span><span class="cb">食品群</span>
+        <span class="cb">家政群</span><span class="cb on">水產群</span><span class="cb">海事群</span><span class="cb on">農業群</span><span class="cb on">餐旅群</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">適合發展的類群說明</div>
+  <table class="desc g">
+    <thead><tr><th>類群</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">一般高中</td><td>一般高中偏向學業科目(如:國文、數學)有較佳的表現，以作為後續高等教育發展的基礎。測驗結果顯示你具備在此方面發展之潛能。</td></tr>
+      <tr><td class="lbl">農業群</td><td>在這個類群當中，你需要具備動(植)物的生產保育與利用、各動植物器官的功用及農畜產品的生產、銷售與經營等能力，並學習自然資源永續利用及保育之基本知能，以及園藝專業技能，進一步透過創意思考滿足產業需求。測驗結果顯示你具備在此方面發展之潛能。</td></tr>
+      <tr><td class="lbl">水產群</td><td>在這個類群當中，你需要具備魚具製作、修護，體驗漁法實作與養殖等技術，並且了解與海洋、氣象學、海洋生態保育與休閒娛樂漁業等知能。測驗結果顯示你具備在此方面發展之潛能。</td></tr>
+      <tr><td class="lbl">餐旅群</td><td>在這個類群當中，你需要具備中西餐點烹飪技術及食品安全、餐旅外語能力、基本餐旅管理能力之外，並學習餐旅經營概況、產品銷售和觀光相關法規，以及加強人際溝通與協調能力。測驗結果顯示你具備在此方面發展之潛能。</td></tr>
+    </tbody>
+  </table>
+  <p class="remark">備註說明：所有分測驗均完成。</p>
+  <p class="remind">提醒同學，若你有認真的作答本測驗，則分析結果才有參考價值喔！<br>若有任何問題，請與輔導老師討論！</p>
+
+  <footer class="footer">國立臺灣師範大學心測中心．數位學習研究室 <span style="white-space:nowrap">版權所有</span></footer>
+</main>
+
+<script>
+(function(){
+  const data=[["語文",95,"--c1"],["數學",94,"--c2"],["科學\n推理",84,"--c3"],["觀察",98,"--c4"],
+              ["邏輯\n推理",87,"--c5"],["空間",76,"--c6"],["美感",66,"--c7"],["創意",99,"--c8"]];
+  const svg=document.getElementById("chart"), NS="http://www.w3.org/2000/svg";
+  const css=getComputedStyle(document.documentElement);
+  const x0=70,x1=392,yTop=20,yBot=320;
+  const y=v=>yBot-(v-1)/(99-1)*(yBot-yTop);
+  const el=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e};
+  el("rect",{x:x0,y:yTop,width:x1-x0,height:yBot-yTop,fill:"#fff",stroke:"#999"});
+  [1,10,20,30,40,50,60,70,80,90,99].forEach(v=>{
+    if(v!==1&&v!==99) el("line",{x1:x0,x2:x1,y1:y(v),y2:y(v),stroke:"#999","stroke-width":.8});
+    el("text",{x:x0-8,y:y(v)+4,"text-anchor":"end","font-size":12,fill:"#666"},v);
+  });
+  el("text",{x:20,y:yTop+5,"font-size":12,fill:"#e8484b"},"高");
+  el("text",{x:20,y:yBot+3,"font-size":12,fill:"#3fb7d0"},"低");
+  ["百","分","等","級"].forEach((c,i)=>el("text",{x:20,y:130+i*24,"font-size":14,fill:"#666"},c));
+  el("text",{x:10,y:130+4*24,"font-size":13,fill:"#666"},"(PR)");
+  const step=(x1-x0)/8, bw=step*0.5;
+  data.forEach(([name,v,c],i)=>{
+    const cx=x0+step*(i+.5);
+    el("rect",{x:cx-bw/2,y:y(v),width:bw,height:yBot-y(v),fill:css.getPropertyValue(c).trim()});
+    el("text",{x:cx,y:y(v)-5,"text-anchor":"middle","font-size":12,fill:"#666"},v);
+    name.split("\n").forEach((ln,j)=>el("text",{x:cx,y:yBot+18+j*15,"text-anchor":"middle","font-size":12,fill:"#555"},ln));
+  });
+})();
+</script>
+</body>
+</html>
