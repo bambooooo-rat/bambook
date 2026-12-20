@@ -120,7 +120,7 @@ $$\begin{pmatrix}a\\b\end{pmatrix}=\mathrm I^{-1}\begin{pmatrix}W\cdot X_u\\W\cd
 <div class="proof">$n$ 是單位向量且垂直於 $X_u,X_v$，內積直接得 $c$。與 $X_u,X_v$ 內積得 $W\cdot X_u=aE+bF$、$W\cdot X_v=aF+bG$，解此 Gram 系統。</div>
 <div class="env" data-t="命題" id="p-spec"><span class="nm">（Spectral Theorem、Rayleigh 商）</span>內積空間上的對稱線性算子有實特徵值與正交特徵向量；$\dfrac{a^T\mathrm{II}a}{a^T\mathrm Ia}$ 的極值是 $\mathrm I^{-1}\mathrm{II}$ 的特徵值。</div>
 <div class="env" data-t="引理" id="l-12"><span class="nm">（Lemma 1.2.1）</span>若 $f\cdot g$ 為常數，則 $f'\cdot g=-f\cdot g'$；特別地 $\|f\|$ 為常數 $\Rightarrow f'\perp f$。</div>
-<p>它在本課反覆出現：Frenet 矩陣反對稱、$dn\perp n$、$\omega_{ij}=-\omega_{ji}$、平行移動保長度，全是這一條。Frenet 公式：$T'=\kappa N$，$N'=-\kappa T+\tau B$，$B'=-\tau N$。</p>
+<p>它在本課反覆出現：Frenet 矩陣反對稱、$dn\perp n$、$\omega_i{}^{j}=-\omega_j{}^{i}$、平行移動保長度，全是這一條。Frenet 公式：$T'=\kappa N$，$N'=-\kappa T+\tau B$，$B'=-\tau N$。</p>
 
 <h2 id="pre-4">0.4　指標記號</h2>
 <p>老師用指標記號，好處是公式與維度無關，可以直接搬到黎曼幾何。它只是把 $E,F,G$ 等東西編號。</p>
@@ -140,7 +140,7 @@ $$\begin{pmatrix}a\\b\end{pmatrix}=\mathrm I^{-1}\begin{pmatrix}W\cdot X_u\\W\cd
 <ol>
 <li><b>1-形式</b>吃一個切向量給一個數，如 $du(aX_u+bX_v)=a$。$dX$ 是向量值 1-形式。</li>
 <li><b>楔積</b>反交換：$\alpha\wedge\beta=-\beta\wedge\alpha$，所以 $\alpha\wedge\alpha=0$。楔積就是行列式：
-$$(a\,\omega_1+b\,\omega_2)\wedge(c\,\omega_1+d\,\omega_2)=(ad-bc)\,\omega_1\wedge\omega_2 .$$</li>
+$$(a\,\omega^1+b\,\omega^2)\wedge(c\,\omega^1+d\,\omega^2)=(ad-bc)\,\omega^1\wedge\omega^2 .$$</li>
 <li><b>外微分</b>：$d(P\,du+Q\,dv)=(Q_u-P_v)\,du\wedge dv$；$d^2=0$ 就是混合偏導可交換。對向量值形式：$d(\alpha\,e)=d\alpha\,e-\alpha\wedge de$（$d$ 越過 1-形式時多一個負號）。</li>
 <li><b>Stokes 定理</b>：$\displaystyle\iint_Md\omega=\int_{\partial M}\omega$。</li>
 </ol>
@@ -378,58 +378,58 @@ $$K=-\frac{E_{vv}+G_{uu}}{2W^2}+\frac{1}{2W^2}\Big(E_v\frac{W_v}{W}+G_u\frac{W_u
 <section class="ch" id="C" data-n="C" data-title="C 活動標架">
 <h1>第 C 部分　活動標架與結構方程</h1>
 <p>把 $\{X_u,X_v,n\}$ 換成正交單位的標架，$\mathrm I^{-1}$ 就消失；再用微分形式記帳，B 部分整套 Christoffel、Gauss、Codazzi 縮成兩行結構方程。</p>
-<p class="meta">對應：Shifrin §3.3。作業：$d\omega_1^{\,2}=-K\,dA$；3.3 #1、8、9。記號依 Shifrin $de_i=\sum_j\omega_{ij}e_j$；老師寫成 $de_A=\omega_A^{\ B}e_B$，下標順序相同，$\omega_1^{\ 2}=\omega_{12}$、$\omega^1=\omega_1$。</p>
+<p class="meta">對應：Shifrin §3.3。作業：$d\omega_1{}^{2}=-K\,dA$；3.3 #1、8、9。記號採用老師的寫法：$dX=\omega^Ae_A$、$de_A=\omega_A{}^{B}e_B$（對重複的上下指標求和）。與課本對照：$\omega^1=\omega_1$、$\omega_1{}^{2}=\omega_{12}$、$\omega_1{}^{3}=\omega_{13}$，下標順序相同。</p>
 
 <h2 id="C-1">C.1　活動標架與 1-形式</h2>
 <div class="env" data-t="定義" id="d-frame"><span class="nm">（活動標架）</span>每點取正交單位 $e_1,e_2\in T_PM$、$e_3=n$。定義
-$$dX=\omega_1e_1+\omega_2e_2,\qquad de_i=\sum_{j=1}^3\omega_{ij}e_j .$$</div>
-<div class="env" data-t="命題" id="p-anti">$\omega_{ij}=-\omega_{ji}$，$\omega_{ii}=0$；$\omega_\alpha(V)=\mathrm I(V,e_\alpha)$。</div>
-<div class="proof">$e_i\cdot e_j$ 為常數：$0=de_i\cdot e_j+e_i\cdot de_j=\omega_{ij}+\omega_{ji}$。$V=\omega_1(V)e_1+\omega_2(V)e_2$，與 $e_\alpha$ 內積。</div>
+$$dX=\omega^1e_1+\omega^2e_2,\qquad de_i=\sum_{j=1}^3\omega_i{}^{j}e_j .$$</div>
+<div class="env" data-t="命題" id="p-anti">$\omega_i{}^{j}=-\omega_j{}^{i}$，$\omega_i{}^{i}=0$；$\omega^\alpha(V)=\mathrm I(V,e_\alpha)$。</div>
+<div class="proof">$e_i\cdot e_j$ 為常數：$0=de_i\cdot e_j+e_i\cdot de_j=\omega_i{}^{j}+\omega_j{}^{i}$。$V=\omega^1(V)e_1+\omega^2(V)e_2$，與 $e_\alpha$ 內積。</div>
 <div class="tw"><table>
 <tr><th>形式</th><th>意義</th><th>對應</th></tr>
-<tr><td>$\omega_1,\omega_2$</td><td>位移在 $e_1,e_2$ 上的分量</td><td>$\mathrm I=\omega_1^2+\omega_2^2$，$dA=\omega_1\wedge\omega_2$</td></tr>
-<tr><td>$\omega_{12}$</td><td>$e_1$ 在切平面內往 $e_2$ 轉多少（連絡形式）</td><td>Christoffel 符號，內蘊</td></tr>
-<tr><td>$\omega_{13},\omega_{23}$</td><td>$e_\alpha$ 往 $n$ 轉多少</td><td>$\mathrm{II}$</td></tr>
+<tr><td>$\omega^1,\omega^2$</td><td>位移在 $e_1,e_2$ 上的分量</td><td>$\mathrm I=(\omega^1)^2+(\omega^2)^2$，$dA=\omega^1\wedge\omega^2$</td></tr>
+<tr><td>$\omega_1{}^{2}$</td><td>$e_1$ 在切平面內往 $e_2$ 轉多少（連絡形式）</td><td>Christoffel 符號，內蘊</td></tr>
+<tr><td>$\omega_1{}^{3},\omega_2{}^{3}$</td><td>$e_\alpha$ 往 $n$ 轉多少</td><td>$\mathrm{II}$</td></tr>
 </table></div>
 
 <h2 id="C-2">C.2　結構方程</h2>
 <div class="env" data-t="定理" id="t-struct"><span class="nm">（Thm 3.1）</span>
-$$d\omega_1=\omega_{12}\wedge\omega_2,\qquad d\omega_2=\omega_1\wedge\omega_{12},\qquad d\omega_{ij}=\sum_{k=1}^3\omega_{ik}\wedge\omega_{kj}.$$</div>
-<div class="proof">$0=d(dX)=d\omega_1e_1+d\omega_2e_2-\omega_1\wedge de_1-\omega_2\wedge de_2=(d\omega_1-\omega_2\wedge\omega_{21})e_1+(d\omega_2-\omega_1\wedge\omega_{12})e_2-(\omega_1\wedge\omega_{13}+\omega_2\wedge\omega_{23})e_3$，比較係數得前兩式。$0=d(de_i)=\sum_k(d\omega_{ik}e_k-\omega_{ik}\wedge de_k)=\sum_j\big(d\omega_{ij}-\sum_k\omega_{ik}\wedge\omega_{kj}\big)e_j$。</div>
-<div class="env" data-t="命題" id="p-w3"><span class="nm">（$\omega_{\alpha3}$ 就是 $\mathrm{II}$）</span>$\omega_{\alpha3}=h_{\alpha1}\omega_1+h_{\alpha2}\omega_2$，$(h_{\alpha\beta})$ 是 $S_P$ 在 $\{e_1,e_2\}$ 下的矩陣，且 $h_{12}=h_{21}$（Prop 3.2）。</div>
-<div class="proof">$\omega_{\alpha3}(V)=de_\alpha(V)\cdot n=-e_\alpha\cdot dn(V)=e_\alpha\cdot S_P(V)$；代 $V=e_\beta$ 得 $h_{\alpha\beta}=S(e_\beta)\cdot e_\alpha$。$d(dX)$ 的 $e_3$ 分量：$0=\omega_1\wedge\omega_{13}+\omega_2\wedge\omega_{23}=(h_{12}-h_{21})\omega_1\wedge\omega_2$。</div>
+$$d\omega^1=\omega_1{}^{2}\wedge\omega^2,\qquad d\omega^2=\omega^1\wedge\omega_1{}^{2},\qquad d\omega_i{}^{j}=\sum_{k=1}^3\omega_i{}^{k}\wedge\omega_k{}^{j}.$$</div>
+<div class="proof">$0=d(dX)=d\omega^1e_1+d\omega^2e_2-\omega^1\wedge de_1-\omega^2\wedge de_2=(d\omega^1-\omega^2\wedge\omega_2{}^{1})e_1+(d\omega^2-\omega^1\wedge\omega_1{}^{2})e_2-(\omega^1\wedge\omega_1{}^{3}+\omega^2\wedge\omega_2{}^{3})e_3$，比較係數得前兩式。$0=d(de_i)=\sum_k(d\omega_i{}^{k}e_k-\omega_i{}^{k}\wedge de_k)=\sum_j\big(d\omega_i{}^{j}-\sum_k\omega_i{}^{k}\wedge\omega_k{}^{j}\big)e_j$。</div>
+<div class="env" data-t="命題" id="p-w3"><span class="nm">（$\omega_\alpha{}^{3}$ 就是 $\mathrm{II}$）</span>$\omega_\alpha{}^{3}=h_{\alpha1}\omega^1+h_{\alpha2}\omega^2$，$(h_{\alpha\beta})$ 是 $S_P$ 在 $\{e_1,e_2\}$ 下的矩陣，且 $h_{12}=h_{21}$（Prop 3.2）。</div>
+<div class="proof">$\omega_\alpha{}^{3}(V)=de_\alpha(V)\cdot n=-e_\alpha\cdot dn(V)=e_\alpha\cdot S_P(V)$；代 $V=e_\beta$ 得 $h_{\alpha\beta}=S(e_\beta)\cdot e_\alpha$。$d(dX)$ 的 $e_3$ 分量：$0=\omega^1\wedge\omega_1{}^{3}+\omega^2\wedge\omega_2{}^{3}=(h_{12}-h_{21})\omega^1\wedge\omega^2$。</div>
 
-<h2 id="C-3">C.3　Gauss 方程：$d\omega_{12}=-K\,dA$</h2>
-<div class="env" data-t="定理" id="t-dw12"><span class="nm">（作業）</span>$d\omega_1^{\,2}=-K\,dA$，$dA=\omega^1\wedge\omega^2$。<span class="hw">HW</span></div>
-<div class="proof">由 <a class="ref" href="#t-struct"></a>，$d\omega_{12}=\omega_{11}\wedge\omega_{12}+\omega_{12}\wedge\omega_{22}+\omega_{13}\wedge\omega_{32}$。前兩項因 $\omega_{11}=\omega_{22}=0$ 消失，$\omega_{32}=-\omega_{23}$，所以 $d\omega_{12}=-\omega_{13}\wedge\omega_{23}$。由 <a class="ref" href="#p-w3"></a>，
-$$\omega_{13}\wedge\omega_{23}=(h_{11}\omega_1+h_{12}\omega_2)\wedge(h_{21}\omega_1+h_{22}\omega_2)=(h_{11}h_{22}-h_{12}h_{21})\,\omega_1\wedge\omega_2=K\,dA,$$
-因正交單位基底下 $[S_P]=(h_{\alpha\beta})$，$K=\det S_P$。故 $d\omega_{12}=-K\,dA$。</div>
-<div class="intuit">由前兩條結構方程，$\omega_{12}$ 可只由 $\omega_1,\omega_2$（即 $\mathrm I$）解出，所以這條式子就是 Theorema Egregium。Codazzi 則是 $d\omega_{13}=\omega_{12}\wedge\omega_{23}$、$d\omega_{23}=-\omega_{12}\wedge\omega_{13}$。</div>
+<h2 id="C-3">C.3　Gauss 方程：$d\omega_1{}^{2}=-K\,dA$</h2>
+<div class="env" data-t="定理" id="t-dw12"><span class="nm">（作業）</span>$d\omega_1{}^{2}=-K\,dA$，$dA=\omega^1\wedge\omega^2$。<span class="hw">HW</span></div>
+<div class="proof">由 <a class="ref" href="#t-struct"></a>，$d\omega_1{}^{2}=\omega_1{}^{1}\wedge\omega_1{}^{2}+\omega_1{}^{2}\wedge\omega_2{}^{2}+\omega_1{}^{3}\wedge\omega_3{}^{2}$。前兩項因 $\omega_1{}^{1}=\omega_2{}^{2}=0$ 消失，$\omega_3{}^{2}=-\omega_2{}^{3}$，所以 $d\omega_1{}^{2}=-\omega_1{}^{3}\wedge\omega_2{}^{3}$。由 <a class="ref" href="#p-w3"></a>，
+$$\omega_1{}^{3}\wedge\omega_2{}^{3}=(h_{11}\omega^1+h_{12}\omega^2)\wedge(h_{21}\omega^1+h_{22}\omega^2)=(h_{11}h_{22}-h_{12}h_{21})\,\omega^1\wedge\omega^2=K\,dA,$$
+因正交單位基底下 $[S_P]=(h_{\alpha\beta})$，$K=\det S_P$。故 $d\omega_1{}^{2}=-K\,dA$。</div>
+<div class="intuit">由前兩條結構方程，$\omega_1{}^{2}$ 可只由 $\omega^1,\omega^2$（即 $\mathrm I$）解出，所以這條式子就是 Theorema Egregium。Codazzi 則是 $d\omega_1{}^{3}=\omega_1{}^{2}\wedge\omega_2{}^{3}$、$d\omega_2{}^{3}=-\omega_1{}^{2}\wedge\omega_1{}^{3}$。</div>
 
 <h2 id="C-4">C.4　換標架：Lemma 3.3</h2>
 <div class="env" data-t="引理" id="l-rot"><span class="nm">（Lemma 3.3）</span><span class="hw">HW 3.3.1</span>若 $\bar e_1=\cos\theta\,e_1+\sin\theta\,e_2$、$\bar e_2=-\sin\theta\,e_1+\cos\theta\,e_2$，則
-$$\bar\omega_1=\cos\theta\,\omega_1+\sin\theta\,\omega_2,\quad \bar\omega_2=-\sin\theta\,\omega_1+\cos\theta\,\omega_2,\quad \bar\omega_{12}=\omega_{12}+d\theta,$$
-$$\bar\omega_{13}=\cos\theta\,\omega_{13}+\sin\theta\,\omega_{23},\quad \bar\omega_{23}=-\sin\theta\,\omega_{13}+\cos\theta\,\omega_{23};$$
-且 $\bar\omega_1\wedge\bar\omega_2=\omega_1\wedge\omega_2$、$\bar\omega_{13}\wedge\bar\omega_{23}=\omega_{13}\wedge\omega_{23}$。</div>
-<div class="proof">$\bar\omega_\alpha=dX\cdot\bar e_\alpha$，代入 $dX=\omega_1e_1+\omega_2e_2$ 得前兩式。$d\bar e_1=(-\sin\theta\,e_1+\cos\theta\,e_2)d\theta+\cos\theta\,de_1+\sin\theta\,de_2$，與 $\bar e_2$ 內積：第一項 $d\theta$；$\cos\theta\,de_1\cdot\bar e_2=\cos^2\theta\,\omega_{12}$；$\sin\theta\,de_2\cdot\bar e_2=-\sin^2\theta\,\omega_{21}=\sin^2\theta\,\omega_{12}$；合計 $\omega_{12}+d\theta$。$\bar\omega_{\alpha3}=d\bar e_\alpha\cdot n$，其中 $d\theta$ 項與 $n$ 垂直，剩下 $\omega_{13},\omega_{23}$ 的線性組合。最後兩式：旋轉矩陣行列式為 1，楔積就是行列式。</div>
+$$\bar\omega^1=\cos\theta\,\omega^1+\sin\theta\,\omega^2,\quad \bar\omega^2=-\sin\theta\,\omega^1+\cos\theta\,\omega^2,\quad \bar\omega_1{}^{2}=\omega_1{}^{2}+d\theta,$$
+$$\bar\omega_1{}^{3}=\cos\theta\,\omega_1{}^{3}+\sin\theta\,\omega_2{}^{3},\quad \bar\omega_2{}^{3}=-\sin\theta\,\omega_1{}^{3}+\cos\theta\,\omega_2{}^{3};$$
+且 $\bar\omega^1\wedge\bar\omega^2=\omega^1\wedge\omega^2$、$\bar\omega_1{}^{3}\wedge\bar\omega_2{}^{3}=\omega_1{}^{3}\wedge\omega_2{}^{3}$。</div>
+<div class="proof">$\bar\omega^\alpha=dX\cdot\bar e_\alpha$，代入 $dX=\omega^1e_1+\omega^2e_2$ 得前兩式。$d\bar e_1=(-\sin\theta\,e_1+\cos\theta\,e_2)d\theta+\cos\theta\,de_1+\sin\theta\,de_2$，與 $\bar e_2$ 內積：第一項 $d\theta$；$\cos\theta\,de_1\cdot\bar e_2=\cos^2\theta\,\omega_1{}^{2}$；$\sin\theta\,de_2\cdot\bar e_2=-\sin^2\theta\,\omega_2{}^{1}=\sin^2\theta\,\omega_1{}^{2}$；合計 $\omega_1{}^{2}+d\theta$。$\bar\omega_\alpha{}^{3}=d\bar e_\alpha\cdot n$，其中 $d\theta$ 項與 $n$ 垂直，剩下 $\omega_1{}^{3},\omega_2{}^{3}$ 的線性組合。最後兩式：旋轉矩陣行列式為 1，楔積就是行列式。</div>
 
 <h2 id="C-5">C.5　用標架算 $K$</h2>
-<p>三步：(1) 由 $dX$ 讀出 $\omega_1,\omega_2$；(2) 令 $\omega_{12}=P\,du+Q\,dv$，用 $d\omega_1=\omega_{12}\wedge\omega_2$ 解 $P$、$d\omega_2=\omega_1\wedge\omega_{12}$ 解 $Q$；(3) 由 $d\omega_{12}=-K\,\omega_1\wedge\omega_2$ 讀出 $K$。</p>
-<div class="env" data-t="例" id="e-orthK"><span class="nm">（一般正交參數化）</span>$e_1=X_u/\sqrt E$、$e_2=X_v/\sqrt G$，$\omega_1=\sqrt E\,du$、$\omega_2=\sqrt G\,dv$，得
-$$\omega_{12}=-\frac{(\sqrt E)_v}{\sqrt G}du+\frac{(\sqrt G)_u}{\sqrt E}dv,\qquad K=-\frac{1}{\sqrt{EG}}\left[\left(\frac{(\sqrt E)_v}{\sqrt G}\right)_v+\left(\frac{(\sqrt G)_u}{\sqrt E}\right)_u\right],$$
+<p>三步：(1) 由 $dX$ 讀出 $\omega^1,\omega^2$；(2) 令 $\omega_1{}^{2}=P\,du+Q\,dv$，用 $d\omega^1=\omega_1{}^{2}\wedge\omega^2$ 解 $P$、$d\omega^2=\omega^1\wedge\omega_1{}^{2}$ 解 $Q$；(3) 由 $d\omega_1{}^{2}=-K\,\omega^1\wedge\omega^2$ 讀出 $K$。</p>
+<div class="env" data-t="例" id="e-orthK"><span class="nm">（一般正交參數化）</span>$e_1=X_u/\sqrt E$、$e_2=X_v/\sqrt G$，$\omega^1=\sqrt E\,du$、$\omega^2=\sqrt G\,dv$，得
+$$\omega_1{}^{2}=-\frac{(\sqrt E)_v}{\sqrt G}du+\frac{(\sqrt G)_u}{\sqrt E}dv,\qquad K=-\frac{1}{\sqrt{EG}}\left[\left(\frac{(\sqrt E)_v}{\sqrt G}\right)_v+\left(\frac{(\sqrt G)_u}{\sqrt E}\right)_u\right],$$
 與 <a class="ref" href="#p-orth"></a> 是同一公式。</div>
 <div class="env" data-t="例" id="e-torus3"><span class="nm">（環面）</span><span class="hw">HW 3.3.8</span>用活動標架算環面的 $K$。</div>
 <details><summary>完整解答</summary>
-<p>$E=b^2,F=0,G=(a+b\cos u)^2$。取 $e_1=X_u/b$、$e_2=X_v/(a+b\cos u)$，$\omega_1=b\,du$、$\omega_2=(a+b\cos u)\,dv$。</p>
-<p>$d\omega_1=0=\omega_{12}\wedge\omega_2=P(a+b\cos u)\,du\wedge dv\Rightarrow P=0$。$d\omega_2=-b\sin u\,du\wedge dv=\omega_1\wedge\omega_{12}=bQ\,du\wedge dv\Rightarrow Q=-\sin u$。所以 $\omega_{12}=-\sin u\,dv$。</p>
-$$d\omega_{12}=-\cos u\,du\wedge dv=-K\,b(a+b\cos u)\,du\wedge dv\ \Rightarrow\ K=\frac{\cos u}{b(a+b\cos u)},$$
+<p>$E=b^2,F=0,G=(a+b\cos u)^2$。取 $e_1=X_u/b$、$e_2=X_v/(a+b\cos u)$，$\omega^1=b\,du$、$\omega^2=(a+b\cos u)\,dv$。</p>
+<p>$d\omega^1=0=\omega_1{}^{2}\wedge\omega^2=P(a+b\cos u)\,du\wedge dv\Rightarrow P=0$。$d\omega^2=-b\sin u\,du\wedge dv=\omega^1\wedge\omega_1{}^{2}=bQ\,du\wedge dv\Rightarrow Q=-\sin u$。所以 $\omega_1{}^{2}=-\sin u\,dv$。</p>
+$$d\omega_1{}^{2}=-\cos u\,du\wedge dv=-K\,b(a+b\cos u)\,du\wedge dv\ \Rightarrow\ K=\frac{\cos u}{b(a+b\cos u)},$$
 <p>與 <a class="ref" href="#e-torus2"></a> 一致。</p>
 </details>
-<div class="env" data-t="例" id="e-hyp"><span class="nm">（雙曲平面）</span><span class="hw">HW 3.3.9</span>$\mathcal H=\{v&gt;0\}$，$\mathrm I=\frac{du^2+dv^2}{v^2}$，$e_1=v(1,0)$、$e_2=v(0,1)$，$\omega_1=du/v$、$\omega_2=dv/v$。(a) 驗證 $\omega_\alpha(V)=\mathrm I(V,e_\alpha)$；(b) 求 $\omega_{12}$、$d\omega_{12}$，驗證 $K=-1$。</div>
+<div class="env" data-t="例" id="e-hyp"><span class="nm">（雙曲平面）</span><span class="hw">HW 3.3.9</span>$\mathcal H=\{v&gt;0\}$，$\mathrm I=\frac{du^2+dv^2}{v^2}$，$e_1=v(1,0)$、$e_2=v(0,1)$，$\omega^1=du/v$、$\omega^2=dv/v$。(a) 驗證 $\omega^\alpha(V)=\mathrm I(V,e_\alpha)$；(b) 求 $\omega_1{}^{2}$、$d\omega_1{}^{2}$，驗證 $K=-1$。</div>
 <details><summary>完整解答</summary>
-<p><b>(a)</b> $V=a\,\partial_u+b\,\partial_v$：$\mathrm I(V,e_1)=\frac{1}{v^2}(a\cdot v+b\cdot0)=\frac av=\omega_1(V)$；同理 $\mathrm I(V,e_2)=\frac bv=\omega_2(V)$。另可驗證 $e_1,e_2$ 對 $\mathrm I$ 正交單位：$\mathrm I(e_1,e_1)=\frac{v^2}{v^2}=1$。</p>
-<p><b>(b)</b> $d\omega_1=d(v^{-1})\wedge du=-\frac{1}{v^2}dv\wedge du=\frac1{v^2}du\wedge dv$；$\omega_{12}\wedge\omega_2=\frac Pv\,du\wedge dv\Rightarrow P=\frac1v$。$d\omega_2=d(v^{-1})\wedge dv=0=\omega_1\wedge\omega_{12}=\frac Qv\,du\wedge dv\Rightarrow Q=0$。所以 $\omega_{12}=\frac{du}{v}$，</p>
-$$d\omega_{12}=-\frac{1}{v^2}dv\wedge du=\frac{1}{v^2}du\wedge dv=-K\,\omega_1\wedge\omega_2=-K\,\frac{1}{v^2}du\wedge dv\ \Rightarrow\ K=-1 .$$
+<p><b>(a)</b> $V=a\,\partial_u+b\,\partial_v$：$\mathrm I(V,e_1)=\frac{1}{v^2}(a\cdot v+b\cdot0)=\frac av=\omega^1(V)$；同理 $\mathrm I(V,e_2)=\frac bv=\omega^2(V)$。另可驗證 $e_1,e_2$ 對 $\mathrm I$ 正交單位：$\mathrm I(e_1,e_1)=\frac{v^2}{v^2}=1$。</p>
+<p><b>(b)</b> $d\omega^1=d(v^{-1})\wedge du=-\frac{1}{v^2}dv\wedge du=\frac1{v^2}du\wedge dv$；$\omega_1{}^{2}\wedge\omega^2=\frac Pv\,du\wedge dv\Rightarrow P=\frac1v$。$d\omega^2=d(v^{-1})\wedge dv=0=\omega^1\wedge\omega_1{}^{2}=\frac Qv\,du\wedge dv\Rightarrow Q=0$。所以 $\omega_1{}^{2}=\frac{du}{v}$，</p>
+$$d\omega_1{}^{2}=-\frac{1}{v^2}dv\wedge du=\frac{1}{v^2}du\wedge dv=-K\,\omega^1\wedge\omega^2=-K\,\frac{1}{v^2}du\wedge dv\ \Rightarrow\ K=-1 .$$
 </details>
 <nav class="pager"><a href="#B">← B 相容方程</a><a href="#D">下一部分：D Gauss–Bonnet →</a></nav>
 </section>
@@ -437,7 +437,7 @@ $$d\omega_{12}=-\frac{1}{v^2}dv\wedge du=\frac{1}{v^2}du\wedge dv=-K\,\omega_1\w
 <!-- =================== D =================== -->
 <section class="ch" id="D" data-n="D" data-title="D Gauss–Bonnet">
 <h1>第 D 部分　局部 Gauss–Bonnet 定理</h1>
-<p>老師已公告：曲面拓樸上是圓盤時的局部 Gauss–Bonnet 證明可能是期末考題。證明有四個零件：$d\omega_{12}=-K\,dA$（C.3）、Lemma 3.3（C.4）、邊界上 $\bar\omega_{12}=\kappa_g\,ds$（D.2）、切向量總轉角 $2\pi$（D.3）。</p>
+<p>老師已公告：曲面拓樸上是圓盤時的局部 Gauss–Bonnet 證明可能是期末考題。證明有四個零件：$d\omega_1{}^{2}=-K\,dA$（C.3）、Lemma 3.3（C.4）、邊界上 $\bar\omega_1{}^{2}=\kappa_g\,ds$（D.2）、切向量總轉角 $2\pi$（D.3）。</p>
 <p class="meta">對應：Shifrin §3.1、§3.3 p.105；do Carmo §4-4、§4-5。測地線（§2.4）只寫證明需要的部分。</p>
 
 <h2 id="D-1">D.1　測地曲率與 Darboux 標架</h2>
@@ -447,9 +447,9 @@ $$T'=\kappa N=\kappa_g\,(n\times T)+\kappa_n\,n,\qquad \kappa^2=\kappa_g^2+\kapp
 $\kappa_g$ 稱為 <dfn>測地曲率</dfn>。$\kappa_g\equiv0$ 的曲線稱為 <dfn>測地線</dfn>（曲面上的「直線」）。</div>
 <div class="intuit">$\kappa_n$ 由 Meusnier 公式決定，是外在的；$\kappa_g$ 是內蘊的。平面上 $\kappa_n=0$，$\kappa_g$ 就是平面曲線的帶號曲率 $\kappa_s$。單位球面緯線 $u=u_0$：$\kappa=1/\sin u_0$，$|\kappa_n|=1$，$\kappa_g=\cot u_0$；大圓 $\kappa_g=0$。</div>
 
-<h2 id="D-2">D.2　沿曲線 $\bar\omega_{12}=\kappa_g\,ds$</h2>
-<div class="env" data-t="命題" id="p-kg"><span class="nm">（Ex. 3.3.2）</span>沿 Darboux 標架，作為曲線上的 1-形式，$\bar\omega_{12}=\kappa_g\,\bar\omega_1=\kappa_g\,ds$。</div>
-<div class="proof">沿曲線 $\bar\omega_1(T)=dX(T)\cdot\bar e_1=T\cdot T=1$，所以 $\bar\omega_1=ds$。$\bar\omega_{12}(T)=d\bar e_1(T)\cdot\bar e_2=T'\cdot(n\times T)=\kappa_g$。</div>
+<h2 id="D-2">D.2　沿曲線 $\bar\omega_1{}^{2}=\kappa_g\,ds$</h2>
+<div class="env" data-t="命題" id="p-kg"><span class="nm">（Ex. 3.3.2）</span>沿 Darboux 標架，作為曲線上的 1-形式，$\bar\omega_1{}^{2}=\kappa_g\,\bar\omega^1=\kappa_g\,ds$。</div>
+<div class="proof">沿曲線 $\bar\omega^1(T)=dX(T)\cdot\bar e_1=T\cdot T=1$，所以 $\bar\omega^1=ds$。$\bar\omega_1{}^{2}(T)=d\bar e_1(T)\cdot\bar e_2=T'\cdot(n\times T)=\kappa_g$。</div>
 
 <h2 id="D-3">D.3　切向量的總轉角</h2>
 <div class="env" data-t="定理" id="t-hopf"><span class="nm">（Hopf Umlaufsatz，有角點版本）</span>平面上分段光滑的簡單封閉曲線，逆時針走一圈，切向量在光滑段的連續轉角加上各角點的外角 $\varepsilon_j$（$|\varepsilon_j|\le\pi$），總和為 $2\pi$。</div>
@@ -482,18 +482,18 @@ $\kappa_g$ 稱為 <dfn>測地曲率</dfn>。$\kappa_g\equiv0$ 的曲線稱為 <d
 <div class="env" data-t="定理" id="t-gb"><span class="nm">（局部 Gauss–Bonnet，Thm 1.6）</span>$M$ 為定向曲面上拓樸為圓盤的區域，邊界分段光滑，角點 $P_j$ 的外角為 $\varepsilon_j$。則
 $$\iint_MK\,dA+\int_{\partial M}\kappa_g\,ds+\sum_j\varepsilon_j=2\pi .$$</div>
 <div class="proof"><b>(1) 取標架。</b>$M$ 是圓盤，可在整個 $M$ 上光滑地取活動標架 $e_1,e_2,e_3=n$。<br>
-<b>(2) Gauss 方程。</b>由 <a class="ref" href="#t-dw12"></a>，$d\omega_{12}=-K\,dA$。<br>
-<b>(3) Stokes。</b>$\displaystyle\iint_MK\,dA=-\iint_Md\omega_{12}=-\int_{\partial M}\omega_{12}$。<br>
-<b>(4) 換成邊界的 Darboux 標架。</b>沿 $\partial M$ 的光滑段，$\bar e_1=T=\cos\theta\,e_1+\sin\theta\,e_2$。由 <a class="ref" href="#l-rot"></a>，$\bar\omega_{12}=\omega_{12}+d\theta$；由 <a class="ref" href="#p-kg"></a>，$\bar\omega_{12}=\kappa_g\,ds$。故 $\omega_{12}=\kappa_g\,ds-d\theta$。<br>
+<b>(2) Gauss 方程。</b>由 <a class="ref" href="#t-dw12"></a>，$d\omega_1{}^{2}=-K\,dA$。<br>
+<b>(3) Stokes。</b>$\displaystyle\iint_MK\,dA=-\iint_Md\omega_1{}^{2}=-\int_{\partial M}\omega_1{}^{2}$。<br>
+<b>(4) 換成邊界的 Darboux 標架。</b>沿 $\partial M$ 的光滑段，$\bar e_1=T=\cos\theta\,e_1+\sin\theta\,e_2$。由 <a class="ref" href="#l-rot"></a>，$\bar\omega_1{}^{2}=\omega_1{}^{2}+d\theta$；由 <a class="ref" href="#p-kg"></a>，$\bar\omega_1{}^{2}=\kappa_g\,ds$。故 $\omega_1{}^{2}=\kappa_g\,ds-d\theta$。<br>
 <b>(5) 總轉角。</b>$\theta$ 在光滑段連續，過角點跳 $\varepsilon_j$；由 <a class="ref" href="#t-hopf"></a>，$\int_{\partial M}d\theta+\sum_j\varepsilon_j=2\pi$。<br>
 <b>(6) 合併。</b>$\displaystyle\iint_MK\,dA=-\int_{\partial M}\kappa_g\,ds+\int_{\partial M}d\theta=-\int_{\partial M}\kappa_g\,ds+2\pi-\sum_j\varepsilon_j$，移項得證。</div>
 <div class="env" data-t="注意">「拓樸為圓盤」用在兩處：步驟 (1) 整片區域能取一個標架，步驟 (5) 邊界總轉角為 $2\pi$。半球不能直接用一組球座標標架，因為它在極點失效。</div>
 <div class="tw"><table>
 <tr><th>步驟</th><th>用到</th></tr>
 <tr><td>(1)</td><td>圓盤的拓樸</td></tr>
-<tr><td>(2)</td><td>結構方程、$\omega_{\alpha3}=h\omega$、$K=\det S$（C.2–C.3）</td></tr>
+<tr><td>(2)</td><td>結構方程、$\omega_\alpha{}^{3}=h\omega$、$K=\det S$（C.2–C.3）</td></tr>
 <tr><td>(3)</td><td>Stokes 定理（0.5）</td></tr>
-<tr><td>(4)</td><td>Lemma 3.3（C.4）、$\bar\omega_{12}=\kappa_g\,ds$（D.2）</td></tr>
+<tr><td>(4)</td><td>Lemma 3.3（C.4）、$\bar\omega_1{}^{2}=\kappa_g\,ds$（D.2）</td></tr>
 <tr><td>(5)</td><td>Hopf Umlaufsatz(D.3)</td></tr>
 </table></div>
 
@@ -521,7 +521,7 @@ $$\iint_MK\,dA+\int_{\partial M}\kappa_g\,ds+\sum_j\varepsilon_j=2\pi .$$</div>
 <tr><td>2.3 #1</td><td>圓錐的 $\Gamma$</td><td>計算</td><td><a href="#e-cone">B.1</a></td></tr>
 <tr><td>2.3 #3</td><td>正交公式 (∗)</td><td>推導</td><td><a href="#p-orth">B.3</a></td></tr>
 <tr><td>2.3 #7</td><td>曲面是否存在</td><td>判斷</td><td><a href="#e-hw7">B.4</a></td></tr>
-<tr><td>$d\omega_1^{\,2}=-K\,dA$</td><td>Gauss 方程的形式版</td><td>證明</td><td><a href="#t-dw12">C.3</a></td></tr>
+<tr><td>$d\omega_1{}^{2}=-K\,dA$</td><td>Gauss 方程的形式版</td><td>證明</td><td><a href="#t-dw12">C.3</a></td></tr>
 <tr><td>3.3 #1</td><td>Lemma 3.3</td><td>證明</td><td><a href="#l-rot">C.4</a></td></tr>
 <tr><td>3.3 #8、9</td><td>環面、雙曲平面的 $K$</td><td>計算</td><td><a href="#C-5">C.5</a></td></tr>
 <tr><td>公告</td><td>局部 Gauss–Bonnet</td><td>證明</td><td><a href="#t-gb">D.4</a></td></tr>
@@ -535,8 +535,8 @@ $$\iint_MK\,dA+\int_{\partial M}\kappa_g\,ds+\sum_j\varepsilon_j=2\pi .$$</div>
 <tr><td>法曲率</td><td>$\kappa_n=\mathrm{II}/\mathrm I=\kappa\cos\phi=k_1\cos^2\theta+k_2\sin^2\theta$</td></tr>
 <tr><td>Christoffel</td><td>$\Gamma^k_{ij}=\tfrac12g^{kl}(g_{il,j}+g_{jl,i}-g_{ij,l})$</td></tr>
 <tr><td>正交 $K$</td><td>$K=-\frac{1}{2\sqrt{EG}}\big[(\frac{E_v}{\sqrt{EG}})_v+(\frac{G_u}{\sqrt{EG}})_u\big]$</td></tr>
-<tr><td>結構方程</td><td>$d\omega_1=\omega_{12}\wedge\omega_2$，$d\omega_2=\omega_1\wedge\omega_{12}$，$d\omega_{12}=-K\,dA$</td></tr>
-<tr><td>換標架</td><td>$\bar\omega_{12}=\omega_{12}+d\theta$；邊界上 $\bar\omega_{12}=\kappa_g\,ds$</td></tr>
+<tr><td>結構方程</td><td>$d\omega^1=\omega_1{}^{2}\wedge\omega^2$，$d\omega^2=\omega^1\wedge\omega_1{}^{2}$，$d\omega_1{}^{2}=-K\,dA$</td></tr>
+<tr><td>換標架</td><td>$\bar\omega_1{}^{2}=\omega_1{}^{2}+d\theta$；邊界上 $\bar\omega_1{}^{2}=\kappa_g\,ds$</td></tr>
 <tr><td>Gauss–Bonnet</td><td>$\iint K\,dA+\int\kappa_g\,ds+\sum\varepsilon_j=2\pi$（圓盤）</td></tr>
 </table></div>
 
@@ -550,7 +550,7 @@ $$\iint_MK\,dA+\int_{\partial M}\kappa_g\,ds+\sum_j\varepsilon_j=2\pi .$$</div>
 <li>基底不正交時直接內積求切向分量；要乘 $\mathrm I^{-1}$。$g^{kl}\neq1/g_{kl}$。</li>
 <li>求 $E_v$ 寫成 $2X_{uv}\cdot X_v$；應為 $2X_{uv}\cdot X_u$。</li>
 <li>以為曲率一致就有曲面；還要檢查 Codazzi。</li>
-<li>微分 $\alpha\,e$ 時漏掉 $d(\alpha e)=d\alpha\,e-\alpha\wedge de$ 的負號；解 $\omega_{12}$ 時漏一個分量。</li>
+<li>微分 $\alpha\,e$ 時漏掉 $d(\alpha e)=d\alpha\,e-\alpha\wedge de$ 的負號；解 $\omega_1{}^{2}$ 時漏一個分量。</li>
 <li>Gauss–Bonnet 證明沒寫「為何能取整片標架」與「總轉角 $2\pi$ 的來源」。</li>
 </ol>
 
@@ -601,15 +601,15 @@ Decide whether there is a parametrized surface $X(u,v)$ with<br>
 
 <h3 id="E-4-33">Section 3.3 與老師指定</h3>
 <div class="env" data-t="作業" id="q-dw"><span class="hw">指定</span>
-Prove the following formula: $d\omega_1^{\ 2}=-K\,dA$, where $dA=\omega^1\wedge\omega^2$.　<a class="ref" href="#t-dw12"></a></div>
+Prove the following formula: $d\omega_1{}^{2}=-K\,dA$, where $dA=\omega^1\wedge\omega^2$.　<a class="ref" href="#t-dw12"></a></div>
 <div class="env" data-t="作業" id="q-331"><span class="hw">3.3 #1</span>
-Prove Lemma 3.3: if $\bar e_1=\cos\theta\,e_1+\sin\theta\,e_2$, $\bar e_2=-\sin\theta\,e_1+\cos\theta\,e_2$, then $\bar\omega_1=\cos\theta\,\omega_1+\sin\theta\,\omega_2$, $\bar\omega_2=-\sin\theta\,\omega_1+\cos\theta\,\omega_2$, $\bar\omega_{12}=\omega_{12}+d\theta$, $\bar\omega_{13}=\cos\theta\,\omega_{13}+\sin\theta\,\omega_{23}$, $\bar\omega_{23}=-\sin\theta\,\omega_{13}+\cos\theta\,\omega_{23}$; hence $\bar\omega_1\wedge\bar\omega_2=\omega_1\wedge\omega_2$ and $\bar\omega_{13}\wedge\bar\omega_{23}=\omega_{13}\wedge\omega_{23}$.　<a class="ref" href="#l-rot"></a></div>
+Prove Lemma 3.3: if $\bar e_1=\cos\theta\,e_1+\sin\theta\,e_2$, $\bar e_2=-\sin\theta\,e_1+\cos\theta\,e_2$, then $\bar\omega^1=\cos\theta\,\omega^1+\sin\theta\,\omega^2$, $\bar\omega^2=-\sin\theta\,\omega^1+\cos\theta\,\omega^2$, $\bar\omega_1{}^{2}=\omega_1{}^{2}+d\theta$, $\bar\omega_1{}^{3}=\cos\theta\,\omega_1{}^{3}+\sin\theta\,\omega_2{}^{3}$, $\bar\omega_2{}^{3}=-\sin\theta\,\omega_1{}^{3}+\cos\theta\,\omega_2{}^{3}$; hence $\bar\omega^1\wedge\bar\omega^2=\omega^1\wedge\omega^2$ and $\bar\omega_1{}^{3}\wedge\bar\omega_2{}^{3}=\omega_1{}^{3}\wedge\omega_2{}^{3}$.　<a class="ref" href="#l-rot"></a></div>
 <div class="env" data-t="作業" id="q-338"><span class="hw">3.3 #8</span>
 Use moving frames to compute the Gaussian curvature of the torus $X(u,v)=\big((a+b\cos u)\cos v,(a+b\cos u)\sin v,b\sin u\big)$.　<a class="ref" href="#e-torus3"></a></div>
 <div class="env" data-t="作業" id="q-339"><span class="hw">3.3 #9</span>
-On the hyperbolic plane $\mathcal H=\{(u,v):v&gt;0\}$ with $\mathrm I=\dfrac{du^2+dv^2}{v^2}$, the vectors $e_1=v(1,0)$ and $e_2=v(0,1)$ give a moving frame. Set $\omega_1=du/v$ and $\omega_2=dv/v$.<br>
-(a) Check that for any $V\in T_{(u,v)}\mathcal H$, $\omega_1(V)=\mathrm I(V,e_1)$ and $\omega_2(V)=\mathrm I(V,e_2)$.<br>
-(b) Compute $\omega_{12}$ and $d\omega_{12}$ and verify that $K=-1$.　<a class="ref" href="#e-hyp"></a></div>
+On the hyperbolic plane $\mathcal H=\{(u,v):v&gt;0\}$ with $\mathrm I=\dfrac{du^2+dv^2}{v^2}$, the vectors $e_1=v(1,0)$ and $e_2=v(0,1)$ give a moving frame. Set $\omega^1=du/v$ and $\omega^2=dv/v$.<br>
+(a) Check that for any $V\in T_{(u,v)}\mathcal H$, $\omega^1(V)=\mathrm I(V,e_1)$ and $\omega^2(V)=\mathrm I(V,e_2)$.<br>
+(b) Compute $\omega_1{}^{2}$ and $d\omega_1{}^{2}$ and verify that $K=-1$.　<a class="ref" href="#e-hyp"></a></div>
 <div class="env" data-t="作業" id="q-gb"><span class="hw">公告考題</span>
 The proof of the local version of the Gauss–Bonnet Theorem (for $M$ topologically a disc): $\displaystyle\iint_MK\,dA+\int_{\partial M}\kappa_g\,ds+\sum_j\varepsilon_j=2\pi$.　<a class="ref" href="#t-gb"></a></div>
 
@@ -626,7 +626,7 @@ const tabs=[...document.querySelectorAll('#tabs a')];
 const jump=document.getElementById('jump');
 for(const s of secs){let i=0;const n=s.dataset.n;for(const e of s.querySelectorAll('.env')){const t=e.dataset.t;const l=document.createElement('span');l.className='lab';if(t==='注意'||t==='作業'){l.textContent=t}else{i++;const num=n+'.'+i;l.textContent=t+' '+num;e.dataset.num=t+' '+num}e.prepend(l)}}
 for(const r of document.querySelectorAll('a.ref')){const t=document.querySelector(r.getAttribute('href'));if(t&&t.dataset.num)r.textContent=t.dataset.num}
-for(const s of secs){const g=document.createElement('optgroup');g.label=s.dataset.title;const o=document.createElement('option');o.value=s.id;o.textContent=s.dataset.title;g.append(o);for(const h of s.querySelectorAll('h2[id],h3[id]')){const p=document.createElement('option');p.value=h.id;p.textContent=(h.tagName==='H2'?'\u3000':'\u3000\u3000')+h.textContent.replace(/\$\\mathrm\{II\}\$/g,'II').replace(/\$\\mathrm I\$/g,'I').replace(/\$([^$]*)\$/g,'$1').replace(/\\(omega|kappa|varepsilon)/g,(m,w)=>({omega:'ω',kappa:'κ',varepsilon:'ε'}[w])).replace(/\\,/g,' ').replace(/\\(bar|mathrm|dfrac|tfrac)/g,'').replace(/[\\{}]/g,'').replace(/_g/g,'g').replace(/_12/g,'₁₂');g.append(p)}jump.append(g)}
+for(const s of secs){const g=document.createElement('optgroup');g.label=s.dataset.title;const o=document.createElement('option');o.value=s.id;o.textContent=s.dataset.title;g.append(o);for(const h of s.querySelectorAll('h2[id],h3[id]')){const p=document.createElement('option');p.value=h.id;p.textContent=(h.tagName==='H2'?'\u3000':'\u3000\u3000')+h.textContent.replace(/\\omega_1\{\}\^\{2\}/g,'ω₁²').replace(/\$\\mathrm\{II\}\$/g,'II').replace(/\$\\mathrm I\$/g,'I').replace(/\$([^$]*)\$/g,'$1').replace(/\\(omega|kappa|varepsilon)/g,(m,w)=>({omega:'ω',kappa:'κ',varepsilon:'ε'}[w])).replace(/\\,/g,' ').replace(/\\(bar|mathrm|dfrac|tfrac)/g,'').replace(/[\\{}]/g,'').replace(/_g/g,'g').replace(/_12/g,'₁₂');g.append(p)}jump.append(g)}
 function show(){const id=(location.hash||'#pre').slice(1);const el=document.getElementById(id);const sec=el?(el.closest('section.ch')||secs[0]):secs[0];for(const s of secs)s.classList.toggle('on',s===sec);for(const t of tabs){t.getAttribute('href')==='#'+sec.id?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')}
  if(el&&el!==sec){const d=el.closest('details');if(d)d.open=true;el.scrollIntoView()}else scrollTo(0,0);
  jump.value=id;if(!jump.value)jump.value=sec.id;if(sec.id==='A')draw()}
