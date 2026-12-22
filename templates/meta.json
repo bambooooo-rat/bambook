@@ -1,0 +1,11 @@
+{
+  "title": "工具名稱",
+  "type": "tool",
+  "date": "2027-01-10",
+  "status": "active",
+  "visibility": "public",
+  "summary": "一句話說明這個工具。",
+  "tags": [
+    "工具"
+  ]
+}

@@ -1,13 +1,10 @@
-"""Build Bambook static indexes.
+"""產生網站索引 site-manifest.json、短網址頁面 a/、c/，並把 site.json 的網站介紹寫進 index.html 的 description。
 
 平常不用手動執行：commit 時 scripts/hooks/pre-commit 會自動跑（設定方式見 README）。
+  python tools/build-index.py            一般用法
+  python tools/build-index.py --drafts   本機預覽 content/_drafts/ 的草稿（不要在這個狀態下 commit；hook 一律不帶這個參數）
 
-Canonical workflow:
-  python tools/build-index.py
-
-This keeps GitHub Pages compatible: the browser reads generated JSON files,
-not directory listings. Run this after adding course files, Markdown
-articles, or an entry (tool/work) under entries/.
+GitHub Pages 不能列出資料夾，所以瀏覽器讀的是這裡產生的索引。檔名、資料夾、欄位的規則在 content_rules.py。
 """
 
 from __future__ import annotations
@@ -18,9 +15,13 @@ import json
 import os
 import re
 import shutil
+import sys
 import unicodedata
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import content_rules as rules  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,8 +29,8 @@ MATERIALS_DIR = ROOT / "materials"
 CONTENT_DIR = ROOT / "content"
 ENTRIES_DIR = ROOT / "entries"
 
-# 網站公開網址：連結預覽（og:url、og:image）必須是完整網址。換網域時改這裡。
-SITE_URL = os.environ.get("BAMBOOK_SITE_URL", "https://bambooooo-rat.github.io/bambook/")
+# 網站公開網址（在 content_rules.py 設定）
+SITE_URL = rules.SITE_URL
 
 # 產生的短網址頁面：a/<slug>/index.html（文章）、c/<課程>/index.html（課程）。
 # 每頁放一個標記檔，重建時只清掉帶標記的舊頁面，不會誤刪手動放的東西。
@@ -73,49 +74,20 @@ def parse_textbook(file_path: Path) -> dict[str, str]:
     }
 
 
-# "quiz" 開頭的檔名（quiz4_題目.pdf／quiz4_解答.pdf）是小考題目／解答，跟
-# 講義放在同一個 handout/ 資料夾裡，但走獨立的 parse_quizzes() 處理、有自己
-# 的檔名後綴（題目／解答，不是填空／解答）——這裡要先排除，不然會被誤判
-# 成一份「填空」版本缺失的講義。
-QUIZ_FILENAME_PREFIX = re.compile(r"(?i)^quiz")
-
-
-def parse_handouts(directory: Path) -> list[dict[str, str | None]]:
-    grouped: dict[str, dict[str, str | None]] = {}
+def parse_handout_dir(directory: Path) -> tuple[list[dict[str, str | None]], list[dict[str, str | None]]]:
+    """學期的 handout/：講義（填空／解答）與小考（題目／解答），檔名規則見 content_rules.classify_pdf。"""
+    handouts: dict[str, dict[str, str | None]] = {}
+    quizzes: dict[str, dict[str, str | None]] = {}
     for file_path in pdf_files(directory):
-        stem = file_path.stem
-        if QUIZ_FILENAME_PREFIX.match(stem):
+        kind, title, version = rules.classify_pdf(file_path.stem)
+        if version is None:
             continue
-        kind = "blank"
-        if "解答" in stem:
-            kind = "sol"
-        title = re.sub(r"[_\- ]?(填空|解答)$", "", stem).strip() or stem
-        item = grouped.setdefault(title, {"title": title, "blank": None, "sol": None})
-        item[kind] = web_path(file_path)
-    return [grouped[key] for key in sorted(grouped, key=str.casefold)]
-
-
-# 小考題目／解答跟講義放在同一個 handout/ 資料夾裡，檔名慣例是
-# "quiz<編號>_題目.pdf"／"quiz<編號>_解答.pdf"（例如 quiz4_題目.pdf、
-# quiz4_解答.pdf），去掉後綴、以 "quiz4" 這個字串分組、歸成同一筆資料，
-# 跟 parse_handouts() 的講義分組邏輯是同一套做法。題目／解答兩個檔案可以
-# 只存在一個——缺的那一半就留 None，網頁那邊本來就只在有檔案時才顯示按鈕。
-def parse_quizzes(directory: Path) -> list[dict[str, str | None]]:
-    grouped: dict[str, dict[str, str | None]] = {}
-    for file_path in pdf_files(directory):
-        stem = file_path.stem
-        if not QUIZ_FILENAME_PREFIX.match(stem):
-            continue
-        if "題目" in stem:
-            kind = "problem"
-        elif "解答" in stem:
-            kind = "solution"
+        if kind == "quiz":
+            quizzes.setdefault(title, {"title": title, "problem": None, "solution": None})[version] = web_path(file_path)
         else:
-            continue
-        title = re.sub(r"[_\- ]?(題目|解答)$", "", stem).strip() or stem
-        item = grouped.setdefault(title, {"title": title, "problem": None, "solution": None})
-        item[kind] = web_path(file_path)
-    return [grouped[key] for key in sorted(grouped, key=str.casefold)]
+            handouts.setdefault(title, {"title": title, "blank": None, "sol": None})[version] = web_path(file_path)
+    ordered = lambda group: [group[key] for key in sorted(group, key=str.casefold)]
+    return ordered(handouts), ordered(quizzes)
 
 
 def parse_slides(directory: Path) -> list[dict[str, Any]]:
@@ -130,34 +102,33 @@ def parse_slides(directory: Path) -> list[dict[str, Any]]:
 
 
 def parse_links(file_path: Path | None) -> list[dict[str, str]]:
+    """practice/links.json：[{"title": "…", "url": "…"}]；url 可以是站內路徑。格式不對的項目略過（驗證會報錯）。"""
     if not file_path:
         return []
-    links = []
-    for raw_line in file_path.read_text(encoding="utf-8-sig").splitlines():
-        title, separator, url = raw_line.partition("|")
-        if separator and title.strip() and url.strip():
-            links.append({"title": title.strip(), "url": url.strip()})
-    return links
+    data = rules.read_json(file_path).value
+    if not isinstance(data, list):
+        return []
+    return [
+        {"title": str(item["title"]).strip(), "url": str(item["url"]).strip()}
+        for item in data
+        if isinstance(item, dict) and str(item.get("title", "")).strip() and str(item.get("url", "")).strip()
+    ]
 
 
-def read_json_object(file_path: Path) -> dict[str, Any]:
-    try:
-        value = json.loads(file_path.read_text(encoding="utf-8-sig"))
-        return value if isinstance(value, dict) else {}
-    except json.JSONDecodeError as error:
-        print(f"Warning: ignored invalid JSON in {file_path.relative_to(ROOT)}: {error}")
+def read_json_object(file_path: Path | None) -> dict[str, Any]:
+    """讀 JSON 物件；檔案不存在或格式不對時回傳空物件（錯誤由 validate-content.py 報告）。"""
+    if not file_path or not file_path.is_file():
         return {}
+    value = rules.read_json(file_path).value
+    return value if isinstance(value, dict) else {}
 
 
-def normalise_tag_list(value: Any) -> list[str]:
-    if isinstance(value, list):
-        return [str(tag).strip() for tag in value if str(tag).strip()]
-    return [tag.strip() for tag in re.split(r"[,，、]+", str(value or "")) if tag.strip()]
+normalise_tag_list = rules.normalise_tag_list
 
 
 def parse_practice(directory: Path) -> dict[str, list[dict[str, str]]]:
     result: dict[str, list[dict[str, str]]] = {
-        "links": parse_links(find_named_file(directory, "links.txt")),
+        "links": parse_links(find_named_file(directory, "links.json")),
         "exams": [],
         "midterm_answers": [],
         "final_answers": [],
@@ -179,39 +150,98 @@ def parse_practice(directory: Path) -> dict[str, list[dict[str, str]]]:
     return result
 
 
+def build_semesters(course_dir: Path) -> list[dict[str, Any]]:
+    """學期資料夾 materials/<課程>/<學期四碼>/：schedule.json 與 handout/。同一學期裡的講義才會配對。"""
+    semesters = []
+    for folder in sorted(item for item in course_dir.iterdir() if item.is_dir() and rules.is_semester(item.name)):
+        schedule = find_named_file(folder, "schedule.json")
+        handouts, quizzes = parse_handout_dir(folder / "handout")
+        semesters.append({
+            "id": folder.name,
+            "label": rules.semester_label(folder.name),
+            "schedule": web_path(schedule) if schedule else None,
+            "handouts": handouts,
+            "quizzes": quizzes,
+        })
+    return semesters
+
+
+def course_sort_key(item: tuple[str, dict[str, Any]]) -> tuple[Any, ...]:
+    """有 order 的排前面（小的在前），其餘照資料夾名稱。"""
+    name, info = item
+    order = info.get("order")
+    return (order is None, order if order is not None else 0, name.casefold())
+
+
 def build_materials() -> dict[str, Any]:
     materials: dict[str, Any] = {}
     if not MATERIALS_DIR.is_dir():
         return materials
 
     for course_dir in sorted((item for item in MATERIALS_DIR.iterdir() if item.is_dir()), key=lambda item: item.name.casefold()):
+        info = read_json_object(find_named_file(course_dir, "course.json"))
+        title = info.get("title") if isinstance(info.get("title"), str) and info["title"].strip() else course_dir.name
+        order = info.get("order")
         syllabus = find_named_file(course_dir, "syllabus.json")
-        schedule = find_named_file(course_dir, "schedule.json")
         materials[course_dir.name] = {
+            "title": title.strip(),
+            "intro": info["intro"].strip() if isinstance(info.get("intro"), str) else "",
+            "order": order if isinstance(order, (int, float)) and not isinstance(order, bool) else None,
+            "archived": info.get("archived") is True,
             "syllabus": web_path(syllabus) if syllabus else None,
-            "schedule": web_path(schedule) if schedule else None,
+            "semesters": build_semesters(course_dir),
             "textbooks": [parse_textbook(file_path) for file_path in pdf_files(course_dir / "textbook")],
-            "handouts": parse_handouts(course_dir / "handout"),
-            "quizzes": parse_quizzes(course_dir / "handout"),
             "slides": parse_slides(course_dir / "slide"),
             "practice": parse_practice(course_dir / "practice"),
         }
-    return materials
+    return dict(sorted(materials.items(), key=course_sort_key))
 
 
-def parse_front_matter(source: str) -> tuple[dict[str, str], str]:
-    source = source.replace("\r\n", "\n")
-    if not source.startswith("---\n"):
-        return {}, source
-    closing = source.find("\n---", 4)
-    if closing == -1:
-        return {}, source
-    metadata: dict[str, str] = {}
-    for line in source[4:closing].strip().splitlines():
-        key, separator, value = line.partition(":")
-        if separator:
-            metadata[key.strip()] = value.strip().strip("\"'")
-    return metadata, source[closing + 4 :].lstrip("\n")
+def listed_course_titles(materials: dict[str, Any]) -> list[str]:
+    return [course["title"] for course in materials.values() if not course["archived"]]
+
+
+def build_site(materials: dict[str, Any]) -> dict[str, Any]:
+    """site.json：網站介紹、版權、信箱、使用聲明、各頁說明、數字設定。
+
+    文字裡的 {courses} 在這裡換成未封存課程的名稱（A、B與C）；{email} 留給網頁換成信箱連結。
+    文字沒寫就是空白；數字沒寫用 content_rules.SITE_NUMBER_DEFAULTS。"""
+    data = read_json_object(ROOT / "site.json")
+    courses = rules.join_names(listed_course_titles(materials))
+    fill = lambda value: value.replace("{courses}", courses) if isinstance(value, str) else ""
+    site: dict[str, Any] = {}
+    for key, types in rules.SITE_FIELDS.items():
+        value = data.get(key)
+        if key in rules.SITE_NUMBER_DEFAULTS:
+            ok = isinstance(value, int) and not isinstance(value, bool) and value >= 0
+            site[key] = value if ok else rules.SITE_NUMBER_DEFAULTS[key]
+        elif key == "disclaimer":
+            site[key] = [fill(item) for item in value if isinstance(item, str)] if isinstance(value, list) else []
+        else:
+            site[key] = fill(value).strip()
+    return site
+
+
+def plain_site_text(site: dict[str, Any], text: str) -> str:
+    """網頁以外的地方（index.html 的 description、短網址預覽）用的純文字：{email} 換成信箱本身。"""
+    return text.replace("{email}", site.get("email", ""))
+
+
+DESCRIPTION_META = re.compile(r'(<meta name="description" content=")[^"]*(">)')
+
+
+def write_index_meta(site: dict[str, Any]) -> bool:
+    """把網站介紹寫進 index.html 的 <meta name="description">（搜尋引擎、連結預覽不會執行 JS）。有改才寫。"""
+    index = ROOT / "index.html"
+    if not index.is_file() or not site.get("intro"):
+        return False
+    source = index.read_bytes().decode("utf-8")  # 用位元組讀寫，保留原本的換行字元
+    content = html.escape(plain_site_text(site, site["intro"]), quote=True)
+    updated = DESCRIPTION_META.sub(lambda m: m.group(1) + content + m.group(2), source, count=1)
+    if updated == source:
+        return False
+    index.write_bytes(updated.encode("utf-8"))
+    return True
 
 
 def first_heading(source: str, fallback: str) -> str:
@@ -219,7 +249,7 @@ def first_heading(source: str, fallback: str) -> str:
     return match.group(1).strip() if match else fallback
 
 
-DATE_PREFIX = re.compile(r"^\d{4}-\d{2}-\d{2}[-_ ]*")
+DATE_PREFIX = rules.ARTICLE_DATE_PREFIX
 
 
 def slugify(text: str) -> str:
@@ -251,7 +281,7 @@ def plain_summary(body: str, limit: int = 110) -> str:
 
 
 def markdown_record(file_path: Path) -> dict[str, Any]:
-    metadata, body = parse_front_matter(file_path.read_text(encoding="utf-8-sig"))
+    metadata, body, _ = rules.parse_front_matter(file_path.read_text(encoding="utf-8-sig"))
     fallback_title = file_path.stem.replace("-", " ")
     tags = normalise_tag_list(metadata.get("tags", ""))
     return {
@@ -262,29 +292,26 @@ def markdown_record(file_path: Path) -> dict[str, Any]:
         "tags": tags,
         "summary": metadata.get("summary", ""),
         "excerpt": metadata.get("summary", "") or plain_summary(body),
+        "visibility": rules.parse_visibility(metadata.get("visibility")),
     }
 
 
-def build_home_intro() -> dict[str, Any] | None:
-    if not CONTENT_DIR.is_dir():
-        return None
-    direct_articles = sorted((item for item in CONTENT_DIR.glob("*.md") if item.is_file()), key=lambda item: item.name.casefold())
-    if not direct_articles:
-        return None
-    if len(direct_articles) > 1:
-        names = ", ".join(item.name for item in direct_articles)
-        print(f"Warning: expected one top-level Markdown file in content/, found {len(direct_articles)}: {names}. Using {direct_articles[0].name}.")
-    return markdown_record(direct_articles[0])
-
-
-def build_public_articles() -> list[dict[str, Any]]:
+def article_files(drafts: bool = False) -> list[Path]:
+    """content/<分類>/*.md；content/_drafts/ 只有 drafts=True（本機預覽）才算。"""
     if not CONTENT_DIR.is_dir():
         return []
-    articles = []
+    files = []
     for file_path in sorted(CONTENT_DIR.rglob("*.md"), key=lambda item: item.as_posix().casefold()):
         if file_path.parent == CONTENT_DIR:
             continue
-        articles.append(markdown_record(file_path))
+        if file_path.relative_to(CONTENT_DIR).parts[0] == rules.DRAFTS_DIR and not drafts:
+            continue
+        files.append(file_path)
+    return files
+
+
+def build_public_articles(drafts: bool = False) -> list[dict[str, Any]]:
+    articles = [markdown_record(file_path) for file_path in article_files(drafts)]
     resolve_slug_collisions(articles)
     return sorted(articles, key=lambda item: (item["date"], item["path"]), reverse=True)
 
@@ -348,9 +375,7 @@ def build_entries() -> list[dict[str, Any]]:
             if not metadata_file or not index_file:
                 continue
             metadata = read_json_object(metadata_file)
-            visibility = str(metadata.get("visibility") or "public").strip().lower()
-            if visibility == "private":
-                continue
+            visibility = rules.parse_visibility(metadata.get("visibility"))
             entry_type = str(metadata.get("type") or type_dir.name.rstrip("s") or "entry")
             path = f"{web_path(entry_dir)}/"
             title = str(metadata.get("title") or html_title(index_file))
@@ -441,10 +466,6 @@ def short_page(kind: str, key: str, title: str, desc: str, target: str) -> str:
     )
 
 
-def course_description(name: str) -> str:
-    return f"{name}的課本、講義、研討時間表與歷屆練習，都整理在這一頁。"
-
-
 def build_short_pages(manifest: dict[str, Any]) -> dict[str, list[str]]:
     """寫出 a/<slug>/index.html 與 c/<課程>/index.html，並清掉已經不存在的舊頁面。回傳寫出的資料夾名稱。"""
     from urllib.parse import quote
@@ -454,10 +475,12 @@ def build_short_pages(manifest: dict[str, Any]) -> dict[str, list[str]]:
         wanted["article"][item["slug"]] = short_page(
             "article", item["slug"], item["title"], item.get("excerpt") or item["title"],
             "#article=" + quote(item["slug"], safe=""))
-    for name in manifest.get("materials", {}):
+    site = manifest.get("site", {})
+    for name, course in manifest.get("materials", {}).items():
         key = slugify(name) or name
+        desc = course.get("intro") or plain_site_text(site, site.get("intro", "")) or course.get("title") or name
         wanted["course"][key] = short_page(
-            "course", key, name, course_description(name), "#materials=" + quote(name, safe=""))
+            "course", key, course.get("title") or name, desc, "#materials=" + quote(name, safe=""))
 
     written: dict[str, list[str]] = {}
     for kind, pages in wanted.items():
@@ -479,12 +502,13 @@ def build_short_pages(manifest: dict[str, Any]) -> dict[str, list[str]]:
     return written
 
 
-def build_manifest() -> dict[str, Any]:
+def build_manifest(drafts: bool = False) -> dict[str, Any]:
+    materials = build_materials()
     return {
-        "schema": 1,
-        "home_intro": build_home_intro(),
-        "materials": build_materials(),
-        "articles": build_public_articles(),
+        "schema": 2,
+        "site": build_site(materials),
+        "materials": materials,
+        "articles": build_public_articles(drafts),
         "entries": build_entries(),
     }
 
@@ -498,17 +522,20 @@ def write_json(path: Path, value: Any) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build Bambook's site-manifest.json.")
-    parser.add_argument("--manifest", type=Path, default=ROOT / "site-manifest.json", help="Main manifest output path.")
+    parser.add_argument("--manifest", type=Path, default=ROOT / "site-manifest.json", help="索引的輸出位置")
+    parser.add_argument("--drafts", action="store_true", help="把 content/_drafts/ 的草稿也收進來（本機預覽用，不要 commit）")
     args = parser.parse_args()
 
     manifest_path = args.manifest if args.manifest.is_absolute() else ROOT / args.manifest
 
-    manifest = build_manifest()
+    manifest = build_manifest(drafts=args.drafts)
     write_json(manifest_path, manifest)
     pages = build_short_pages(manifest)
+    write_index_meta(manifest["site"])
 
     display = manifest_path.relative_to(ROOT) if manifest_path.is_relative_to(ROOT) else manifest_path
-    print(f"Built {display}；短網址頁面：文章 {len(pages['article'])} 篇、課程 {len(pages['course'])} 門")
+    note = "（含草稿，只供本機預覽；commit 時 hook 會重建成不含草稿的版本）" if args.drafts else ""
+    print(f"已產生 {display}；短網址頁面：文章 {len(pages['article'])} 篇、課程 {len(pages['course'])} 門{note}")
 
 
 if __name__ == "__main__":

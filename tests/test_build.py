@@ -23,7 +23,7 @@ def site(tmp_path):
     validate.configure(tmp_path)
     (tmp_path / "content" / "微積分").mkdir(parents=True)
     (tmp_path / "content" / "預備知識").mkdir(parents=True)
-    (tmp_path / "materials" / "微積分乙" / "handout").mkdir(parents=True)
+    (tmp_path / "materials" / "微積分乙" / "1151" / "handout").mkdir(parents=True)
     return build, validate, tmp_path
 
 
@@ -103,7 +103,7 @@ class TestShortPages:
     def test_preview_has_no_dates(self, site):
         """預覽在 commit 時產生，不能放會過期的研討日期。"""
         build, _, root = site
-        write(root / "materials" / "微積分乙" / "schedule.json",
+        write(root / "materials" / "微積分乙" / "1151" / "schedule.json",
               json.dumps([{"topic": "極限", "sessions": [{"date": "2026-12-09 18:30"}]}]))
         build.build_short_pages(build.build_manifest())
         assert "2026-12-09" not in (root / "c" / "微積分乙" / "index.html").read_text(encoding="utf-8")
@@ -142,34 +142,34 @@ class TestValidate:
 
     def test_bad_schedule_date_is_error(self, site):
         _, validate, root = site
-        write(root / "materials" / "微積分乙" / "schedule.json",
+        write(root / "materials" / "微積分乙" / "1151" / "schedule.json",
               json.dumps([{"topic": "極限", "sessions": [{"date": "12/9 18:30", "time": "18:30–20:30"}]}]))
-        msgs = self.run(validate, validate.validate_schedules)
+        msgs = self.run(validate, validate.validate_materials)
         assert any(m.startswith("ERROR") and "12/9 18:30" in m for m in msgs)
 
-    def test_bad_time_range_warns(self, site):
+    def test_bad_time_range_is_error(self, site):
         _, validate, root = site
-        write(root / "materials" / "微積分乙" / "schedule.json",
+        write(root / "materials" / "微積分乙" / "1151" / "schedule.json",
               json.dumps([{"topic": "極限", "sessions": [{"date": "2026-12-09 18:30", "time": "晚上"}]}]))
-        msgs = self.run(validate, validate.validate_schedules)
-        assert any(m.startswith("WARN") and "晚上" in m for m in msgs)
+        msgs = self.run(validate, validate.validate_materials)
+        assert any(m.startswith("ERROR") and "晚上" in m for m in msgs)
 
     def test_missing_handout_warns_existing_ok(self, site):
         _, validate, root = site
-        (root / "materials" / "微積分乙" / "handout" / "handout1_填空.pdf").write_bytes(b"%PDF")
-        (root / "materials" / "微積分乙" / "handout" / "quiz1_題目.pdf").write_bytes(b"%PDF")
-        write(root / "materials" / "微積分乙" / "schedule.json", json.dumps([
+        (root / "materials" / "微積分乙" / "1151" / "handout" / "handout1_填空.pdf").write_bytes(b"%PDF")
+        (root / "materials" / "微積分乙" / "1151" / "handout" / "quiz1_題目.pdf").write_bytes(b"%PDF")
+        write(root / "materials" / "微積分乙" / "1151" / "schedule.json", json.dumps([
             {"topic": "A", "sessions": [{"date": "2026-12-09 18:30", "handout": "handout1"},
                                         {"date": "2026-12-16 18:30", "quiz": "quiz1"},
                                         {"date": "2026-12-23 18:30", "handout": "handout9"}]}]))
-        msgs = self.run(validate, validate.validate_schedules)
+        msgs = self.run(validate, validate.validate_materials)
         assert len(msgs) == 1 and "handout9" in msgs[0]
 
     def test_old_schedule_format_accepted(self, site):
         _, validate, root = site
-        write(root / "materials" / "微積分乙" / "schedule.json",
+        write(root / "materials" / "微積分乙" / "1151" / "schedule.json",
               json.dumps([{"topic": "A", "date": "2026-12-09 18:30", "time": "18:30-20:30"}]))
-        assert self.run(validate, validate.validate_schedules) == []
+        assert self.run(validate, validate.validate_materials) == []
 
     def test_file_size_limits(self, site, monkeypatch):
         _, validate, root = site

@@ -1,0 +1,54 @@
+# push 之後在 GitHub 上檢查網站：索引是不是最新、內容驗證、pytest、瀏覽器測試。
+# 這個檢查不會擋住 GitHub Pages 發布（Pages 照常更新）；失敗時 GitHub 會寄信通知，
+# 並在 repo 的 Actions 分頁顯示紅色叉叉。說明見 ARCHITECTURE.md 7.4。
+name: 檢查網站
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: 安裝 pytest
+        run: pip install pytest==9.2.0
+
+      - name: 索引是最新的（抓「直接在 GitHub 網頁改檔、沒有重建索引」）
+        run: |
+          python tools/build-index.py
+          git add -A -N site-manifest.json a c
+          if ! git diff --exit-code --stat -- site-manifest.json a c; then
+            echo "::error::site-manifest.json、a/、c/ 跟內容對不上：在自己的電腦用 GitHub Desktop 重新 commit 一次（hook 會重建索引），或執行 .venv\\Scripts\\python tools\\build-index.py 後 commit。"
+            exit 1
+          fi
+
+      - name: 驗證內容
+        run: python tools/validate-content.py
+
+      - name: pytest
+        run: python -m pytest tests -q
+
+      - name: 安裝 Playwright
+        working-directory: tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: 瀏覽器測試（假網站）
+        run: node tests/test_site_routes.mjs
+
+      - name: 冒煙測試（真實資料）
+        run: node tests/smoke_real_site.mjs

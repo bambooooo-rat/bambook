@@ -10,6 +10,11 @@ import markdownItSup from "https://cdn.jsdelivr.net/npm/markdown-it-sup@2.0.0/+e
 import markdownItTaskLists from "https://cdn.jsdelivr.net/npm/markdown-it-task-lists@2.1.1/+esm";
 import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3.4.11/+esm";
 import renderMathInElement from "https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.mjs";
+// 研討時間的計算（台灣時間、純函式）在 schedule.js；這裡只負責畫面。
+import {
+  courseSessions, focusSession, recentSessions, timelineWindow, groupRuns, currentSemester, semesterGroups, semesterSummary,
+  isLive, fileIsOpen, fileOpenLabel, relativeWhen, shortDate, weekday, parseNow,
+} from "./schedule.js";
 
 const markdown = new MarkdownIt({ html: true, linkify: true, typographer: true })
   // CommonMark's emphasis rule looks at the character right outside a `**`
@@ -58,6 +63,7 @@ const SITE_BASE_URL = new URL("../../", import.meta.url);
 const app = document.querySelector("#app");
 const materialMenu = document.querySelector("[data-material-menu]");
 const state = {
+  site: {},
   courses: {},
   articles: [],
   tools: [],
@@ -75,6 +81,7 @@ document.addEventListener("DOMContentLoaded", initialise);
 async function initialise() {
   bindEvents();
   await loadSiteManifest();
+  fillSiteFooter();
   buildMaterialMenu();
   buildFooterSitemap();
   route();
@@ -187,9 +194,6 @@ function easeOutValue() {
   return getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim() || "ease-out";
 }
 
-// Light is always the default (no OS-preference auto-detection). A saved
-// choice is applied before first paint by the inline script in index.html's
-// <head>; this wires up the button and keeps it in sync.
 const THEME_STORAGE_KEY = "bambook-theme";
 
 // 深色模式（第 2 階段）：沒有手動選過時跟隨系統，系統切換時即時跟著變；按過切換鈕就記住選擇。
@@ -234,18 +238,16 @@ function syncThemeToggle(button) {
 function buildMaterialMenu() {
   const names = courseNames();
   materialMenu.innerHTML = names.length
-    ? names.map(name => `<a href="#materials=${encodeURIComponent(name)}">${escapeHTML(name)}</a>`).join("")
+    ? names.map(name => `<a href="#materials=${encodeURIComponent(name)}">${escapeHTML(courseTitle(name))}</a>`).join("")
     : `<span class="menu-message">教材資料尚未載入</span>`;
 }
 
-// Each footer column is capped at 4 items (with a "查看全部" link to the
+// Each footer column is capped at site.json footer_items (with a "查看全部" link to the
 // hub page once truncated). Long labels are clipped by CSS
 // (.footer-sitemap-col a: text-overflow: ellipsis) at the column's actual
 // width instead of a fixed character count — a count clipped short English
 // names like "GeoMaster" even when the column had room for them. The full
 // label stays in the title attribute.
-const FOOTER_SITEMAP_ITEM_LIMIT = 4;
-
 function buildFooterSitemap() {
   const sitemap = document.querySelector("[data-footer-sitemap]");
   if (!sitemap) return;
@@ -253,12 +255,12 @@ function buildFooterSitemap() {
     {
       title: "教材",
       moreHref: "#materials",
-      items: courseNames().map(name => ({ label: name, href: `#materials=${encodeURIComponent(name)}` })),
+      items: courseNames().map(name => ({ label: courseTitle(name), href: `#materials=${encodeURIComponent(name)}` })),
     },
     {
       title: "文章",
       moreHref: "#articles",
-      items: state.articles.map(article => ({ label: article.title, href: articleHref(article) })),
+      items: listedArticles().map(article => ({ label: article.title, href: articleHref(article) })),
     },
     {
       title: "其他工具",
@@ -270,11 +272,12 @@ function buildFooterSitemap() {
 }
 
 function footerSitemapColumn({ title, items, moreHref }) {
-  const shown = items.slice(0, FOOTER_SITEMAP_ITEM_LIMIT);
+  const limit = siteNumber("footer_items");
+  const shown = items.slice(0, limit);
   const rows = shown.length
     ? shown.map(item => `<li><a href="${safeURL(item.href)}" title="${escapeHTML(item.label)}">${escapeHTML(item.label)}</a></li>`).join("")
     : `<li class="menu-message">尚無資料</li>`;
-  const more = items.length > FOOTER_SITEMAP_ITEM_LIMIT
+  const more = items.length > limit
     ? `<li><a class="footer-sitemap-more" href="${safeURL(moreHref)}">${ICONS.chevron}<span>查看全部</span></a></li>`
     : "";
   return `<div class="footer-sitemap-col"><h3>${escapeHTML(title)}</h3><ul>${rows}${more}</ul></div>`;
@@ -286,6 +289,7 @@ async function loadSiteManifest() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const manifest = await response.json();
     if (!manifest || typeof manifest !== "object") throw new Error("site-manifest.json 格式不正確");
+    state.site = manifest.site && typeof manifest.site === "object" ? manifest.site : {};
     state.courses = manifest.materials && typeof manifest.materials === "object" ? manifest.materials : {};
     state.tools = (Array.isArray(manifest.entries) ? manifest.entries : []).map(normaliseEntryCard);
     state.articles = (Array.isArray(manifest.articles) ? manifest.articles : [])
@@ -295,13 +299,55 @@ async function loadSiteManifest() {
         slug: typeof item.slug === "string" && item.slug ? item.slug : "",
         title: item.title || fileTitle(item.path),
         date: item.date || "",
-        status: item.status || "",
         tags: Array.isArray(item.tags) ? item.tags : [],
         summary: item.summary || "",
+        visibility: item.visibility || "public",
       }))
       .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   } catch (error) {
-    state.manifestError = `網站索引無法載入：${error.message}`;
+    console.error(error);
+    state.manifestError = "網站資料讀不到，請重新整理頁面。";
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 網站文字與設定（site.json → site-manifest.json 的 site）
+// ---------------------------------------------------------------------------
+// 文字一律當純文字顯示；{email} 換成信箱連結（{courses} 在 build-index.py 已經換好）。
+function siteHTML(key) {
+  const text = state.site[key];
+  return typeof text === "string" ? siteTextHTML(text) : "";
+}
+
+function siteTextHTML(text) {
+  const email = String(state.site.email || "");
+  return escapeHTML(text).replaceAll("{email}", email ? emailLink(email) : "");
+}
+
+function emailLink(email) {
+  return `<a href="mailto:${escapeHTML(email)}">${escapeHTML(email)}</a>`;
+}
+
+function siteNumber(key) {
+  const value = Number(state.site[key]);
+  return Number.isInteger(value) && value >= 0 ? value : 0;
+}
+
+// 頁尾的介紹、版權、信箱、使用聲明
+function fillSiteFooter() {
+  document.querySelectorAll("[data-site-text]").forEach(element => { element.innerHTML = siteHTML(element.dataset.siteText); });
+  const email = String(state.site.email || "");
+  document.querySelectorAll("[data-site-email]").forEach(link => {
+    link.hidden = !email;
+    link.href = email ? `mailto:${email}` : "";
+    link.textContent = email;
+  });
+  const disclaimer = document.querySelector("[data-site-disclaimer]");
+  const paragraphs = Array.isArray(state.site.disclaimer) ? state.site.disclaimer : [];
+  if (disclaimer) {
+    disclaimer.hidden = !paragraphs.length;
+    disclaimer.querySelectorAll(":scope > p").forEach(p => p.remove());
+    disclaimer.insertAdjacentHTML("beforeend", paragraphs.map(text => `<p>${siteTextHTML(text)}</p>`).join(""));
   }
 }
 
@@ -377,17 +423,14 @@ function clearArticleOverviewPager() {
 // 首頁（DESIGN.md「首頁」）：最上面是「焦點研討」（進行中或下一場，全站最大的字），
 // 接著是其他近期研討 → 課程 → 最新文章。都沒有研討時，焦點改顯示網站名稱與介紹。
 // 研討要讀各課程的 schedule.json，所以先畫骨架、讀完再填進 #hero-slot／#week-slot。
-const HOME_ARTICLE_LIMIT = 4;
-const SITE_INTRO = "微積分乙與工程數學課輔社群的講義、小考、課本與數學筆記。";
-
 function renderHome() {
   setActiveNav("");
   document.title = "Bambook";
   const names = courseNames();
   const articles = state.manifestError
     ? emptyState(state.manifestError)
-    : state.articles.length
-      ? state.articles.slice(0, HOME_ARTICLE_LIMIT).map(article => plainRow({
+    : listedArticles().length
+      ? listedArticles().slice(0, siteNumber("home_articles")).map(article => plainRow({
           href: articleHref(article), title: article.title, desc: article.summary || article.excerpt || "",
         })).join("")
       : emptyState("尚未有文章。");
@@ -399,7 +442,7 @@ function renderHome() {
       <section class="home-section" aria-labelledby="home-courses-h">
         <div class="section-label"><h2 id="home-courses-h">課程</h2></div>
         <div class="plain-list" id="home-courses">${names.map(name => plainRow({
-          href: `#materials=${encodeURIComponent(name)}`, title: name, desc: "　",
+          href: `#materials=${encodeURIComponent(name)}`, title: courseTitle(name), desc: "　",
         })).join("") || emptyState("教材資料尚未載入。")}</div>
       </section>
       <section class="home-section" aria-labelledby="home-articles-h">
@@ -411,14 +454,17 @@ function renderHome() {
 }
 
 async function fillHomeSchedules() {
-  const courses = await loadAllSchedules();
+  const listed = courseNames();
+  const courses = (await loadAllSchedules()).filter(course => listed.includes(course.name));
   const hero = document.querySelector("#hero-slot");
   const slot = document.querySelector("#week-slot");
   if (!hero || !slot) return;  // 使用者已經換頁
-  const focus = focusSession(courses);
-  hero.innerHTML = focus ? heroHTML(focus) : `<h1 class="hero-title">Bambook</h1><p class="hero-intro">${SITE_INTRO}</p>`;
+  const current = now();
+  const focus = focusSession(courses, current);
+  hero.innerHTML = focus ? heroHTML(focus) : `<h1 class="hero-title">Bambook</h1><p class="hero-intro">${siteHTML("intro")}</p>`;
   hero.classList.remove("is-loading");
-  const others = weekActivities(courses).filter(session => session !== focus);
+  const others = recentSessions(courses, current, siteNumber("recent_days_before"), siteNumber("recent_days_after"))
+    .filter(session => session !== focus);
   if (others.length) {
     slot.hidden = false;
     slot.innerHTML = `<div class="section-label"><h2>其他近期研討</h2></div>
@@ -428,39 +474,23 @@ async function fillHomeSchedules() {
   if (list) {
     list.innerHTML = courses.map(course => {
       const next = course.sessions.find(session => !session.ended);
+      const latest = semesterGroups(course.sessions).find(group => group.id === currentSemester(course.sessions));
       return plainRow({
         href: `#materials=${encodeURIComponent(course.name)}`,
-        title: course.name,
-        desc: next ? `下次：${shortDate(next.start)} ${weekday(next.start)}・${next.topic}` : (course.sessions.length ? "本學期研討已結束" : ""),
+        title: courseTitle(course.name),
+        desc: next ? `下次：${shortDate(next.start)} ${weekday(next.start)}・${next.topic}` : (latest ? `${latest.label} 研討已結束` : ""),
       });
     }).join("");
   }
 }
 
-// 焦點研討：正在進行的；沒有的話是下一場還沒開始的（不限 7 天內）。
-function focusSession(courses, current = now()) {
-  const all = courses.flatMap(course => course.sessions).sort((a, b) => a.start - b.start);
-  return all.find(session => session.start <= current && session.end >= current)
-    || all.find(session => session.start > current) || null;
-}
-
-// 「進行中」「今天 18:30」「明天 18:30」「還有 6 天」
-function relativeWhen(session) {
-  if (session.started && !session.ended) return `進行中・到 ${clockTime(session.end)}`;
-  const day = date => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const days = Math.round((day(session.start) - day(session.now)) / DAY_MS);
-  if (days === 0) return `今天 ${clockTime(session.start)}`;
-  if (days === 1) return `明天 ${clockTime(session.start)}`;
-  return `還有 ${days} 天`;
-}
-
 function heroHTML(session) {
-  const live = session.started && !session.ended;
+  const live = isLive(session);
   return `
     <p class="hero-eyebrow${live ? " is-live" : ""}">${live ? "" : "下一場研討・"}${escapeHTML(relativeWhen(session))}</p>
     <h1 class="hero-topic">${escapeHTML(session.topic || "未命名研討")}</h1>
     <p class="hero-when">${shortDate(session.start)} ${weekday(session.start)}${session.time ? `・${escapeHTML(session.time)}` : ""}</p>
-    <p class="hero-meta"><a href="#materials=${encodeURIComponent(session.course)}">${escapeHTML(session.course)}</a><span class="dot-sep"></span>${kindLabel(session)}${session.location ? `<span class="dot-sep"></span>${escapeHTML(session.location)}` : ""}</p>
+    <p class="hero-meta"><a href="#materials=${encodeURIComponent(session.course)}">${escapeHTML(session.courseTitle || session.course)}</a><span class="dot-sep"></span>${kindLabel(session)}${session.location ? `<span class="dot-sep"></span>${escapeHTML(session.location)}` : ""}</p>
     ${sessionFileLinks(session)}`;
 }
 
@@ -471,7 +501,7 @@ function weekItem(session) {
     <li class="week-item ${state}">
       <div class="date-col"><b>${shortDate(session.start)}</b><span>${weekday(session.start)}</span></div>
       <div class="week-body">
-        <p class="week-head"><a href="#materials=${encodeURIComponent(session.course)}">${escapeHTML(session.course)}</a><span class="dot-sep"></span>${kindLabel(session)}${status}</p>
+        <p class="week-head"><a href="#materials=${encodeURIComponent(session.course)}">${escapeHTML(session.courseTitle || session.course)}</a><span class="dot-sep"></span>${kindLabel(session)}${status}</p>
         <p class="week-topic">${escapeHTML(session.topic || "未命名研討")}</p>
         <p class="week-where">${escapeHTML([session.time, session.location].filter(Boolean).join("・"))}</p>
         ${sessionFileLinks(session)}
@@ -488,8 +518,9 @@ function plainRow({ href, title, desc = "" }) {
 // 講義"); empty categories are omitted.
 function materialMeta(course = {}) {
   const parts = [];
+  const handouts = (course.semesters || []).reduce((sum, semester) => sum + (semester.handouts?.length || 0), 0);
   if (Array.isArray(course.textbooks) && course.textbooks.length) parts.push(`${course.textbooks.length} 課本`);
-  if (Array.isArray(course.handouts) && course.handouts.length) parts.push(`${course.handouts.length} 講義`);
+  if (handouts) parts.push(`${handouts} 講義`);
   return parts.join(" · ");
 }
 
@@ -528,19 +559,24 @@ function renderMaterialsIndex() {
   setActiveNav("materials");
   document.title = "教材 | Bambook";
   const names = courseNames();
-  const rows = names.length
-    ? names.map(name => row({
-        href: `#materials=${encodeURIComponent(name)}`,
-        title: name,
-        desc: `${name}的課本、講義、投影片與練習資源。`,
-        meta: materialMeta(state.courses[name]),
-      })).join("")
-    : emptyState("教材資料尚未載入。請先執行 tools/build-index.py。");
+  const courseRow = name => row({
+    href: `#materials=${encodeURIComponent(name)}`,
+    title: courseTitle(name),
+    desc: state.courses[name]?.intro || "",
+    meta: materialMeta(state.courses[name]),
+  });
+  const rows = names.length ? names.map(courseRow).join("") : emptyState("教材讀不到，請重新整理頁面。");
+  // 封存的課程（course.json 寫 "archived": true）：不出現在首頁、選單、頁尾，只在這頁最下面，網址仍可用
+  const archived = archivedCourseNames();
 
   app.innerHTML = `
     ${breadcrumb([{ label: "首頁", href: "#home" }, { label: "教材" }])}
-    <header class="page-heading"><p class="eyebrow">Materials</p><h1>教材</h1><p>依科目整理的課本、講義、投影片與練習資源。</p></header>
-    <div class="row-list">${rows}</div>`;
+    <header class="page-heading"><p class="eyebrow">Materials</p><h1>教材</h1><p>${siteHTML("materials_intro")}</p></header>
+    <div class="row-list">${rows}</div>
+    ${archived.length ? `<section class="archived-courses">
+      <div class="section-label"><h2>${siteHTML("archived_heading")}</h2></div>
+      <div class="row-list">${archived.map(courseRow).join("")}</div>
+    </section>` : ""}`;
 }
 
 function renderCourse(name) {
@@ -551,16 +587,17 @@ function renderCourse(name) {
   }
 
   setActiveNav("materials");
-  document.title = `${name} | Bambook`;
+  const title = courseTitle(name);
+  document.title = `${title} | Bambook`;
   const names = courseNames();
   const tabs = names.length > 1
-    ? `<nav class="course-tabs" aria-label="切換教材">${names.map(courseName => `<a class="${courseName === name ? "is-active" : ""}" href="#materials=${encodeURIComponent(courseName)}"${courseName === name ? ' aria-current="page"' : ""}>${escapeHTML(courseName)}</a>`).join("")}</nav>`
+    ? `<nav class="course-tabs" aria-label="切換教材">${names.map(courseName => `<a class="${courseName === name ? "is-active" : ""}" href="#materials=${encodeURIComponent(courseName)}"${courseName === name ? ' aria-current="page"' : ""}>${escapeHTML(courseTitle(courseName))}</a>`).join("")}</nav>`
     : "";
 
   app.innerHTML = `
     <div class="course-view">
-      ${breadcrumb([{ label: "首頁", href: "#home" }, { label: "教材", href: "#materials" }, { label: name }])}
-      <header class="course-heading"><h1>${escapeHTML(name)}</h1>${tabs}</header>
+      ${breadcrumb([{ label: "首頁", href: "#home" }, { label: "教材", href: "#materials" }, { label: title }])}
+      <header class="course-heading"><h1>${escapeHTML(title)}</h1>${tabs}</header>
       <div id="schedule-slot"></div>
       <div id="syllabus-slot"></div>
       ${resourceSection("課本", textbookItems(course.textbooks), ICONS.book)}
@@ -576,7 +613,7 @@ function renderCourse(name) {
 // 課程頁的研討（DESIGN.md「課程頁」）：時間軸，畫法見 timelineHTML()。
 async function renderCourseTimeline(name) {
   const slot = document.querySelector("#schedule-slot");
-  if (!slot || !state.courses[name]?.schedule) return;
+  if (!slot || !(state.courses[name]?.semesters || []).some(semester => semester.schedule)) return;
   slot.innerHTML = `<section class="resource-section"><div class="section-label"><h2>研討與講義</h2></div><p class="notice">正在載入研討時間…</p></section>`;
   const course = (await loadAllSchedules()).find(item => item.name === name);
   if (document.querySelector("#schedule-slot") !== slot) return;
@@ -584,7 +621,32 @@ async function renderCourseTimeline(name) {
     slot.innerHTML = `<section class="resource-section"><div class="section-label"><h2>研討與講義</h2></div><p class="notice">研討時間檔暫時無法讀取。</p></section>`;
     return;
   }
-  slot.innerHTML = `<section class="resource-section"><div class="section-label"><h2>研討與講義</h2></div>${timelineHTML(course.sessions)}</section>`;
+  // 展開「目前學期」（含有最早一場還沒結束的研討；全部結束時是最新的學期），其他學期各收成一列
+  const current = currentSemester(course.sessions);
+  const groups = semesterGroups(course.sessions);
+  const currentSessions = groups.find(group => group.id === current)?.sessions || [];
+  const others = groups.filter(group => group.id !== current).reverse();
+  slot.innerHTML = `<section class="resource-section"><div class="section-label"><h2>研討與講義</h2></div>${timelineHTML(currentSessions)}${otherSemestersHTML(others)}</section>`;
+}
+
+// 其他學期（只有一個學期時不顯示）：每學期一列「114-2｜8 次研討 3/5 – 5/14」，點開列出那學期全部的研討與檔案。
+// 新的學期在上面；展開後不再有第二層收合。
+function otherSemestersHTML(groups) {
+  if (!groups.length) return "";
+  return `<div class="tl-wrap semester-list">${groups.map(group => {
+    const { sessions } = group;
+    const range = sessions.length > 1 ? `${shortDate(sessions[0].start)} – ${shortDate(sessions.at(-1).start)}` : shortDate(sessions[0].start);
+    return `
+    <details class="tl-fold is-semester">
+      <summary aria-label="${escapeHTML(semesterSummary(group))}">
+        <span class="tl-fold-name">${escapeHTML(group.label)}</span>
+        <span class="tl-dot" aria-hidden="true"></span>
+        <span class="tl-fold-label">${sessions.length} 次研討<small>${range}</small></span>
+        <span class="tl-fold-chevron" aria-hidden="true">${ICONS.chevron}</span>
+      </summary>
+      <ol class="tl">${groupRuns(sessions).map(run => topicRunHTML(run, false, null)).join("")}</ol>
+    </details>`;
+  }).join("")}</div>`;
 }
 
 // 時間軸（DESIGN.md「課程頁」2.3）：一次研討一個點，主題標在左側、跨它底下連續的研討。
@@ -592,11 +654,7 @@ async function renderCourseTimeline(name) {
 // 各只有一層。整門課都結束時露出最後兩次。
 function timelineHTML(sessions) {
   if (!sessions.length) return emptyState("尚無研討時間資料。");
-  const next = sessions.find(session => !session.ended) || null;
-  const from = next ? sessions.indexOf(next) : Math.max(0, sessions.length - 2);
-  const to = Math.min(sessions.length, from + 2);
-  const past = sessions.slice(0, from), shown = sessions.slice(from, to), later = sessions.slice(to);
-  const currentTopic = next ? next.topicIndex : null;
+  const { next, currentTopic, past, shown, later } = timelineWindow(sessions);
   const list = items => `<ol class="tl">${groupRuns(items).map(run => topicRunHTML(run, run[0].topicIndex === currentTopic, next)).join("")}</ol>`;
   const fold = (name, items, extra = "") => `
     <details class="tl-fold ${extra}">
@@ -615,17 +673,6 @@ function timelineHTML(sessions) {
   </div>`;
 }
 
-// 把連續、同一個主題的研討併成一段（左側的主題名稱只寫一次）。
-function groupRuns(items) {
-  const runs = [];
-  items.forEach(session => {
-    const last = runs.at(-1);
-    if (last && last[0].topicIndex === session.topicIndex) last.push(session);
-    else runs.push([session]);
-  });
-  return runs;
-}
-
 function topicRunHTML(run, isCurrent, next) {
   const state = isCurrent ? "is-current" : (run.every(session => session.ended) ? "is-past" : "is-future");
   return `
@@ -633,7 +680,7 @@ function topicRunHTML(run, isCurrent, next) {
       <div class="tl-topic-name">${escapeHTML(run[0].topic || "未命名研討")}</div>
       <ol class="tl-sessions">${run.map(session => {
         const isNext = session === next;
-        const live = session.started && !session.ended;
+        const live = isLive(session);
         const cls = session.ended ? "is-past" : (isNext ? "is-next" : "is-future");
         // 時段地點只在還沒結束的研討顯示；主題說明只在目前那一次顯示
         const where = session.ended ? "" : [session.time, session.location].filter(Boolean).join("・");
@@ -654,70 +701,31 @@ function topicRunHTML(run, isCurrent, next) {
 // ---------------------------------------------------------------------------
 // 研討資料（首頁本週活動與課程頁共用）
 // ---------------------------------------------------------------------------
-// 測試或預覽時可以在網址加 ?now=2026-12-09T19:00 模擬時間（放在 # 前面）。
+// 測試或預覽時可以在網址加 ?now=2026-12-09T19:00 模擬時間（放在 # 前面，台灣時間）。
 function now() {
-  const override = new URLSearchParams(location.search).get("now");
-  const date = override ? new Date(override) : null;
-  return date && !Number.isNaN(date.valueOf()) ? date : new Date();
+  return parseNow(new URLSearchParams(location.search).get("now")) || new Date();
 }
 
-const WEEKDAYS = "日一二三四五六";
-const shortDate = date => `${date.getMonth() + 1}/${date.getDate()}`;
-const weekday = date => `週${WEEKDAYS[date.getDay()]}`;
-const clockTime = date => `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
-
-// 讀所有課程的 schedule.json（同一次瀏覽只讀一次），整理成每次研討一筆、依時間排序。
+// 讀所有課程（含封存）每個學期的 schedule.json（同一次瀏覽只讀一次），整理成每次研討一筆、依時間排序。
 function loadAllSchedules() {
   if (!state.schedulesPromise) {
-    state.schedulesPromise = Promise.all(courseNames().map(async name => {
+    state.schedulesPromise = Promise.all(Object.keys(state.courses).map(async name => {
       const course = state.courses[name] || {};
-      if (!course.schedule) return { name, sessions: [] };
       try {
-        const response = await fetch(assetURL(course.schedule), { cache: "no-store" });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const items = await response.json();
-        if (!Array.isArray(items)) throw new Error("資料格式不正確");
-        return { name, sessions: normaliseSessions(name, items, course) };
+        const semesters = await Promise.all((course.semesters || []).filter(semester => semester.schedule).map(async semester => {
+          const response = await fetch(assetURL(semester.schedule), { cache: "no-store" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const items = await response.json();
+          if (!Array.isArray(items)) throw new Error("資料格式不正確");
+          return { ...semester, items };
+        }));
+        return { name, sessions: courseSessions(name, courseTitle(name), semesters, now()) };
       } catch (error) {
         return { name, sessions: [], error: String(error) };
       }
     }));
   }
   return state.schedulesPromise;
-}
-
-function normaliseSessions(courseName, items, course, current = now()) {
-  const handouts = Array.isArray(course.handouts) ? course.handouts : [];
-  const quizzes = Array.isArray(course.quizzes) ? course.quizzes : [];
-  return items.flatMap((item, topicIndex) => scheduleTopicSessions(item).map(session => {
-    const start = parseScheduleDate(session?.date);
-    if (!start) return null;
-    const end = scheduleSessionEndDate(start, session.time);
-    const handout = session.handout ? handouts.find(h => String(h?.title || "").trim() === String(session.handout).trim()) : null;
-    const quiz = session.quiz ? quizzes.find(q => String(q?.title || "").trim() === String(session.quiz).trim()) : null;
-    const files = [];
-    if (handout?.blank) files.push({ noun: "講義", label: "填空", answer: false, path: handout.blank });
-    if (handout?.sol) files.push({ noun: "講義", label: "解答", answer: true, path: handout.sol });
-    // 小考題目在研討開始後才出現、解答在時段結束後才出現（時間到之前網頁上沒有按鈕）
-    if (quiz?.problem) files.push({ noun: "小考", label: "題目", answer: false, path: quiz.problem, opensAt: start });
-    if (quiz?.solution) files.push({ noun: "小考", label: "解答", answer: true, path: quiz.solution, opensAt: end });
-    return {
-      course: courseName, topicIndex, topic: item.topic, description: item.description || "",
-      time: session.time || "", location: session.location || "", kind: scheduleSessionKind(session),
-      start, end, started: start <= current, ended: end < current,
-      files, quizMissing: Boolean(session.quiz && !quiz), now: current,
-    };
-  })).filter(Boolean).sort((a, b) => a.start - b.start);
-}
-
-// 本週活動：7 天內要開始的，以及 3 天內剛結束的（方便學生拿解答）。
-const DAY_MS = 86400000;
-function weekActivities(courses, current = now()) {
-  const from = current.getTime() - 3 * DAY_MS;
-  const to = current.getTime() + 7 * DAY_MS;
-  return courses.flatMap(course => course.sessions)
-    .filter(session => session.end.getTime() >= from && session.start.getTime() <= to)
-    .sort((a, b) => a.start - b.start);
 }
 
 function kindLabel(session) {
@@ -734,9 +742,8 @@ function sessionFileLinks(session) {
     const files = session.files.filter(file => file.noun === noun);
     const items = files.map(file => {
       const name = file.answer ? "解答" : (noun === "講義" ? "填空" : "題目");
-      if (file.opensAt && file.opensAt > session.now) {
-        const sameDay = file.opensAt.toDateString() === session.start.toDateString();
-        const when = `${sameDay ? "" : shortDate(file.opensAt) + " "}${clockTime(file.opensAt)}`;
+      if (!fileIsOpen(file, session.now)) {
+        const when = fileOpenLabel(file, session);
         // 還沒開放：淡色文字、不能點，旁邊小字是開放時間
         return `<span class="file-pending" role="note" aria-label="${label} ${name}：${when} 開放" title="${when} 開放">${name}<small>${when}後</small></span>`;
       }
@@ -750,24 +757,23 @@ function sessionFileLinks(session) {
 }
 
 // Articles opt into a course page by adding a tag that matches the course
-// name exactly (e.g. tag "微積分乙" shows the article on that course's page).
-// Only the newest RELATED_ARTICLES_LIMIT are shown here (state.articles is
+// name (folder name or course.json title) exactly (e.g. tag "微積分乙" shows the article on that course's page).
+// Only the newest site.json course_articles are shown here (state.articles is
 // already newest-first, see build-index.py) — with dozens of tagged articles
 // the list used to take up more than half the course page and push the
 // textbooks/slides out of view. The rest are one click away on the tag page
 // (#articles=tag:<course>), which already lists every article with that tag.
-const RELATED_ARTICLES_LIMIT = 6;
-
 function relatedArticlesSection(courseName) {
-  const related = state.articles.filter(article => article.tags.includes(courseName));
-  if (!related.length) return "";
-  const rows = related.slice(0, RELATED_ARTICLES_LIMIT).map(article => row({
+  const limit = siteNumber("course_articles");
+  const related = listedArticles().filter(article => article.tags.includes(courseName) || article.tags.includes(courseTitle(courseName)));
+  if (!related.length || !limit) return "";
+  const rows = related.slice(0, limit).map(article => row({
     href: articleHref(article),
     title: article.title,
     desc: article.summary || "閱讀這篇文章。",
     meta: formatDate(article.date),
   })).join("");
-  const more = related.length > RELATED_ARTICLES_LIMIT
+  const more = related.length > limit
     ? `<a class="section-more" href="#articles=tag:${encodeURIComponent(courseName)}">${ICONS.chevron}<span>查看全部 ${related.length} 篇延伸文章</span></a>`
     : "";
   return resourceSection("延伸文章", `<div class="row-list">${rows}</div>${more}`, ICONS.book);
@@ -789,57 +795,6 @@ function renderSyllabus(path) {
     .catch(() => {
       slot.innerHTML = resourceSection("課程進度", `<p class="notice">課程進度檔暫時無法讀取。</p>`, ICONS.book);
     });
-}
-
-// 課業輔導社群的研討時間表：materials/<course>/schedule.json（manifest 只存
-// 路徑，實際內容在此以 fetch 惰性載入）。時間軸的每一站是一個「主題」，站內
-// 依 sessions 列出這個主題實際的每一次研討——目前的步調是一個主題佔兩週：
-// 一週「進度」（發講義）、下一週「測驗」（發 quiz），兩次研討共用同一個主題
-// 與說明，合併成同一站，站內各自列出日期／時段／地點與對應的檔案。預設只
-// 顯示目前的主題（本身即為 <summary>），點選後往上展開過去的主題、往下展開
-// 未來的主題，過去／目前／未來以不同顏色的圓點與文字區分；若所有主題都已
-// 結束，改以最近一個已結束的主題作為預設顯示的一站。
-// 每次研討的 date 欄位為統一格式 "YYYY-MM-DD HH:MM"（用於排序與判斷是否已
-// 結束），time 欄位則是給人看的顯示用時段（例如 "19:00–21:00"）。
-function parseScheduleDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(String(value ?? "").trim());
-  if (!match) return null;
-  const [, year, month, day, hour, minute] = match;
-  const date = new Date(`${year}-${month}-${day}T${hour}:${minute}:00`);
-  return Number.isNaN(date.valueOf()) ? null : date;
-}
-
-// 一次研討的下課時間：拆 time 欄位（例如 "18:30–20:30"）取結束那一半，跟 date 的日期組成 Date。
-// 用在兩處：研討「結束」的判斷（研討進行中打開頁面仍算當次），以及小考解答的開放時間。
-// time 缺漏或格式不對時退回當天 21:00，寧可晚一點開放，也不要因為格式問題提早露出解答。
-function scheduleSessionEndDate(date, time) {
-  const match = /^\s*\d{1,2}:\d{2}\s*[-–—~]\s*(\d{1,2}):(\d{2})\s*$/.exec(String(time ?? ""));
-  if (match) {
-    const [, hour, minute] = match;
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), Number(hour), Number(minute), 0, 0);
-  }
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 21, 0, 0, 0);
-}
-
-// schedule.json 每一筆是一個主題：
-//   { "topic", "description", "sessions": [{ "date", "time", "location",
-//     "handout" 或 "quiz", "label"（選填） }, ...] }
-// 舊格式（沒有 sessions，date／time／location／handout／quiz 直接寫在主題
-// 本身）視為只有一次研討的主題，照樣能顯示，不用回頭改舊檔案。
-function scheduleTopicSessions(item) {
-  if (Array.isArray(item?.sessions)) return item.sessions;
-  return item?.date ? [item] : [];
-}
-
-// 每次研討前面的小標籤：有填 label 就照填的顯示，否則依這次發的檔案推斷——
-// 發 quiz 的是「測驗」、發講義的是「進度」，兩者都沒有就單純標「研討」。
-function scheduleSessionKind(session) {
-  const custom = String(session?.label ?? "").trim();
-  if (custom) return custom;
-  if (session?.handout && session?.quiz) return "進度・測驗";
-  if (session?.quiz) return "測驗";
-  if (session?.handout) return "進度";
-  return "研討";
 }
 
 function textbookItems(items = []) {
@@ -936,12 +891,13 @@ async function loadArticle(record, section = "") {
     if (!parsed) {
       const response = await fetch(assetURL(`content/${record.path}`), { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      parsed = parseFrontMatter(await response.text());
+      parsed = stripFrontMatter(await response.text());
       state.articleBodies.set(record.path, parsed);
     }
-    const article = { ...record, ...parsed.info, tags: normaliseTags(parsed.info.tags || record.tags) };
+    // 標題、日期、tags、摘要都來自索引（build-index.py 讀 front matter）
+    const article = record;
     document.title = `${article.title} | Bambook`;
-    const dirtyHTML = renderMarkdown(parsed.body);
+    const dirtyHTML = renderMarkdown(parsed);
     view.innerHTML = `
       ${breadcrumb([{ label: "首頁", href: "#home" }, { label: "文章", href: "#articles" }, { label: article.title }])}
       <header class="article-header">
@@ -979,19 +935,19 @@ function renderArticlesPage(requestedPath = "", tagFilter = "", section = "") {
     renderNotFound("文章資料無法載入", state.manifestError);
     return;
   }
-  if (!state.articles.length) {
-    renderNotFound("尚未有文章", "在 content/月份資料夾 中建立 Markdown 檔後，執行 build_manifest.py 重新建立網站索引即可。");
+  if (!requestedPath && !listedArticles().length) {
+    renderNotFound("還沒有文章", "新文章發布後會出現在這裡。");
     return;
   }
   if (!requestedPath) {
-    const matched = tagFilter ? state.articles.filter(article => article.tags.includes(tagFilter)) : state.articles;
+    const matched = tagFilter ? listedArticles().filter(article => article.tags.includes(tagFilter)) : listedArticles();
     document.title = tagFilter ? `標籤：${tagFilter} | Bambook` : "文章 | Bambook";
     const crumbs = tagFilter
       ? [{ label: "首頁", href: "#home" }, { label: "文章", href: "#articles" }, { label: `標籤：${tagFilter}` }]
       : [{ label: "首頁", href: "#home" }, { label: "文章" }];
     const heading = tagFilter
       ? `<header class="page-heading"><p class="eyebrow">Tag</p><h1>${escapeHTML(tagFilter)}</h1><p>共 ${matched.length} 篇文章使用了這個標籤。</p></header>`
-      : `<header class="page-heading"><p class="eyebrow">Articles</p><h1>文章</h1><p>筆記、故事與碎碎念。</p></header>`;
+      : `<header class="page-heading"><p class="eyebrow">Articles</p><h1>文章</h1><p>${siteHTML("articles_intro")}</p></header>`;
     app.innerHTML = `
       <section class="article-overview">
         ${breadcrumb(crumbs)}
@@ -1044,7 +1000,7 @@ function findArticleByPath(requestedPath) {
   if (!filename) return null;
   return state.articles.find(article => String(article.path || "").split("/").pop() === filename) || null;
 }
-function articleMonthGroups(articles = state.articles) {
+function articleMonthGroups(articles) {
   const groups = new Map();
   articles.forEach(article => {
     const key = articleFolderLabel(article);
@@ -1055,7 +1011,7 @@ function articleMonthGroups(articles = state.articles) {
 }
 
 function articleListGrouped(activePath) {
-  const articles = state.articles
+  const articles = listedArticles()
     .filter(article => !isWelcomeArticle(article))
     .slice()
     .sort(compareArticlesForIndex);
@@ -1082,7 +1038,6 @@ function articleListGrouped(activePath) {
             ${monthArticles.map(article => `
               <a class="sidebar-link ${article.path === activePath ? "is-active" : ""}" href="${articleHref(article)}" data-path="${escapeHTML(article.path)}">
                 <span>${escapeHTML(article.title || "(無標題)")}</span>
-                ${article.status === "draft" ? `<small>draft</small>` : ""}
               </a>
             `).join("")}
           </div>
@@ -1150,7 +1105,7 @@ function compareArticlesForIndex(a, b) {
 // observer so leaving the page before it finishes doesn't leak one.
 const ARTICLE_OVERVIEW_PAGE_SIZE = 12;
 
-function initArticleOverviewPager(articles = state.articles) {
+function initArticleOverviewPager(articles) {
   const listEl = document.querySelector("[data-article-overview-list]");
   const sentinel = document.querySelector("[data-article-overview-sentinel]");
   if (!listEl || !sentinel) return;
@@ -1296,15 +1251,16 @@ function renderTools() {
     title: tool.title,
     desc: tool.description,
     tags: tool.tags,
-  })).join("") || emptyState("尚未找到工具資料夾。");
+  })).join("") || emptyState("目前沒有工具。");
   app.innerHTML = `
     ${breadcrumb([{ label: "首頁", href: "#home" }, { label: "其他工具" }])}
-    <header class="page-heading"><p class="eyebrow">Other tools</p><h1>其他工具</h1><p>這些工具都保留為可單獨開啟的靜態頁面，資料與功能已整合進 Bambook。</p></header>
+    <header class="page-heading"><p class="eyebrow">Other tools</p><h1>其他工具</h1><p>${siteHTML("tools_intro")}</p></header>
     <div class="row-list">${rows}</div>`;
 }
 
+// 工具清單（meta.json 寫 "visibility": "unlisted" 的不列出，網址仍可打開）
 function toolCards() {
-  return state.tools.map(tool => {
+  return state.tools.filter(tool => tool.visibility !== "unlisted").map(tool => {
     const id = tool.id || String(tool.path || "").split("/").filter(Boolean).pop() || "";
     return {
     href: tool.path || "#tools",
@@ -1338,8 +1294,23 @@ function setActiveNav(name) {
   document.querySelectorAll("[data-nav]").forEach(link => link.classList.toggle("is-active", link.dataset.nav === name));
 }
 
+// 列出的課程（照 site-manifest.json 的順序：course.json 的 order，再來是名稱），不含封存的
 function courseNames() {
-  return Object.keys(state.courses).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+  return Object.keys(state.courses).filter(name => !state.courses[name]?.archived);
+}
+
+function archivedCourseNames() {
+  return Object.keys(state.courses).filter(name => state.courses[name]?.archived);
+}
+
+// 畫面上的課程名稱：course.json 的 title，沒寫就是資料夾名稱
+function courseTitle(name) {
+  return state.courses[name]?.title || name;
+}
+
+// 列出的文章（front matter 寫 visibility: unlisted 的不出現在任何清單，短網址與直接連結仍可打開）
+function listedArticles() {
+  return state.articles.filter(article => article.visibility !== "unlisted");
 }
 
 function decodedHash() {
@@ -1547,25 +1518,12 @@ function bindMarkdownFootnotes(root) {
   });
 }
 
-function parseFrontMatter(source) {
+// 文章正文：去掉開頭的 front matter（--- 之間的欄位由 build-index.py 讀進索引）
+function stripFrontMatter(source) {
   const text = source.replace(/\r\n/g, "\n");
-  if (!text.startsWith("---\n")) return { info: {}, body: text };
+  if (!text.startsWith("---\n")) return text;
   const end = text.indexOf("\n---", 4);
-  if (end === -1) return { info: {}, body: text };
-  const info = {};
-  text.slice(4, end).trim().split("\n").forEach(line => {
-    const match = line.match(/^([^:]+):\s*(.*)$/);
-    if (!match) return;
-    const key = match[1].trim();
-    const value = match[2].replace(/^["']|["']$/g, "").trim();
-    info[key] = key === "tags" ? normaliseTags(value) : value;
-  });
-  return { info, body: text.slice(end + 4).replace(/^\n+/, "") };
-}
-
-function normaliseTags(tags) {
-  if (Array.isArray(tags)) return tags.map(String).map(tag => tag.trim()).filter(Boolean);
-  return String(tags || "").split(/[,，]/).map(tag => tag.trim()).filter(Boolean);
+  return end === -1 ? text : text.slice(end + 4).replace(/^\n+/, "");
 }
 
 function fileTitle(path) {

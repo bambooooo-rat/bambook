@@ -70,3 +70,6 @@ public/
 
 # 瀏覽器測試用的 CDN 鏡像：由 tests/cdn-mirror/build.mjs 產生
 tests/cdn-mirror/vendor/
+
+# 文章草稿：不進索引、不 commit；本機預覽用 build-index.py --drafts
+content/_drafts/

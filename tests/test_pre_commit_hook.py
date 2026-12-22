@@ -46,6 +46,7 @@ def repo(tmp_path):
     (root / "scripts" / "hooks").mkdir(parents=True)
     shutil.copy(HOOK, root / "scripts" / "hooks" / "pre-commit")
     (root / "site-manifest.json").write_text("{}", encoding="utf-8")
+    (root / "index.html").write_text("<html></html>", encoding="utf-8")
     (root / "a").mkdir()
     (root / "c").mkdir()
     # git 執行 hook 時會設 GIT_DIR、GIT_INDEX_FILE 等變數；不清掉的話，暫存 repo 的 git 指令會改到真正的 bambook
@@ -98,3 +99,9 @@ def test_without_venv_falls_back_to_path_python_and_skips_missing_pytest(repo):
     assert "tools/build-index.py" in lines
     assert not any(line.startswith("-m pytest") for line in lines)
     assert "跳過測試" in result.stdout + result.stderr
+
+
+def test_generated_files_are_added_to_the_commit():
+    """build-index 產生的檔案（索引、短網址頁、index.html 的 description）都要加進同一個 commit。"""
+    hook = HOOK.read_text(encoding="utf-8")
+    assert "git add site-manifest.json index.html" in hook and "git add -A a c" in hook

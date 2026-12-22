@@ -85,7 +85,7 @@ Database）→「規則」分頁。把 `firestore.rules` 這個檔案的完整�
 }
 ```
 
-- `id`：用 `YYYY-MM-DD`，建議跟 `materials/微積分乙/schedule.json` 裡那場研討的日期
+- `id`：用 `YYYY-MM-DD`，建議跟 `materials/微積分乙/<學期>/schedule.json`（例如 `1151/schedule.json`）裡那場研討的日期
   對齊，網頁會自動選出「今天或最近一次已開始」的場次當預設值，也可以用網址
   `?session=2026-09-16` 直接指定某一場。
 - `title`：下拉選單看到的文字。

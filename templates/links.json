@@ -1,0 +1,10 @@
+[
+  {
+    "title": "外部網站",
+    "url": "https://example.com/"
+  },
+  {
+    "title": "站內的工具（從網站根目錄寫起）",
+    "url": "entries/tools/spectrumAnalysis/"
+  }
+]

@@ -1,0 +1,225 @@
+{
+  "schema": 2,
+  "site": {
+    "intro": "已結束課程與測試課程的測試網站。",
+    "copyright": "© 測試",
+    "email": "test@example.com",
+    "disclaimer": [
+      "測試聲明，給已結束課程與測試課程。",
+      "有問題寫信到 {email}。"
+    ],
+    "materials_intro": "測試教材說明。",
+    "articles_intro": "測試文章說明。",
+    "tools_intro": "測試工具說明。",
+    "archived_heading": "以前的課程",
+    "home_articles": 4,
+    "recent_days_before": 3,
+    "recent_days_after": 7,
+    "course_articles": 6,
+    "footer_items": 4
+  },
+  "materials": {
+    "封存課程": {
+      "title": "封存課程",
+      "intro": "封存課程的介紹。",
+      "order": null,
+      "archived": true,
+      "syllabus": null,
+      "semesters": [
+        {
+          "id": "1142",
+          "label": "114-2",
+          "schedule": "materials/封存課程/1142/schedule.json",
+          "handouts": [],
+          "quizzes": []
+        }
+      ],
+      "textbooks": [],
+      "slides": [],
+      "practice": {
+        "links": [],
+        "exams": [],
+        "midterm_answers": [],
+        "final_answers": [],
+        "other_answers": []
+      }
+    },
+    "已結束課程": {
+      "title": "已結束課程",
+      "intro": "",
+      "order": null,
+      "archived": false,
+      "syllabus": null,
+      "semesters": [
+        {
+          "id": "1151",
+          "label": "115-1",
+          "schedule": "materials/已結束課程/1151/schedule.json",
+          "handouts": [
+            {
+              "title": "handout1",
+              "blank": "materials/已結束課程/1151/handout/handout1_填空.pdf",
+              "sol": "materials/已結束課程/1151/handout/handout1_解答.pdf"
+            }
+          ],
+          "quizzes": []
+        }
+      ],
+      "textbooks": [],
+      "slides": [],
+      "practice": {
+        "links": [],
+        "exams": [],
+        "midterm_answers": [],
+        "final_answers": [],
+        "other_answers": []
+      }
+    },
+    "測試課程": {
+      "title": "測試課程",
+      "intro": "測試課程的介紹。",
+      "order": null,
+      "archived": false,
+      "syllabus": null,
+      "semesters": [
+        {
+          "id": "1151",
+          "label": "115-1",
+          "schedule": "materials/測試課程/1151/schedule.json",
+          "handouts": [
+            {
+              "title": "handout1",
+              "blank": "materials/測試課程/1151/handout/handout1_填空.pdf",
+              "sol": "materials/測試課程/1151/handout/handout1_解答.pdf"
+            }
+          ],
+          "quizzes": []
+        },
+        {
+          "id": "1152",
+          "label": "115-2",
+          "schedule": "materials/測試課程/1152/schedule.json",
+          "handouts": [
+            {
+              "title": "handout1",
+              "blank": "materials/測試課程/1152/handout/handout1_填空.pdf",
+              "sol": "materials/測試課程/1152/handout/handout1_解答.pdf"
+            },
+            {
+              "title": "handout2",
+              "blank": "materials/測試課程/1152/handout/handout2_填空.pdf",
+              "sol": "materials/測試課程/1152/handout/handout2_解答.pdf"
+            },
+            {
+              "title": "handout3",
+              "blank": "materials/測試課程/1152/handout/handout3_填空.pdf",
+              "sol": "materials/測試課程/1152/handout/handout3_解答.pdf"
+            }
+          ],
+          "quizzes": [
+            {
+              "title": "quiz1",
+              "problem": "materials/測試課程/1152/handout/quiz1_題目.pdf",
+              "solution": "materials/測試課程/1152/handout/quiz1_解答.pdf"
+            },
+            {
+              "title": "quiz2",
+              "problem": "materials/測試課程/1152/handout/quiz2_題目.pdf",
+              "solution": "materials/測試課程/1152/handout/quiz2_解答.pdf"
+            }
+          ]
+        }
+      ],
+      "textbooks": [
+        {
+          "title": "測試課本",
+          "author": "某作者",
+          "version": "1e",
+          "path": "materials/測試課程/textbook/測試課本 - 某作者 - 1e.pdf"
+        }
+      ],
+      "slides": [],
+      "practice": {
+        "links": [
+          {
+            "title": "測試工具連結",
+            "url": "entries/tools/sample-tool/"
+          },
+          {
+            "title": "外部連結",
+            "url": "https://example.com/"
+          }
+        ],
+        "exams": [],
+        "midterm_answers": [],
+        "final_answers": [],
+        "other_answers": []
+      }
+    }
+  },
+  "articles": [
+    {
+      "path": "測試/2026-09-27-hidden-article.md",
+      "slug": "hidden-article",
+      "title": "不列出的文章",
+      "date": "2026-09-27",
+      "tags": [
+        "測試課程"
+      ],
+      "summary": "",
+      "excerpt": "只有知道網址的人看得到。",
+      "visibility": "unlisted"
+    },
+    {
+      "path": "測試/2026-09-26-sample-article.md",
+      "slug": "sample-article",
+      "title": "測試文章",
+      "date": "2026-09-26",
+      "tags": [
+        "測試",
+        "測試課程"
+      ],
+      "summary": "瀏覽器測試用的假文章。",
+      "excerpt": "瀏覽器測試用的假文章。",
+      "visibility": "public"
+    }
+  ],
+  "entries": [
+    {
+      "id": "hidden-tool",
+      "type": "tool",
+      "path": "entries/tools/hidden-tool/",
+      "title": "不列出的工具",
+      "date": "2026-01-02",
+      "status": "",
+      "visibility": "unlisted",
+      "description": "不會出現在清單。",
+      "summary": "不會出現在清單。",
+      "tags": [
+        "測試"
+      ],
+      "thumbnail": "",
+      "action": "開啟頁面 →",
+      "icon": "↗",
+      "order": null
+    },
+    {
+      "id": "sample-tool",
+      "type": "tool",
+      "path": "entries/tools/sample-tool/",
+      "title": "測試工具",
+      "date": "2026-01-01",
+      "status": "",
+      "visibility": "public",
+      "description": "瀏覽器測試用的假工具。",
+      "summary": "瀏覽器測試用的假工具。",
+      "tags": [
+        "測試"
+      ],
+      "thumbnail": "",
+      "action": "開啟頁面 →",
+      "icon": "↗",
+      "order": null
+    }
+  ]
+}

@@ -1,16 +1,12 @@
 ---
-date: 2026-06-27
-audience: 學生
-level: beginner
+title: 文章標題
+date: 2027-01-10
 tags: 標籤一, 標籤二
-status: published
+summary: 用一句話說明這篇文章，會出現在文章列表和 LINE 預覽。
 visibility: public
-summary: 用一句話說明這篇文章。
 ---
 
-# 第一個段落標題
-
-從這裡開始撰寫文章。文章主標題以檔名為準；front matter 只描述文章，不另外設定 title。
+從這裡開始寫正文。文章標題寫在上面的 title，正文不要再寫一個 # 標題。
 
 ## 小節
 

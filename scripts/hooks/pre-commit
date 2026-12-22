@@ -34,7 +34,7 @@ else
   echo "Bambook：$PY 沒有 pytest，這次跳過測試。建好 .venv（裡面裝 pytest）之後就會自動跑。"
 fi
 
-# 把產生的檔案加進這次 commit（a/、c/ 用 -A 才會連刪掉的舊頁面一起記錄）
-git add site-manifest.json
+# 把產生的檔案加進這次 commit（a/、c/ 用 -A 才會連刪掉的舊頁面一起記錄；index.html 的 description 來自 site.json）
+git add site-manifest.json index.html
 git add -A a c
 exit 0

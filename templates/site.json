@@ -1,0 +1,21 @@
+{
+  "intro": "{courses}課輔社群的講義、小考、課本與數學筆記。",
+  "copyright": "© 2026 Bambook. All rights reserved.",
+  "email": "bamboorat0528@gmail.com",
+  "disclaimer": [
+    "Bambook 是非營利的課業輔導資料站，給師大{courses}課輔社群使用，也歡迎任何正在學習的人參考。",
+    "網站上的教科書、上課簡報與歷屆試題，著作權屬於原作者、出版社與授課老師，本站只是整理起來方便學習。請只用在個人學習，不要轉售或拿去做商業用途。",
+    "講義、小考與筆記文章由本站整理撰寫，歡迎分享連結。",
+    "如果你是權利人，認為某份資料不該放在這裡，請寫信到 {email}，確認後會盡快移除。",
+    "內容盡力保持正確，但難免有錯；發現錯誤也歡迎來信告訴我。"
+  ],
+  "materials_intro": "依科目整理的課本、講義、投影片與練習資源。",
+  "articles_intro": "筆記、故事與碎碎念。",
+  "tools_intro": "打開就能用的小工具，手機也可以。",
+  "archived_heading": "以前的課程",
+  "home_articles": 4,
+  "recent_days_before": 3,
+  "recent_days_after": 7,
+  "course_articles": 6,
+  "footer_items": 4
+}

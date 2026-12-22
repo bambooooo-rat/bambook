@@ -3,8 +3,9 @@
    site (site.css) and every standalone tool under entries/tools/, so the
    same values stay in sync everywhere without duplicating hex codes across
    files. Each page keeps its own independent layout/component CSS — this
-   file only supplies the shared token values, matching site.css's light
-   theme (the standalone tools have no dark mode).
+   file only supplies the shared token values (light theme). Dark values
+   live in each page: site.css for the main site, and each tool's own CSS
+   (they read the same localStorage key, bambook-theme).
 */
 :root {
   /* --bg/--text are deliberately a soft gray pair rather than pure white/

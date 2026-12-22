@@ -1,0 +1,18 @@
+{
+  "intro": "{courses}的測試網站。",
+  "copyright": "© 測試",
+  "email": "test@example.com",
+  "disclaimer": [
+    "測試聲明，給{courses}。",
+    "有問題寫信到 {email}。"
+  ],
+  "materials_intro": "測試教材說明。",
+  "articles_intro": "測試文章說明。",
+  "tools_intro": "測試工具說明。",
+  "archived_heading": "以前的課程",
+  "home_articles": 4,
+  "recent_days_before": 3,
+  "recent_days_after": 7,
+  "course_articles": 6,
+  "footer_items": 4
+}

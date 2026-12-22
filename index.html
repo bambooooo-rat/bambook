@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Bambook：放教材的地方">
+  <meta name="description" content="工程數學與微積分乙課輔社群的講義、小考、課本與數學筆記。">
   <title>Bambook</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/bambook.svg">
   <!-- 第一次繪製前決定深淺色，避免先亮後暗的閃爍：手動選過就照選擇，沒選過就跟隨系統。 -->
@@ -50,17 +50,13 @@
       <div class="footer-main">
         <div class="footer-contact">
           <strong>Bambook</strong>
-          <span class="footer-about">微積分乙與工程數學課輔社群的講義、小考、課本與數學筆記。</span>
-          <span>© 2026 Bambook. All rights reserved.</span>
-          <a href="mailto:bamboorat0528@gmail.com">bamboorat0528@gmail.com</a>
+          <!-- 介紹、版權、信箱、使用聲明的文字在 site.json，由 site.js 填進來 -->
+          <span class="footer-about" data-site-text="intro"></span>
+          <span data-site-text="copyright"></span>
+          <a data-site-email></a>
         </div>
-        <details class="legal-disclaimer">
+        <details class="legal-disclaimer" data-site-disclaimer>
           <summary>使用聲明</summary>
-          <p>Bambook 是非營利的課業輔導資料站，給師大微積分乙、工程數學課輔社群使用，也歡迎任何正在學習的人參考。</p>
-          <p>網站上的教科書、上課簡報與歷屆試題，著作權屬於原作者、出版社與授課老師，本站只是整理起來方便學習。請只用在個人學習，不要轉售或拿去做商業用途。</p>
-          <p>講義、小考與筆記文章由本站整理撰寫，歡迎分享連結。</p>
-          <p>如果你是權利人，認為某份資料不該放在這裡，請寫信到 <a href="mailto:bamboorat0528@gmail.com">bamboorat0528@gmail.com</a>，確認後會盡快移除。</p>
-          <p>內容盡力保持正確，但難免有錯；發現錯誤也歡迎來信告訴我。</p>
         </details>
       </div>
       <nav class="footer-sitemap" aria-label="網站地圖" data-footer-sitemap></nav>
