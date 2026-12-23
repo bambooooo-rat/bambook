@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技職教育概論期末筆記</title>
+<meta name="claude:search" content="技職教育概論期末考的詳細讀書筆記，整理制度、課程、教學法三大章，另收理念、國際比較、師資、評量與生涯輔導，每章附實例、批判、快問快答與申論題骨架。單頁分章切換，別名：期末重點整理、study note。">
+<style>
+/* 設計：Study Notes 系統。單欄書頁，細線取代卡片，單一琥珀褐品牌色。 */
+:root{
+  --paper:#fdfcf9; --paper-soft:#faf8f3; --ink:#1c1917; --ink-intuit:#44403c;
+  --muted:#57534e; --faint:#a8a29e; --rule:#e7e5e4; --accent:#92400e;
+  --serif:"Noto Serif TC","Source Han Serif TC","Songti TC",PMingLiU,"Times New Roman",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:14px; --space-5:20px;
+  --space-6:22px; --space-7:30px; --space-8:46px; --space-9:56px; --space-10:96px;
+  --content-width:880px; --header-height:58px; --radius-control:6px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16.5px;line-height:1.85;-webkit-text-size-adjust:100%}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 頁首 */
+.top{position:fixed;top:0;left:0;right:0;z-index:10;background:rgba(253,252,249,.93);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.wrap{max-width:var(--content-width);margin:0 auto;padding:0 var(--space-5)}
+.top .wrap{display:flex;align-items:center;gap:var(--space-5);height:var(--header-height)}
+.brand{font-family:var(--sans);font-size:15.5px;line-height:1.2;font-weight:700;white-space:nowrap;margin:0}
+.tabs{display:flex;align-items:stretch;height:100%;margin-left:auto;font-family:var(--sans);font-size:14.5px;line-height:1.2}
+.tabs a{display:flex;align-items:center;padding:0 12px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .15s}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current="page"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.jump{font-family:var(--sans);font-size:13.5px;line-height:1.4;min-height:32px;max-width:190px;padding:0 var(--space-2);border:1px solid var(--rule);border-radius:var(--radius-control);background:var(--paper);color:var(--ink)}
+.jump:hover{border-color:var(--faint)}
+
+main.wrap{padding-top:calc(var(--header-height) + var(--space-5));padding-bottom:var(--space-10)}
+.chapter[hidden]{display:none}
+
+/* 標題 */
+h1,h2,h3{font-family:var(--serif);scroll-margin-top:calc(var(--header-height) + 16px);text-wrap:balance}
+h1{font-size:27px;line-height:1.4;font-weight:700;letter-spacing:.02em;margin:34px 0 var(--space-2)}
+h2{font-size:21px;line-height:1.5;font-weight:700;margin:var(--space-8) 0 var(--space-3);padding-bottom:6px;border-bottom:1px solid var(--rule)}
+h3{font-size:17px;line-height:1.6;font-weight:700;margin:var(--space-7) 0 var(--space-2)}
+p{margin:var(--space-2) 0}
+.meta{font-family:var(--sans);font-size:14.5px;line-height:1.6;color:var(--muted)}
+.tag{font-family:var(--sans);font-size:12.5px;line-height:1.4;color:var(--accent);margin-left:.3em;white-space:nowrap}
+
+/* 數學環境 */
+.env{margin:var(--space-4) 0}
+.env>p:first-child{margin-top:0}
+.lab{font-family:var(--sans);font-weight:700;color:var(--accent);margin-right:.5em}
+.ttl{color:var(--muted);margin-right:.4em}
+.env.prop{border-left:2px solid var(--accent);padding-left:var(--space-3)}
+.env.intu{border-left:2px solid var(--rule);padding-left:var(--space-3);color:var(--ink-intuit)}
+ol,ul{margin:var(--space-2) 0;padding-left:1.7em}
+li{margin:4px 0}
+.env ol,.env ul{margin:4px 0}
+
+/* booktabs 三線表 */
+.tbl{overflow-x:auto;margin:var(--space-3) 0}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+th,td{text-align:left;vertical-align:top;padding:var(--space-2) 10px;border-bottom:1px solid var(--rule)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+thead th{font-weight:700;border-bottom:1px solid var(--rule);white-space:nowrap}
+th[scope="row"]{font-weight:600;white-space:nowrap}
+.env .tbl{margin:var(--space-2) 0}
+
+/* 摺疊解答 */
+details.answer{background:var(--paper-soft);border-left:2px solid var(--rule);padding:var(--space-2) var(--space-4);margin:var(--space-4) 0}
+details.answer summary{font-family:var(--sans);font-size:14.5px;font-weight:600;color:var(--accent);cursor:pointer;min-height:32px;display:flex;align-items:center}
+details.answer[open] summary{margin-bottom:var(--space-2)}
+
+/* 換頁列 */
+.pager{display:flex;justify-content:space-between;gap:var(--space-5);margin-top:var(--space-9);padding-top:var(--space-4);border-top:1px solid var(--rule);font-family:var(--sans);font-size:14.5px}
+.pager a{display:inline-flex;align-items:center;min-height:32px;text-decoration:none}
+.pager a:hover{text-decoration:underline}
+.pager .next{margin-left:auto;text-align:right}
+
+@media (max-width:760px){
+  :root{--header-height:96px}
+  .top .wrap{flex-wrap:wrap;align-content:center;gap:0 var(--space-3)}
+  .brand{order:1;height:48px;display:flex;align-items:center}
+  .jump{order:2;flex:1;max-width:none;min-width:0}
+  .tabs{order:3;width:100%;height:44px;margin-left:0;overflow-x:auto}
+  .brand,.jump{margin-top:2px}
+  h1{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* 內容區塊：概念／實例／批判／注意（不使用定義、命題編號） */
+.box{margin:var(--space-4) 0;padding-left:var(--space-3);border-left:2px solid var(--rule)}
+.box.k{border-left-color:var(--accent)}
+.box.e{color:var(--ink-intuit)}
+.box>p:first-child{margin-top:0}
+.box>p:last-child{margin-bottom:0}
+.lab{font-family:var(--sans);font-size:14px;font-weight:700;color:var(--accent);margin-right:.6em}
+.box.e .lab,.box.c .lab,.box.w .lab{color:var(--muted)}
+.box .tbl{margin:var(--space-2) 0}
+dl.qa{margin:0}
+dl.qa dt{font-weight:700;margin-top:var(--space-3)}
+dl.qa dd{margin:2px 0 0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="brand">技職教育概論　期末</p>
+    <nav class="tabs" aria-label="章">
+      <a href="#ch0">總覽</a>
+      <a href="#ch1">1 制度</a>
+      <a href="#ch2">2 課程</a>
+      <a href="#ch3">3 教學法</a>
+      <a href="#ch4">4 其他與綜合</a>
+    </nav>
+    <select class="jump" id="jump" aria-label="跳到"></select>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ 總覽 ============ -->
+<section class="chapter" id="ch0" hidden>
+<h1>技職教育概論　期末複習筆記</h1>
+<p>期末是四題申論，範圍涵蓋整學期。老師花最多時間的是制度、課程、教學法，所以前三章對應這三項，每章先講概念，再用實例說明，最後附批判、易混淆處、快問快答與申論題作答骨架。第 4 章收其餘內容（理念、國際比較、師資、評量、生涯輔導）與跨章綜合題。</p>
+<p class="meta">範圍：整學期。體例：概念為主，實例只用來說明概念，不當成定義背誦。</p>
+
+<h2 id="ch0-1">0.1　這份筆記的依據與限制</h2>
+<p>老師的講義與課程計畫書沒有放進來。內容來自三個地方：</p>
+<ol>
+<li>你本學期的作業與參訪（標 <span class="tag">HW</span>）。</li>
+<li>教育部手冊與學術文獻，來源列在 4.11。</li>
+<li>一般教科書的標準說法（標 <span class="tag">對照講義</span>）。</li>
+</ol>
+<p>標「對照講義」的條目是我憑一般說法寫的，名稱、分類與步驟以老師投影片為準。第 4 章的幾個主題（理念、國際比較、師資、評量、生涯輔導）是技職教育概論課常見的範圍，我不確定老師是否教過，沒教的可以略過，教過的再用講義補細節。</p>
+
+<h2 id="ch0-2">0.2　申論題的通用骨架</h2>
+<p>四題都可以用同一個骨架起筆。老師在參訪報告上要求批判思考，所以第 4 步不能省。</p>
+<div class="tbl"><table>
+<thead><tr><th>步驟</th><th>寫什麼</th><th>建議比例</th></tr></thead>
+<tbody>
+<tr><th scope="row">1　界定</th><td>一句話說清楚題目的核心名詞</td><td>10%</td></tr>
+<tr><th scope="row">2　內容</th><td>分類、組成、流程或理論要點，用條列或小表</td><td>30%</td></tr>
+<tr><th scope="row">3　實例</th><td>一個具體例子：參訪、新北案例或親身經驗</td><td>20%</td></tr>
+<tr><th scope="row">4　批判</th><td>優點與限制各至少一點</td><td>25%</td></tr>
+<tr><th scope="row">5　結論</th><td>回到題目，給出立場或建議</td><td>15%</td></tr>
+</tbody></table></div>
+<div class="box w"><p><span class="lab">注意</span>實例是用來支撐論點的，不是答案本身。例如寫「核心素養」，重點是說明素養導向的理念，三面九項只是它的一種具體架構。</p></div>
+
+<h2 id="ch0-3">0.3　章節地圖</h2>
+<div class="tbl"><table>
+<thead><tr><th>章</th><th>回答什麼</th><th>最可能的題型</th></tr></thead>
+<tbody>
+<tr><th scope="row">1 制度</th><td>技職教育在整個教育體系的位置、怎麼升學與就業、政策怎麼演變、資歷怎麼認列</td><td>學制與升學、再造計畫、證照與產學、資歷架構</td></tr>
+<tr><th scope="row">2 課程</th><td>學什麼、課程怎麼組成、課程用什麼方法發展</td><td>職能本位與課程發展模式、素養導向、技能領域、專題實作</td></tr>
+<tr><th scope="row">3 教學法</th><td>技能怎麼教、怎麼學會</td><td>行為主義與 ABC、技能學習階段、實習教學、教學方法選擇</td></tr>
+<tr><th scope="row">4 其他與綜合</th><td>理念、國際比較、師資、評量、生涯輔導，以及跨章整合</td><td>比較題、「若我是校長」、整合題</td></tr>
+</tbody></table></div>
+
+<h2 id="ch0-4">0.4　複習順序建議</h2>
+<ol>
+<li>先讀每章開頭的段落與章末速查，建立整體地圖。</li>
+<li>再讀正文，每節結束時蓋住內容，用自己的話複述一遍。</li>
+<li>用快問快答自我測驗，答不出的回頭看。</li>
+<li>最後把申論骨架各寫一次完整版，限時 20 分鐘。四題期末，每題大約是這個量。</li>
+</ol>
+
+<div class="pager"><span></span><a class="next" href="#ch1">1 制度 →</a></div>
+</section>
+
+<!-- ============ 第 1 章 制度 ============ -->
+<section class="chapter" id="ch1" hidden>
+<h1>第 1 章　技職教育的制度</h1>
+<p>本章回答五件事：技職教育站在教育體系的哪裡；學生怎麼升學；證照與產學合作怎麼把學校與職場接起來；政策為什麼一再調整；不同路徑的學習成果怎麼被互相認列。前四件事是現況，最後一件事是目前還沒解決的問題。</p>
+<p class="meta">範圍：定位、學制、發展歷程、入學管道、證照、建教合作、再造計畫、法規、資歷架構、制度批判。</p>
+
+<h2 id="ch1-1">1.1　技職教育的定位</h2>
+<p>先界定名詞，後面的制度才有座標。</p>
+<div class="box k"><p><span class="lab">核心概念</span>技職教育是技術教育與職業教育的合稱，與普通教育並列，培養學生就業所需的專業知識、技能與態度，特色是務實致用。<span class="tag">對照講義</span></p></div>
+<p>一般的區分是：職業教育以中等教育為主，目標是就業準備；技術教育以高等教育為主，目標是較高層次的專業技術與應用。我國習慣兩者合稱「技職教育」，由中等的技術型高中接到高等的技專校院，形成一條完整路徑。</p>
+<p>技職教育通常被賦予三種功能：</p>
+<ul>
+<li>個人面：讓學生適性發展，取得謀生能力。</li>
+<li>經濟面：供應產業所需的中階技術人力。</li>
+<li>社會面：提供另一條成就路徑，減少升學壓力集中在單一管道。</li>
+</ul>
+<div class="box e"><p><span class="lab">實例</span>淡水商工柯燕輝主任：「教育的最高價值不在於累積多少個人頭銜，而是在於我們能為孩子帶來什麼改變。」這句話對應社會面的功能，強調技職教育的價值是學生的改變，不是學歷頭銜（參訪）。</p></div>
+
+<h2 id="ch1-2">1.2　學制架構</h2>
+<div class="box k"><p><span class="lab">核心概念</span>我國技職教育分中等與高等兩段，高等段可銜接研究所，與普通教育在中等以上並行，並設有互相轉換的機制。</p></div>
+<div class="tbl"><table>
+<thead><tr><th>層級</th><th>學校類型</th><th>說明</th></tr></thead>
+<tbody>
+<tr><th scope="row">國中階段</th><td>國中技藝教育</td><td>國三學生選修技藝課程，是技職教育的前導與試探</td></tr>
+<tr><th scope="row">高中階段</th><td>技術型高級中等學校（高職）</td><td>以專業群科為主，含一般科目與實習科目</td></tr>
+<tr><th scope="row"></th><td>普通型高中附設專業群科</td><td>在普通高中內開設職業類科</td></tr>
+<tr><th scope="row"></th><td>綜合高中專門學程</td><td>學生可選學術學程或專門學程，延後分流</td></tr>
+<tr><th scope="row">專科</th><td>二年制專科（二專）、五年制專科（五專）</td><td>五專收國中畢業生；二專收高職畢業生</td></tr>
+<tr><th scope="row">大學階段</th><td>技術學院、科技大學：四年制技術系（四技）、二年制技術系（二技）</td><td>四技收高職畢業生；二技收專科畢業生</td></tr>
+<tr><th scope="row">研究所</th><td>碩士班、博士班</td><td>技專校院畢業生可繼續進修</td></tr>
+</tbody></table></div>
+<div class="box w"><p><span class="lab">數字</span>2014 年《技職教育手冊》載職業學校 155 所、專科學校 14 所、技術學院與科技大學 77 所，共 246 所。這是 2014 年的資料，答題寫「依教育部 2014 年資料」，不要寫成現況。</p></div>
+<div class="box k"><p><span class="lab">核心概念</span>學制的設計要同時處理兩件事：縱向銜接（高職到四技到研究所）與橫向轉換（普通與技職之間）。綜合高中、普通高中附設職業類科，就是橫向設計。<span class="tag">對照講義</span></p></div>
+
+<h2 id="ch1-3">1.3　發展歷程</h2>
+<p>技職政策的重心隨產業需求與高等教育擴張而移動。</p>
+<div class="tbl"><table>
+<thead><tr><th>年代（民國）</th><th>重點</th></tr></thead>
+<tbody>
+<tr><th scope="row">40 年代</th><td>經濟建設計畫，農、商職校為核心</td></tr>
+<tr><th scope="row">50 年代</th><td>出口擴張，工、商職教擴增；實施九年國民義務教育；開辦五專、二專</td></tr>
+<tr><th scope="row">60 年代</th><td>62 年教育部成立技術及職業教育司；63 年設立第一所技術學院（臺灣工業技術學院）</td></tr>
+<tr><th scope="row">70 年代</th><td>高職與高中學生比例達 7:3</td></tr>
+<tr><th scope="row">85 年</th><td>績優專科改制技術學院，績優技術學院改名科技大學；增設綜合高中</td></tr>
+<tr><th scope="row">98 年</th><td>技職教育再造方案（第一期）</td></tr>
+<tr><th scope="row">102–106 年</th><td>第二期技職教育再造計畫</td></tr>
+</tbody></table></div>
+<p>可以拆成三段來解讀：</p>
+<ol>
+<li>擴張期（40–70 年代）：產業要人，職校快速增加，高職比例高過高中。</li>
+<li>升格期（80–90 年代）：專科升格為技術學院與科技大學，高等教育擴張，技職體系向學術化靠攏。</li>
+<li>再造期（98 年以後）：升格後出現學用落差與重學術輕實務的批評，政策轉向實務選才、課程活化、就業接軌。</li>
+</ol>
+<div class="box c"><p><span class="lab">批判</span>升格帶來學歷提高與學制完整，同時使技專校院的辦學特色與普通大學趨同，這是再造計畫要處理的問題。</p></div>
+
+<h2 id="ch1-4">1.4　入學與升學管道</h2>
+<p>學制只說明有哪些路，入學管道決定學生怎麼走上去。</p>
+<div class="tbl"><table>
+<thead><tr><th>進入</th><th>管道（2014 年版手冊）</th></tr></thead>
+<tbody>
+<tr><th scope="row">高職、綜合高中、五專</th><td>免試入學、特色招生</td></tr>
+<tr><th scope="row">四技、二專</th><td>技優入學、技職繁星、甄選入學、登記分發（統一入學測驗）、各校單獨招生</td></tr>
+<tr><th scope="row">二技</th><td>技優入學、申請入學、聯合登記分發、單獨招生</td></tr>
+</tbody></table></div>
+<div class="box k"><p><span class="lab">核心概念</span>多元入學的共同想法是：除了筆試成績，學生的技能、證照與競賽成績也能換成升學機會，這對應技職教育「務實選才」的目標。</p></div>
+<div class="box e"><p><span class="lab">實例</span>新北市「特色招生專業群科甄選入學」：113 學年由泰山高中擔任主委學校，統籌簡章。</p></div>
+<div class="box e"><p><span class="lab">實例</span>學校簡報用語：技優甄審（乙級證照或競賽得名）、技優保送（競賽前三名）、繁星、特殊選才。</p></div>
+<div class="box w"><p><span class="lab">注意</span>管道名稱隨年度調整，手冊與學校簡報的用語也不同。答題用講義上的名稱，並寫出共通概念。</p></div>
+
+<h2 id="ch1-5">1.5　證照制度</h2>
+<div class="box k"><p><span class="lab">核心概念</span>技術士技能檢定由勞動部辦理，是認定個人職業技能的國家級證照制度，常見丙級、乙級等級。它把「做得到」轉成可以被雇主與學校看懂的證明。<span class="tag">對照講義</span></p></div>
+<p>證照在技職教育中扮演三個角色：就業憑證、升學加分（技優甄審）、課程學習的目標（許多實習科目對準檢定內容）。</p>
+<div class="box e"><p><span class="lab">實例</span>泰山高中電子科網頁載：數位電子乙級檢定通過率 89%；通過乙級可另領勞動部 1 萬元補助金，國教署另補助 1,000 元報名費。</p></div>
+<div class="box e"><p><span class="lab">實例</span>淡水商工資訊科（參訪）：學生練習電腦硬體裝修乙級題目，從錯誤中找問題，再由師長解惑。</p></div>
+<div class="box c"><p><span class="lab">批判</span></p>
+<ul>
+<li>優點：標準明確、雇主與學校都認；提供學習目標與動機。</li>
+<li>限制：檢定內容更新比產業慢；學生可能為考證照而學，忽略檢定範圍以外的能力；外在補助會變成主要動機（見 3.2 行為主義的限制）。</li>
+</ul></div>
+
+<h2 id="ch1-6">1.6　建教合作與產學連結</h2>
+<p>證照處理個人，建教合作處理學校與企業。</p>
+<div class="tbl"><table>
+<thead><tr><th>類型（2014 年版手冊）</th><th>特色</th></tr></thead>
+<tbody>
+<tr><th scope="row">實用技能學程</th><td>3 年免學費，以技能學習為主，培育就業能力</td></tr>
+<tr><th scope="row">高職建教合作班</th><td>3 年免學費；分輪調式與階梯式，輪調式較常見</td></tr>
+<tr><th scope="row">產學攜手合作專班</th><td>3 合 1 或 4 合 1；發展 3+2、3+2+2、3+4、5+2 等縱向銜接學制</td></tr>
+</tbody></table></div>
+<p>另有產業學院、產業碩士專班。</p>
+<div class="box k"><p><span class="lab">核心概念</span>3+2 的意思是高職三年加專科或技術學院二年，企業參與並提供實習，學生畢業時同時取得學歷與工作經驗。數字越長，銜接越完整。</p></div>
+<div class="box e"><p><span class="lab">實例</span>淡水商工電子科（參訪）：胡組長引入華碩資助與培訓，讓師生成為中小學的數位種子教師。這同時是產學合作與社會參與的例子。</p></div>
+<div class="box c"><p><span class="lab">批判</span>優點是學生早早接觸職場，降低學用落差。限制是輪調式班別可能讓學生成為廉價勞動力，學習與工作內容不一致，需要學校督導實習品質。<span class="tag">對照講義</span></p></div>
+
+<h2 id="ch1-7">1.7　政策：技職教育再造計畫</h2>
+<p>制度每隔幾年調整一次，主軸是縮短學用落差。</p>
+<div class="box k"><p><span class="lab">核心概念</span>第二期技職教育再造計畫（102–106 年）目標有三：畢業生具有立即就業能力；充分提供產業所需的優質技術人力；改變社會對技職教育的觀點。策略分三個面向、九項策略。</p>
+<div class="tbl"><table>
+<thead><tr><th>面向</th><th>策略</th><th>要解決的問題</th></tr></thead>
+<tbody>
+<tr><th scope="row">制度調整</th><td>政策統整、系科調整、實務選才</td><td>管道單一、系科與產業脫節</td></tr>
+<tr><th scope="row">課程活化</th><td>課程彈性、設備更新、實務增能</td><td>教學內容與設備落後</td></tr>
+<tr><th scope="row">就業促進</th><td>就業接軌、創新創業、證能合一</td><td>畢業生與職場銜接不足</td></tr>
+</tbody></table></div></div>
+<div class="box e"><p><span class="lab">實例</span>新北「頂尖群科計畫」：三年 8 千萬，支持 8 所學校，每校一個中心。泰山高中是「新北市 AI 科技人才培育中心」，淡水商工是「創意點心研發中心」，新北高工是「資訊國手培育中心」。這是「設備更新」與「系科調整」的地方版落實。</p></div>
+<div class="box w"><p><span class="lab">注意</span>本筆記的政策資料到第二期為止。講義若有後續計畫，補在這裡。</p></div>
+
+<h2 id="ch1-8">1.8　法規</h2>
+<div class="box k"><p><span class="lab">核心概念</span>《技術及職業教育法》於民國 104 年 1 月公布實施，立法目的在落實技職教育務實致用的特色，並提供技職教育推動的法源。<span class="tag">對照講義</span></p></div>
+
+<h2 id="ch1-9">1.9　資歷架構</h2>
+<p>學制、證照、學歷由不同單位管理，學生走不同路徑時，學習成果難以互相對照。資歷架構要處理的就是這個問題。</p>
+<div class="box k"><p><span class="lab">核心概念</span>資歷架構（National Qualifications Framework，NQF）是把各種學歷、證照與職業能力放進同一組層級，說明每一級對應的學習成果，使不同路徑的資歷可以對照、轉換與認列。<span class="tag">對照講義</span></p></div>
+<p>典型的資歷架構有三個要素：層級（常見 8 級左右）、以學習成果描述每一級（知識、技能、責任與自主性）、不同類型資歷（學位、證照、職業訓練）放在同一個框架裡。歐盟的 EQF 有 8 級，是各國對照的參考；澳洲、英國、紐西蘭等國有自己的架構。<span class="tag">對照講義</span></p>
+<div class="box k"><p><span class="lab">我國現況</span>尚未正式建立全國統一的國家資歷架構。教育部管學制與學位，勞動部管職能基準與技術士證照，各自運作。國家教育研究院 2017 年的研究提出高等教育資歷架構雛型：分四層級，整合副學士以上學位與勞動職能基準第三至第六層級，對應歐盟與東協資歷架構的第五至第八層級。</p></div>
+<div class="box k"><p><span class="lab">必要性</span>國教院 2017 年列五項理由：利於國際流動、促進學用合一、倡導終身學習、提升國際形象、有助經貿談判。</p>
+<p><span class="lab">挑戰</span>事權分散整合不易；領域龐雜耗日費時；學校教育與職業訓練之間有落差。</p></div>
+<div class="box w"><p><span class="lab">易混淆</span>職能基準不是資歷架構。職能基準描述單一職業需要的知識、技術與行為；資歷架構是跨職業、跨學制的層級對照。職能基準可以當資歷架構的材料，但不等於它。</p></div>
+
+<details class="answer">
+<summary>作業回顧：資歷架構（立場與理由）<span class="tag">HW</span></summary>
+<ol>
+<li>立場：需要。</li>
+<li>理由一：高職數學 C 與大學微積分之間有落差，高職端的學習成果沒有大學端讀得懂的對照方式（工教微積分課輔的經驗）。</li>
+<li>理由二：參訪看到的乙級證照、技藝競賽、專利，成果真實，卻無法換算成同一級的能力。</li>
+<li>理由三：108 課綱鼓勵跨科、跨群、跨校修課，需要統一標準認列不同路徑的學習成果。</li>
+<li>保留：不能只做層級標籤，要以學習成果為本位，並搭配先前學習認證，否則會把技職路徑貼上標籤。</li>
+</ol>
+</details>
+
+<h2 id="ch1-10">1.10　制度的整體批判</h2>
+<p>申論題要求「評論」時，可以從下面幾個角度取材。</p>
+<ul>
+<li>社會觀感：重普輕技的觀念仍在，技職被視為升學失利者的出路。</li>
+<li>學用落差：課程更新比產業慢；技專校院升格後與普通大學趨同。</li>
+<li>少子化：生源減少，技專校院招生與退場壓力大。<span class="tag">對照講義</span></li>
+<li>管道複雜：多元入學名稱多，學生與家長不易掌握。</li>
+<li>認列問題：證照、學歷、競賽成績缺少共同的尺（資歷架構）。</li>
+<li>事權分散：教育部與勞動部分管，政策整合困難。</li>
+</ul>
+
+<h2 id="ch1-11">1.11　本章速查</h2>
+<div class="tbl"><table>
+<thead><tr><th>概念</th><th>一句話</th></tr></thead>
+<tbody>
+<tr><th scope="row">技職教育</th><td>技術教育加職業教育，務實致用</td></tr>
+<tr><th scope="row">學制</th><td>中等（高職等）、高等（專科、技院、科大）、研究所</td></tr>
+<tr><th scope="row">技術士技能檢定</th><td>勞動部辦理，丙級、乙級</td></tr>
+<tr><th scope="row">實用技能學程</th><td>3 年免學費，以技能學習為主</td></tr>
+<tr><th scope="row">建教合作班</th><td>3 年免學費，輪調式或階梯式</td></tr>
+<tr><th scope="row">產學攜手合作專班</th><td>3+2、3+2+2、3+4、5+2 縱向銜接</td></tr>
+<tr><th scope="row">第二期再造計畫</th><td>102–106 年；制度調整、課程活化、就業促進</td></tr>
+<tr><th scope="row">資歷架構</th><td>尚未正式建立；職能基準與證照各自運作</td></tr>
+</tbody></table></div>
+
+<h3>易混淆處</h3>
+<ol>
+<li>實用技能學程與建教合作班都是 3 年免學費。差別在建教合作班依輪調式或階梯式與廠商合作，實用技能學程以技能學習為主。</li>
+<li>職能基準不是資歷架構。</li>
+<li>技優入學、技優甄審、技優保送是不同年度與不同簡報的用語。答題用講義名稱。</li>
+<li>年代、校數是 2014 年版手冊的資料，不要寫成現況。</li>
+</ol>
+
+<h3>快問快答</h3>
+<details class="answer"><summary>展開</summary>
+<dl class="qa">
+<dt>技職體系的中等與高等各有哪些學校？</dt><dd>中等：國中技藝教育、高職、普通高中附設職業類科、綜合高中專門學程；高等：專科（二專、五專）、技術學院與科技大學（四技、二技），可銜接研究所。</dd>
+<dt>85 年的重要變動是什麼？</dt><dd>績優專科改制技術學院，績優技術學院改名科技大學，並增設綜合高中。</dd>
+<dt>3+2 是什麼？</dt><dd>高職三年加專科或技術學院二年的縱向銜接，企業參與實習。</dd>
+<dt>第二期再造計畫的三個面向？</dt><dd>制度調整、課程活化、就業促進，共九項策略。</dd>
+<dt>為何說資歷架構不同於職能基準？</dt><dd>前者是跨職業跨學制的層級對照，後者描述單一職業的能力需求。</dd>
+<dt>寫出證照制度的一項優點與一項限制。</dt><dd>優點：標準明確，雇主與學校都認；限制：內容更新慢，學生可能為考證而學。</dd>
+</dl></details>
+
+<details class="answer">
+<summary>可能的申論題：試述我國技職教育的學制與升學銜接，並評論其問題</summary>
+<ol>
+<li>界定：技職教育與普通教育並列，分中等、高等兩段。</li>
+<li>內容：學制表；入學管道（技優、繁星、甄選、分發）；證照與建教合作；再造計畫。</li>
+<li>實例：新北頂尖群科計畫；泰山高中電子科乙級證照與補助金。</li>
+<li>批判：優點是路徑多元，證照與競賽可以換升學機會。問題是證照、學位與學習成果缺少共同的尺，資歷架構尚未建立；管道名稱與規則隨年度調整，學生與家長不易掌握；少子化與重普輕技的觀念仍在。</li>
+<li>結論：路徑要多元，更要能互相認列；以學習成果為本位的資歷架構是下一步。</li>
+</ol>
+</details>
+
+<div class="pager"><a href="#ch0">← 總覽</a><a class="next" href="#ch2">2 課程 →</a></div>
+</section>
+
+<!-- ============ 第 2 章 課程 ============ -->
+<section class="chapter" id="ch2" hidden>
+<h1>第 2 章　技職教育的課程</h1>
+<p>本章回答三件事：課程是什麼、有哪些層次；課程用什麼方法發展；技術型高中實際的課程長什麼樣子。前兩件事是理論，後一件事是實例。108 課綱的核心素養、技能領域、專題實作，都放在「實例」的位置，用來說明理論怎麼落到制度裡。</p>
+<p class="meta">範圍：課程概念、課程發展模式（職能本位、APIE、Blank、ADDIE、學校本位）、素養導向課程、技術型高中課程架構、技能領域、專題實作。<span class="tag">HW 核心素養排序</span><span class="tag">HW 技能領域</span><span class="tag">HW 專題實作</span></p>
+
+<h2 id="ch2-1">2.1　課程的基本概念</h2>
+<div class="box k"><p><span class="lab">核心概念</span>課程不只是教科書或科目表。Goodlad 把課程分成五個層次，從理想到學生實際經驗，每一層之間都會有落差。<span class="tag">對照講義</span></p>
+<div class="tbl"><table>
+<thead><tr><th>層次</th><th>意思</th><th>舉例</th></tr></thead>
+<tbody>
+<tr><th scope="row">理想課程</th><td>學者、政策提出的理念</td><td>核心素養、終身學習者</td></tr>
+<tr><th scope="row">正式課程</th><td>官方公布的文件</td><td>課程綱要、部定科目與學分</td></tr>
+<tr><th scope="row">知覺課程</th><td>教師對課程的理解</td><td>教師怎麼解讀技能領域</td></tr>
+<tr><th scope="row">運作課程</th><td>教室中實際教的內容</td><td>實習課實際的操作項目</td></tr>
+<tr><th scope="row">經驗課程</th><td>學生實際學到的</td><td>學生做完專題後獲得的能力</td></tr>
+</tbody></table></div></div>
+<div class="box c"><p><span class="lab">用法</span>評論課程時，這五層可以幫你說明問題在哪一層：課綱寫得好（正式課程），但教科書轉化有落差、設備不足（運作課程），學生學到的就會打折。下面技能領域的批判就是這種問題。</p></div>
+<div class="box k"><p><span class="lab">核心概念</span>Tyler 的課程發展四問題常被用來說明課程設計的邏輯：要達成什麼目標？提供什麼學習經驗？如何組織這些經驗？如何評鑑是否達成？後面的 APIE 與 Blank 都能對照這個邏輯。<span class="tag">對照講義</span></p></div>
+
+<h2 id="ch2-2">2.2　課程發展模式</h2>
+<p>技職教育的課程常以職場需求為依據。下面三個名詞層次不同：職能本位是理念，APIE 是流程，Blank 兩階段把流程中的分析與規劃具體化。</p>
+
+<h3>職能本位（能力本位）</h3>
+<div class="box k"><p><span class="lab">核心概念</span>職能本位是先界定職業所需的能力，再依能力標準回推課程目標、內容與評量。出發點是職場需求，不是教師專長或既有學科。</p></div>
+<ol>
+<li>課程由職場需求出發，不由學科邏輯出發。</li>
+<li>以「能做什麼」為學習成果，評量重表現，不重筆試分數。</li>
+<li>能力標準常來自職能基準，學生依標準逐項精熟，進度可因人而異。</li>
+</ol>
+<div class="box c"><p><span class="lab">批判</span></p>
+<ul>
+<li>優點：貼近產業，減少學用落差，目標與評量明確。</li>
+<li>限制：能力清單容易切得太細，偏重技術操作；產業變動快，清單會過時；容易忽略通識、人文與跨域素養。</li>
+</ul></div>
+
+<h3>APIE</h3>
+<div class="box k"><p><span class="lab">核心概念</span>APIE 是四步驟循環：Analysis 分析、Planning 規劃、Implementation 實施、Evaluation 評鑑。評鑑的結果回饋到下一輪的分析，所以是循環，不是一次完成。<span class="tag">對照講義</span></p></div>
+<div class="tbl"><table>
+<thead><tr><th>步驟</th><th>做什麼</th><th>技職例子</th></tr></thead>
+<tbody>
+<tr><th scope="row">分析</th><td>需求與職務分析、學生與資源分析</td><td>訪談業界：電子科畢業生需要哪些技能</td></tr>
+<tr><th scope="row">規劃</th><td>訂目標、選內容、安排順序與時數、設計評量</td><td>排出「基本電學實習」到「單晶片實習」的順序</td></tr>
+<tr><th scope="row">實施</th><td>編教材、教學、實習</td><td>開課、上實習</td></tr>
+<tr><th scope="row">評鑑</th><td>檢視學習成果與課程適切性並修正</td><td>畢業生追蹤、乙級通過率</td></tr>
+</tbody></table></div>
+
+<h3>Blank 兩階段</h3>
+<div class="box k"><p><span class="lab">核心概念</span>Blank 提出的能力本位訓練課程流程分兩階段。第一階段確認能力：進行工作分析與任務分析（常用 DACUM），列出職責與任務並請業界專家驗證。第二階段發展課程：依能力訂可觀察的學習目標與評量標準，發展教材、實施，再評鑑修正。<span class="tag">對照講義</span></p></div>
+<div class="box k"><p><span class="lab">DACUM</span>Developing A CurriculUM。邀請一小組現職優秀的工作者，在引導員帶領下，把職業拆成職責、再拆成任務，形成能力表。重點是由實際從事該工作的人來定義工作，不是由教師或學者定義。<span class="tag">對照講義</span></p></div>
+
+<h3>三者的關係</h3>
+<p>實務順序是：先做職能分析，定出能力標準，再依 APIE 或 Blank 的步驟發展課程。Blank 的第一階段，正是 APIE 的「分析」。</p>
+<div class="tbl"><table>
+<thead><tr><th>名稱</th><th>層次</th><th>重點</th></tr></thead>
+<tbody>
+<tr><th scope="row">職能本位</th><td>理念</td><td>從職場需求回推課程</td></tr>
+<tr><th scope="row">APIE</th><td>通用流程</td><td>分析、規劃、實施、評鑑的循環</td></tr>
+<tr><th scope="row">Blank 兩階段</th><td>能力本位流程</td><td>先確認能力，再發展課程</td></tr>
+<tr><th scope="row">ADDIE</th><td>教學系統設計</td><td>分析、設計、發展、實施、評估</td></tr>
+</tbody></table></div>
+
+<h3>ADDIE 與職能導向課程認證</h3>
+<div class="box e"><p><span class="lab">實例</span>勞動部 iCAP 職能發展應用平台的「職能導向課程品質認證」，以 ADDIE 五構面審查，確保課程連結產業所需的職能。這是職業訓練法第 4 條之 1 的機制。ADDIE 與 APIE 是不同模式，答題時不要寫混。</p></div>
+
+<h3>學校本位系科課程</h3>
+<div class="box e"><p><span class="lab">實例</span>技專校院的學校本位系科課程：摒除以教師專長為中心的做法，結合產學觀點與系科的產業定位。內容含產學合作與產業發展特色、系科類群規劃與人力培育、運用能力分析、技職體系一貫課程、課程評鑑。教育部 90 年代初期推動此機制，第二期再造計畫又推「發展實務課程」，兩者都屬職能導向課程發展機制。</p></div>
+
+<h2 id="ch2-3">2.3　素養導向課程與 108 課綱</h2>
+<p>108 課綱的上位理念是素養導向。理論先講，三面九項只是理念具體化後的一種架構。</p>
+<div class="box k"><p><span class="lab">核心概念</span>素養是個人在真實情境中，整合知識、能力與態度，以解決問題並持續學習的特質。素養導向的課程設計重視學習歷程與情境，不只教知識點。<span class="tag">對照講義</span></p></div>
+<div class="box k"><p><span class="lab">核心概念</span>「核心素養」是課程綱要用來統整各領域、各教育階段的共同目標。108 課綱以「自發、互動、共好」為理念，以「終身學習者」為願景。<span class="tag">對照講義</span></p></div>
+
+<h3>素養導向與能力本位的差別</h3>
+<div class="tbl"><table>
+<thead><tr><th></th><th>能力本位</th><th>素養導向</th></tr></thead>
+<tbody>
+<tr><th scope="row">出發點</th><td>職業需要的可觀察能力</td><td>學生在真實情境中整合運用的能力</td></tr>
+<tr><th scope="row">成果</th><td>逐項精熟的技能清單</td><td>知識、能力、態度的整合表現</td></tr>
+<tr><th scope="row">評量</th><td>依標準的表現檢核</td><td>情境任務與歷程性評量</td></tr>
+<tr><th scope="row">風險</th><td>切太細、過時、重技術輕人文</td><td>抽象、難以落實與評量</td></tr>
+</tbody></table></div>
+<p>有研究指出，技術型高中推動素養導向的專業群科課程有其困難，並梳理兩者在課程教學發展上的本質差別，進而評估能力本位的可能性。技高的處境是：專業群科本來就以職能為基礎，如何同時回應素養的整合要求，是課程設計的課題。</p>
+
+<h3>實例：三面九項</h3>
+<p>三面九項是核心素養的具體架構。理解重點是「為什麼這樣分」，不是背九個項目名稱。</p>
+<div class="tbl"><table>
+<thead><tr><th>面向</th><th>項目</th><th>白話</th></tr></thead>
+<tbody>
+<tr><th scope="row">自主行動</th><td>身心素質與自我精進；系統思考與解決問題；規劃執行與創新應變</td><td>自己能持續學習與行動</td></tr>
+<tr><th scope="row">溝通互動</th><td>符號運用與溝通表達；科技資訊與媒體素養；藝術涵養與美感素養</td><td>能運用工具與別人交換想法</td></tr>
+<tr><th scope="row">社會參與</th><td>道德實踐與公民意識；人際關係與團隊合作；多元文化與國際理解</td><td>在群體與社會中做出貢獻</td></tr>
+</tbody></table></div>
+<div class="box e"><p><span class="lab">實例說明</span>用技高專題實作對照：規劃執行與創新應變是自主行動；寫文件與口頭報告是溝通互動；分工合作是社會參與。一個專題同時動用三面。</p></div>
+
+<details class="answer">
+<summary>作業回顧：三面九項的排序<span class="tag">HW</span></summary>
+<ol>
+<li>排序：自主行動、社會參與、溝通互動。這是培養的順序，不是重要性的高低，三面互為前提。</li>
+<li>自主行動第一：終身學習者最後要靠自己持續前進；對應規劃執行與創新應變（研究中自行判斷並轉換方法）。</li>
+<li>社會參與第二：自主行動需要動機，社會參與提供學習的意義，是動力。</li>
+<li>溝通互動第三：較偏工具性，有共同目標之後才被磨練（跨系分組專題）。</li>
+<li>矛盾要說明：缺乏動機時先要求自主行動沒有用，所以現場可能先喚起社會參與。三面是循環，不是階梯。</li>
+</ol>
+</details>
+<div class="box w"><p><span class="lab">注意</span>排序題沒有標準答案，評分看理由是否自洽。寫出「互為前提」這個限制，比硬排名更穩。</p></div>
+
+<h2 id="ch2-4">2.4　技術型高中的課程架構</h2>
+<div class="box k"><p><span class="lab">核心概念</span>技術型高中依性質相近的科別分群，稱專業群科。研究撰寫時全國共 15 群、92 科。課程由七類科目組成：</p>
+<ol>
+<li>部定一般科目</li>
+<li>校訂一般科目</li>
+<li>部定群專業科目</li>
+<li>部定群實習科目</li>
+<li>部定技能領域</li>
+<li>校訂專業科目</li>
+<li>校訂實習科目</li>
+</ol></div>
+<p>「部定」是教育部規定全國一致的部分，「校訂」是學校自己依特色發展的部分。部定實習科目增加 15 至 30 學分；學校須開設 1.2 至 1.5 倍的選修課程，並以技能領域為基礎發展延伸或進階模組。</p>
+<div class="box k"><p><span class="lab">核心概念</span>這個架構的設計邏輯是：部定確保共通基礎，校訂提供彈性與特色，兩者形成「基礎加特色」。</p></div>
+<div class="box e"><p><span class="lab">實例</span>泰山高中四科共修半導體課程（國教署 113-1，6 個主題），是在校訂層次跨科合作的做法。</p></div>
+
+<h2 id="ch2-5">2.5　技能領域</h2>
+<div class="box k"><p><span class="lab">核心概念</span>技能領域是由屬性相近的科別擷取共通基礎技能，組成的實習科目組合，目的是培育學生跨科的共通基礎技術能力。它是一種課程設計方式，不是單一科目。</p></div>
+
+<h3>理念與理論基礎</h3>
+<div class="tbl"><table>
+<thead><tr><th>面向</th><th>內容</th></tr></thead>
+<tbody>
+<tr><th scope="row">理念</th><td>學生主體、適性揚才、務實致用、終身學習、職涯發展</td></tr>
+<tr><th scope="row">跨域程度</th><td>Stember（1991）分類中的「多元領域」：從不同領域取用知識，保留科別邊界</td></tr>
+<tr><th scope="row">哲學</th><td>實用主義與進步主義，重視效用與實作經驗</td></tr>
+<tr><th scope="row">社會學</th><td>可轉移能力（transferable skills）；OECD 核心職能</td></tr>
+<tr><th scope="row">心理學</th><td>Fitts 與 Posner（1967）技能學習三階段（見 3.3）</td></tr>
+</tbody></table></div>
+
+<h3>怎麼發展出來</h3>
+<p>以《職業分類典》為基礎的能力本位分析，以職能分析為主，較少使用工作任務分析。分兩種模式：</p>
+<ul>
+<li>模式一：科別相關性高、群內有明確小群集（電機與電子群、機械群、農業群）。流程：找出各科畢業後的職業名稱，列出技能項目，取交集成共通技能，再發展成實習科目。</li>
+<li>模式二：群內科別少、科間差異大（外語群、餐旅群、水產群、海事群）。以各科核心基礎技能為主。</li>
+</ul>
+<div class="box e"><p><span class="lab">實例</span>農業群分「植物」「畜禽」兩個次群集，開設「植物栽培實習Ⅰ、Ⅱ」。</p></div>
+<div class="box w"><p><span class="lab">注意</span>該研究沒有提到 DACUM、APIE、Blank。不要把技能領域寫成 DACUM 的產物。規模數字（56 個技能領域、157 個科目）是 2017 年課綱發展階段的資料；科目名稱須含「實習、實作、實務、應用、操作、演練、表演」等字。以講義數字為準。</p></div>
+<div class="box c"><p><span class="lab">研究指出的問題</span>科別歸屬的適切性應儘速檢討；課綱轉化成教科書時有落差，編輯多從「校訂實習移為部定」理解技能領域；教學大綱部分目標籠統，缺少設備基準，各校設備差異大。對照 2.1 的五層課程，這是正式課程到運作課程之間的落差。</p></div>
+
+<details class="answer">
+<summary>作業回顧：技能領域能否深化技能<span class="tag">HW</span></summary>
+<ol>
+<li>結論：打下基座，不等於深化本身。</li>
+<li>優點：跨科共通技術有可轉移性，技術變動時有底子；採職能本位，目標與評量對準「做得到什麼」。例：泰山高中四科學生共修半導體課程。</li>
+<li>保留：技能深度來自在真實任務中反覆使用，不是涵蓋範圍或分數（研究中被問題推著學影像處理）。</li>
+<li>條件：時數不被稀釋；評量不能仍是紙筆。寬度由技能領域提供，深度要靠專業實習與專題接力。</li>
+</ol>
+</details>
+
+<h2 id="ch2-6">2.6　專題實作</h2>
+<div class="box k"><p><span class="lab">核心概念</span>專題實作以群科教育目標及務實致用為原則，強化學習統整、合作分工、文書處理、成果展示、口頭報告與表達、問題解決、團隊創新及實務整合的能力（南港高工簡報對新課綱專題實作的描述）。</p></div>
+<p>特色可以歸成四點：</p>
+<ol>
+<li>以真實問題與具體成果為導向，交出的是作品，不是考卷。</li>
+<li>統整繪圖、加工、電路、程式等多科知識，由學生自行整合。</li>
+<li>重視分工與表達，要寫文件、做成果展示、口頭報告。</li>
+<li>過程比標準答案重要，失敗與修正本身就是學習。</li>
+</ol>
+<div class="box c"><p><span class="lab">批判</span>專題的品質依賴指導教師與設備資源；過度以競賽得獎為目標時，專題會變成為評審而做；成績評量若只看作品，會忽略個別學生的貢獻。</p></div>
+<div class="box e"><p><span class="lab">實例</span>泰山高中機械科：專利申請通過（棘輪衣架、壓縮垃圾桶、可調式旋轉清潔刷）；114 學年度專題實作 Power 競賽，機械三甲「匯雨成翠」獲第一名。</p></div>
+<div class="box e"><p><span class="lab">實例</span>泰山高中電子科：AIoT 智慧義交機器人、電路檢測裝置，獲 113 年專題實作及創意競賽複賽佳作；2020 年用 Arduino 與 MLX90615 紅外線測溫元件，自製校園版額溫槍。</p></div>
+<div class="box e"><p><span class="lab">實例</span>淡水商工（參訪）：資訊科的專題製作實習工廠；電子科的無人機專題，學生實際到場域起飛測試，在失敗中排錯。</p></div>
+
+<h2 id="ch2-7">2.7　本章速查</h2>
+<div class="tbl"><table>
+<thead><tr><th>概念</th><th>一句話</th></tr></thead>
+<tbody>
+<tr><th scope="row">五層課程</th><td>理想、正式、知覺、運作、經驗</td></tr>
+<tr><th scope="row">職能本位</th><td>先定能力標準，再回推課程</td></tr>
+<tr><th scope="row">APIE</th><td>分析、規劃、實施、評鑑</td></tr>
+<tr><th scope="row">Blank 兩階段</th><td>先確認能力，再發展課程</td></tr>
+<tr><th scope="row">DACUM</th><td>由現職優秀工作者拆解職責與任務</td></tr>
+<tr><th scope="row">ADDIE</th><td>iCAP 課程品質認證的五構面</td></tr>
+<tr><th scope="row">素養導向</th><td>真實情境中整合知識、能力、態度</td></tr>
+<tr><th scope="row">技能領域</th><td>屬性相近科別的共通基礎技能，組成實習科目</td></tr>
+<tr><th scope="row">專題實作</th><td>以真實問題整合多科，重分工與表達</td></tr>
+</tbody></table></div>
+
+<h3>易混淆處</h3>
+<ol>
+<li>技能領域是實習科目的組合，不是單一科目。</li>
+<li>技能領域的發展方法是以職業分類典為基礎的職能分析，不是 DACUM。</li>
+<li>APIE 與 ADDIE 是不同模式。</li>
+<li>素養導向與能力本位不同：前者從情境中的整合能力出發，後者從職業需要的可觀察能力出發。</li>
+<li>三面九項是核心素養的架構，不是素養的定義。</li>
+<li>15 群 92 科、56 領域 157 科目是 2017 年研究階段的數字。</li>
+</ol>
+
+<h3>快問快答</h3>
+<details class="answer"><summary>展開</summary>
+<dl class="qa">
+<dt>職能本位、APIE、Blank 的關係？</dt><dd>職能本位是理念；APIE 是通用流程；Blank 兩階段是能力本位的流程，第一階段相當於 APIE 的分析。</dd>
+<dt>Blank 兩階段是哪兩階段？</dt><dd>確認能力（工作與任務分析）；發展課程（目標、教材、實施、評鑑）。</dd>
+<dt>部定與校訂差在哪？</dt><dd>部定由教育部規定全國一致，校訂由學校依特色發展。</dd>
+<dt>技能領域的兩種發展模式？</dt><dd>模式一：科別相關性高，取各科技能交集；模式二：科間差異大，以各科核心基礎技能為主。</dd>
+<dt>專題實作的四個特色？</dt><dd>真實問題與成果、統整多科、分工與表達、過程重於標準答案。</dd>
+<dt>能力本位的一項限制？</dt><dd>能力清單易切太細、易過時，忽略人文與跨域素養。</dd>
+</dl></details>
+
+<details class="answer">
+<summary>可能的申論題：說明職能本位課程發展模式，並以技能領域為例評論其在技術型高中的適用性</summary>
+<ol>
+<li>界定：職能本位是先界定職業所需能力，再回推課程；流程可以對照 APIE 與 Blank 兩階段。</li>
+<li>內容：特徵（職場出發、重表現、依標準精熟）；Blank 兩階段與 DACUM；APIE 的循環。</li>
+<li>實例：技能領域模式一與模式二；農業群「植物栽培實習」；泰山高中四科共修半導體。</li>
+<li>批判：優點是可轉移、目標對準能做到什麼；限制是能力切太細、易過時、重技術輕人文，與素養導向的整合要求有落差；時數被稀釋、評量仍紙筆則落空；科別歸屬待檢討。</li>
+<li>結論：以職能打底，再以專題實作和跨科課程補上素養的整合；深度要靠專業實習與專題接力。</li>
+</ol>
+</details>
+
+<div class="pager"><a href="#ch1">← 1 制度</a><a class="next" href="#ch3">3 教學法 →</a></div>
+</section>
+
+<!-- ============ 第 3 章 教學法 ============ -->
+<section class="chapter" id="ch3" hidden>
+<h1>第 3 章　技職教育的教學法</h1>
+<p>本章回答：技能怎麼教，學生怎麼學會。先看學習理論給教學的基本立場，再細講行為主義與操作制約的 ABC，接著是技能學習的階段與實習教學流程，最後整理常見教學方法與選擇原則。</p>
+<p class="meta">範圍：學習理論脈絡、操作制約與 ABC、技能學習三階段、實習教學四階段、教學方法。</p>
+
+<h2 id="ch3-1">3.1　學習理論的脈絡</h2>
+<p>教學法背後都有一套對「人怎麼學會」的看法。技職教育的教學以實作為主，行為主義與建構主義影響最直接。</p>
+<div class="tbl"><table>
+<thead><tr><th>學派</th><th>對學習的看法</th><th>代表人物</th><th>教學上的做法</th></tr></thead>
+<tbody>
+<tr><th scope="row">行為主義</th><td>學習是刺激與反應的連結，行為受後果塑造</td><td>Pavlov、Thorndike、Watson、Skinner</td><td>明確目標、分段練習、立即回饋與增強</td></tr>
+<tr><th scope="row">認知主義</th><td>學習是訊息的處理與組織</td><td>Piaget、Bruner、Ausubel</td><td>先備知識、組織教材、概念圖、發現學習</td></tr>
+<tr><th scope="row">建構主義</th><td>學習者主動在經驗中建構意義，重情境與社會互動</td><td>Vygotsky、Dewey</td><td>專題、合作學習、鷹架與近側發展區</td></tr>
+<tr><th scope="row">人本主義</th><td>重視個人的成長、動機與自我實現</td><td>Maslow、Rogers</td><td>學習者中心、情感支持、自主選擇</td></tr>
+</tbody></table></div>
+<p class="meta">以上為一般教科書分類，細節以講義為準。<span class="tag">對照講義</span></p>
+<div class="box k"><p><span class="lab">核心概念</span>鷹架（scaffolding）與近側發展區（ZPD）：學生自己做不到、有人協助可以做到的範圍，就是近側發展區；教師在這個範圍內提供暫時的支持，之後逐步撤除，這就是鷹架。技能教學中，「示範加提示再撤除提示」就是鷹架。<span class="tag">對照講義</span></p></div>
+
+<h2 id="ch3-2">3.2　行為主義與操作制約</h2>
+<p>行為主義只看可觀察的行為，不談學生心裡怎麼想。這個限制剛好符合實習課「做得出來才算會」。</p>
+<div class="box k"><p><span class="lab">核心概念</span>操作制約是 Skinner 的主張：行為的後果決定該行為以後增加還是減少。與 Pavlov 的古典制約不同，操作制約處理的是自發的行為，不是被刺激引發的反射。</p></div>
+
+<h3>ABC 分析</h3>
+<div class="box k"><p><span class="lab">核心概念</span>ABC 分析行為的三個要素：A（Antecedent，前因）是行為發生前的刺激或情境；B（Behavior，行為）是可觀察、可測量的行為；C（Consequence，後果）是行為之後的結果。前因又稱辨別刺激（SD），三者合稱三項後效（three-term contingency）。</p></div>
+<div class="box e"><p><span class="lab">實例</span>實習工場：A 是教師示範、步驟卡與安全規則；B 是學生依步驟完成電路焊接；C 是檢核表通過即蓋章，錯誤即時指出。</p></div>
+
+<h3>後果的四種類型</h3>
+<div class="tbl"><table>
+<thead><tr><th></th><th>給予刺激</th><th>移除刺激</th></tr></thead>
+<tbody>
+<tr><th scope="row">行為增加</th><td>正增強：給予喜歡的東西（稱讚、加分）</td><td>負增強：移除厭惡的東西（表現好，免寫作業）</td></tr>
+<tr><th scope="row">行為減少</th><td>正懲罰：給予厭惡的東西</td><td>負懲罰：移除喜歡的東西（取消下課）</td></tr>
+</tbody></table></div>
+<div class="box w"><p><span class="lab">易混淆</span>負增強不是懲罰。負增強讓行為增加，懲罰讓行為減少。「正」「負」只表示給予或移除，不表示好壞。</p></div>
+
+<h3>增強的進階概念</h3>
+<ul>
+<li>消弱（extinction）：行為不再得到增強，行為逐漸減少。</li>
+<li>塑造（shaping）：增強越來越接近目標行為的行為，逐步養成。技能教學從簡單動作開始，逐漸提高標準。</li>
+<li>連鎖（chaining）：把複雜技能拆成一連串步驟，一步步串起來。焊接、量測流程常這樣教。</li>
+<li>增強時制：固定比率（做幾次給一次）、變動比率（做不定次數給一次）、固定時距、變動時距。變動比率的行為最持久、最不易消弱。<span class="tag">對照講義</span></li>
+</ul>
+
+<h3>教學應用與限制</h3>
+<div class="box k"><p><span class="lab">教學應用</span>前因端：給清楚的指令、規則與提示，讓學生知道該做什麼。後果端：立即、一致地增強期望的行為。出現不當行為時，先做 ABC 分析找出前因與後果，例如學生搗亂，可能是為了得到注意。</p></div>
+<div class="box e"><p><span class="lab">實例</span>泰山高中電子科：通過乙級可另領 1 萬元補助金，是增加考證照行為的外在正增強。</p></div>
+<div class="box c"><p><span class="lab">批判</span>行為主義看不到內在動機與思考歷程。動機若只靠外在獎勵，獎勵消失後行為可能減少，也可能把興趣變成交易。它適合基礎技能的練習，不足以解釋創造與問題解決。</p></div>
+
+<h2 id="ch3-3">3.3　技能學習與實習教學</h2>
+<p>行為主義說明後果如何塑造行為，沒有說明技能是怎麼一步步形成的。技能領域的心理學基礎採用 Fitts 與 Posner 的三階段。</p>
+<div class="box k"><p><span class="lab">核心概念</span>Fitts 與 Posner（1967）技能學習三階段：認知期，理解要做什麼與步驟，動作生澀、錯誤多；連結期，把步驟串成連續動作，錯誤減少；自動期，動作熟練，不需刻意注意。</p></div>
+<div class="tbl"><table>
+<thead><tr><th>階段</th><th>學生狀態</th><th>教學重點</th></tr></thead>
+<tbody>
+<tr><th scope="row">認知期</th><td>理解步驟，動作生澀</td><td>講解、示範、明確指令</td></tr>
+<tr><th scope="row">連結期</th><td>串連步驟，錯誤減少</td><td>反覆練習、即時回饋與糾錯</td></tr>
+<tr><th scope="row">自動期</th><td>動作熟練</td><td>在變化情境中應用，逐步撤除提示</td></tr>
+</tbody></table></div>
+<p class="meta">各階段教學重點為我的整理。</p>
+
+<h3>動作技能的層次</h3>
+<p>教育目標分類除了認知、情意，還有技能領域。Simpson 的動作技能分七層：知覺、準備、引導反應、機械化、複雜外顯反應、適應、創作。實習課的評量可以對照這七層，說明學生達到哪一層。<span class="tag">對照講義</span></p>
+
+<h3>實習教學四階段</h3>
+<div class="box k"><p><span class="lab">核心概念</span>實習教學四階段（Allen）：準備、提示、應用、考核。<span class="tag">對照講義</span></p></div>
+<div class="tbl"><table>
+<thead><tr><th>階段</th><th>教師做什麼</th><th>學生做什麼</th></tr></thead>
+<tbody>
+<tr><th scope="row">準備</th><td>說明目標與安全規範，備妥設備材料，引起動機</td><td>了解目標，準備工具</td></tr>
+<tr><th scope="row">提示</th><td>講解要點並示範操作</td><td>觀察，記下關鍵步驟</td></tr>
+<tr><th scope="row">應用</th><td>巡視指導，提供回饋</td><td>親自練習，從錯誤中修正</td></tr>
+<tr><th scope="row">考核</th><td>以檢核表或實作測驗確認成效</td><td>展示成果，檢討差距</td></tr>
+</tbody></table></div>
+<div class="box k"><p><span class="lab">對應</span>認知期對應準備與提示；連結期對應應用；自動期對應應用的延伸與考核。這是我的對照，不是官方分類。</p></div>
+<div class="box e"><p><span class="lab">實例</span>淡水商工資訊科（參訪）：學生練習電腦硬體裝修乙級題目，張主任偏好讓學生實作、從錯誤中找問題，再由師長解惑。這是連結期的「應用加回饋」。</p></div>
+<div class="box c"><p><span class="lab">批判</span>四階段流程清楚，適合安全性高、步驟固定的技能；但教師主導性強，學生較少機會探索，需要搭配專題等學生主導的方式。</p></div>
+
+<h3>教學事件</h3>
+<p>Gagné 的九大教學事件：引起注意、告知目標、喚起舊經驗、呈現教材、提供學習指引、引發表現、提供回饋、評量表現、增進保留與遷移。可以看出四階段是這九件事的簡化。<span class="tag">對照講義</span></p>
+
+<h2 id="ch3-4">3.4　常見教學方法</h2>
+<div class="tbl"><table>
+<thead><tr><th>方法</th><th>重點</th><th>適用</th><th>限制</th></tr></thead>
+<tbody>
+<tr><th scope="row">講述法</th><td>教師有系統地傳授知識</td><td>概念、規範、安全知識</td><td>學生被動</td></tr>
+<tr><th scope="row">示範教學</th><td>教師先示範並說明要點，學生觀摩後練習</td><td>操作技能的起手式</td><td>需要充足設備與時間</td></tr>
+<tr><th scope="row">討論法</th><td>師生或同儕交換意見</td><td>價值、案例、問題分析</td><td>耗時，需引導</td></tr>
+<tr><th scope="row">合作學習</th><td>分組分工，共同完成目標</td><td>專題、複雜任務</td><td>可能有人搭便車</td></tr>
+<tr><th scope="row">專題導向學習</th><td>以真實問題為核心，學生自行規劃、整合、產出</td><td>統整多科能力</td><td>依賴教師指導與資源</td></tr>
+<tr><th scope="row">問題導向學習</th><td>從真實情境的問題出發，自行找資料解決</td><td>診斷、故障排除</td><td>基礎知識不足時易受挫</td></tr>
+<tr><th scope="row">做中學</th><td>杜威實用主義：從實作經驗中學習</td><td>各類實習</td><td>需配合反思才有深度</td></tr>
+<tr><th scope="row">學徒制</th><td>在真實工作場域，由資深者帶領逐步承擔</td><td>建教合作、實習</td><td>品質依賴帶領者</td></tr>
+</tbody></table></div>
+<p class="meta">講義若還有其他方法（認知學徒制、翻轉教室等），補進此表。<span class="tag">對照講義</span></p>
+<div class="box e"><p><span class="lab">實例</span>淡水商工電子科（參訪）：賴主任的無人機製作課，學生到場域起飛測試，在失敗中找問題，是專題導向學習加做中學。</p></div>
+<div class="box k"><p><span class="lab">選擇原則</span>方法沒有好壞，看目標與學生階段：新技能先示範再練習；整合能力用專題；價值與態度用討論。實務上常常混用，例如一堂實習課可以先講述安全規範、再示範、再分組練習、最後用檢核表考核。</p></div>
+
+<h2 id="ch3-5">3.5　本章速查</h2>
+<div class="tbl"><table>
+<thead><tr><th>概念</th><th>一句話</th></tr></thead>
+<tbody>
+<tr><th scope="row">ABC</th><td>前因、行為、後果；行為由後果塑造</td></tr>
+<tr><th scope="row">正／負增強</th><td>都讓行為增加：給予喜歡的東西／移除厭惡的東西</td></tr>
+<tr><th scope="row">正／負懲罰</th><td>都讓行為減少：給予厭惡的東西／移除喜歡的東西</td></tr>
+<tr><th scope="row">塑造、連鎖</th><td>逐步養成、拆步驟串起來</td></tr>
+<tr><th scope="row">三階段</th><td>認知期、連結期、自動期</td></tr>
+<tr><th scope="row">四階段</th><td>準備、提示、應用、考核</td></tr>
+<tr><th scope="row">鷹架</th><td>在近側發展區內提供暫時支持，之後撤除</td></tr>
+</tbody></table></div>
+
+<h3>易混淆處</h3>
+<ol>
+<li>負增強不是懲罰。</li>
+<li>三階段是學習者的狀態，四階段是教師的課堂流程，不要逐項硬對。</li>
+<li>行為主義看不到內在動機。批判時可寫外在獎勵（如補助金）的限制。</li>
+<li>四階段中的「提示」指教師講解與示範；ABC 的 A（前因）是行為前的任何提示與情境，範圍較廣。</li>
+</ol>
+
+<h3>快問快答</h3>
+<details class="answer"><summary>展開</summary>
+<dl class="qa">
+<dt>ABC 各代表什麼？</dt><dd>前因、行為、後果；前因又稱辨別刺激（SD），三者合稱三項後效。</dd>
+<dt>操作制約與古典制約差在哪？</dt><dd>操作制約處理自發行為，後果決定行為增減；古典制約是刺激與反射的連結。</dd>
+<dt>塑造與連鎖的差別？</dt><dd>塑造是逐步增強接近目標的行為；連鎖是把複雜技能拆成步驟再串起。</dd>
+<dt>為何補助金不一定好？</dt><dd>外在獎勵消失後行為可能減少，也可能削弱內在動機。</dd>
+<dt>鷹架在實習教學的例子？</dt><dd>先示範，再給步驟卡與提示，學生熟練後逐步撤除。</dd>
+<dt>專題導向學習的限制？</dt><dd>依賴教師指導與資源；基礎不足時易受挫。</dd>
+</dl></details>
+
+<details class="answer">
+<summary>可能的申論題：以 ABC 與技能學習三階段，設計一堂高職電子實習課的教學流程，並評論其限制</summary>
+<p>單元：用三用電表量測串聯電路的電壓。</p>
+<ol>
+<li>準備（認知期）：A 是目標、安全規範與步驟卡。</li>
+<li>提示：示範量測，強調探棒接法。</li>
+<li>應用（連結期）：B 是學生分組量測；C 是教師即時回饋，錯誤立即指出。</li>
+<li>考核：檢核表通過，蓋章作為正增強；未通過，再練習。</li>
+<li>自動期：之後在不同電路中不看步驟卡完成量測，也就是撤除 A 的提示（鷹架撤除）。</li>
+<li>限制：行為主義忽略內在動機與理解；外在獎勵消失後行為可能下降；四階段偏教師主導，需搭配專題才能遷移；技能領域強調可轉移能力，需要多元情境練習。</li>
+</ol>
+</details>
+
+<div class="pager"><a href="#ch2">← 2 課程</a><a class="next" href="#ch4">4 其他與綜合 →</a></div>
+</section>
+
+<!-- ============ 第 4 章 其他與綜合 ============ -->
+<section class="chapter" id="ch4" hidden>
+<h1>第 4 章　其他內容與綜合題</h1>
+<p>制度、課程、教學法之外，其餘內容收在這一章：技職教育的理念、國際比較、師資、評量、生涯輔導與趨勢。這些主題在技職教育概論課常見，但我不確定老師是否都教過，沒教的略過，教過的用講義補細節。後半是跨章整合、素材、綜合題骨架與考前核對清單。</p>
+<p class="meta">範圍：理念與哲學、國際比較、師資、評量、生涯輔導、趨勢、跨章整合、素材、綜合題。本章多數內容屬一般教科書說法。<span class="tag">對照講義</span></p>
+
+<h2 id="ch4-1">4.1　技職教育的理念與哲學</h2>
+<div class="box k"><p><span class="lab">核心概念</span>職業教育的兩種經典立場：Snedden 與 Prosser 主張職業教育應依社會與產業的需要，培養有效率的勞動者（社會效率論）；Dewey 主張教育不應過早分流，職業教育也要培養思考與民主參與（教育整合論）。</p></div>
+<div class="tbl"><table>
+<thead><tr><th></th><th>社會效率論</th><th>教育整合論（Dewey）</th></tr></thead>
+<tbody>
+<tr><th scope="row">目的</th><td>就業與經濟效率</td><td>全人發展與民主參與</td></tr>
+<tr><th scope="row">課程</th><td>依職業需求，職業與普通分開</td><td>職業與學術融合，做中學</td></tr>
+<tr><th scope="row">風險</th><td>學生被過早分流、固定在職業位置</td><td>與職場需求脫節</td></tr>
+</tbody></table></div>
+<div class="box e"><p><span class="lab">對應</span>職能本位偏社會效率論；素養導向與技能領域的實用主義基礎，接近教育整合論。108 課綱同時要求素養與技能，是兩種立場的折衷。</p></div>
+<div class="box c"><p><span class="lab">批判</span>純社會效率論會讓技職教育被看成「次等路徑」；純教育整合論又難以回應產業對技術人力的急迫需求。台灣技職政策的拉扯，常是這兩個立場的拉扯。</p></div>
+
+<h2 id="ch4-2">4.2　國際比較</h2>
+<p>比較題常見的寫法：先列各國特色，再說明對我國的啟示。</p>
+<div class="tbl"><table>
+<thead><tr><th>國家</th><th>制度特色</th><th>對我國的啟示</th></tr></thead>
+<tbody>
+<tr><th scope="row">德國</th><td>雙元制：學生與企業簽訓練契約，在企業實作與職業學校上課交替，約 3 至 3.5 年；商會負責考試與證書；企業深度參與課程與考核</td><td>企業參與與證照公信力；我國建教合作可借鏡</td></tr>
+<tr><th scope="row">瑞士</th><td>職業教育與訓練以學徒制為主，與高等專業教育銜接，社會地位高</td><td>技職升學路徑暢通，社會觀感佳</td></tr>
+<tr><th scope="row">日本</th><td>高等專門學校（高專）五年一貫培養技術人才；專修學校提供職業課程</td><td>五年一貫類似我國五專</td></tr>
+<tr><th scope="row">美國</th><td>生涯與技術教育（CTE）融入普通高中；社區學院提供二年制職業學位並可轉學</td><td>普通與技職整合、轉銜彈性</td></tr>
+<tr><th scope="row">新加坡</th><td>工藝教育學院（ITE）與理工學院，與產業需求緊密連結，國家投入大</td><td>政府主導的技職品牌化</td></tr>
+<tr><th scope="row">韓國</th><td>Meister 高中（專精高中）以產業需求導向，學生畢業後直接進入企業</td><td>與企業簽訂就業保證</td></tr>
+</tbody></table></div>
+<div class="box k"><p><span class="lab">核心概念</span>各國制度可以分成「學校本位」（以學校教育為主，如日本、台灣）與「企業本位」（以企業學徒為主，如德國、瑞士）。台灣偏學校本位，因此建教合作與資歷架構特別重要。</p></div>
+<div class="box w"><p><span class="lab">注意</span>外國制度的細節以講義為準；啟示題要連回我國現況（例如德國雙元制難以直接移植，因為我國企業以中小企業為主，培訓量能不足）。</p></div>
+
+<h2 id="ch4-3">4.3　師資與教師專業</h2>
+<div class="box k"><p><span class="lab">核心概念</span>技職教師需要同時具備學科知識、教學專業與實務經驗。專業科目與實習科目教師若缺乏業界經驗，教學內容容易與職場脫節，這就是再造計畫「實務增能」的背景。</p></div>
+<ul>
+<li>師資來源：師資培育大學的技職師資類科；技專校院教師常要求具備業界實務經驗或證照。</li>
+<li>增能方式：赴企業研習、深耕服務、與業界教師協同教學、教師專業成長社群。</li>
+<li>挑戰：業界薪資高於教職，技術人才不易延攬；教師對新技術的更新速度；教學與實務的平衡。</li>
+</ul>
+<div class="box e"><p><span class="lab">實例</span>淡水商工電機科（參訪）：獲德國 iF 設計獎的整合創造機電實驗室，把電源、訊號、氣壓管線整合，教師可以用同一個環境進行多種教學，是教學環境設計的例子。</p></div>
+
+<h2 id="ch4-4">4.4　學習評量</h2>
+<p>技職教育的評量以「做得到」為目標，因此實作評量比紙筆測驗更重要。</p>
+<div class="tbl"><table>
+<thead><tr><th>類型</th><th>說明</th><th>技職例子</th></tr></thead>
+<tbody>
+<tr><th scope="row">形成性評量</th><td>教學過程中進行，用於調整教學</td><td>實習時巡視、即時糾錯</td></tr>
+<tr><th scope="row">總結性評量</th><td>單元或學期結束，評定成就</td><td>期末實作考試、乙級檢定</td></tr>
+<tr><th scope="row">實作評量</th><td>觀察學生完成真實任務的表現</td><td>焊接、配線、程式實作</td></tr>
+<tr><th scope="row">檢核表</th><td>逐項確認有無做到，是／否</td><td>安全規範、操作步驟檢核</td></tr>
+<tr><th scope="row">評分規準（rubric）</th><td>分層級描述表現品質</td><td>專題實作成果評分</td></tr>
+<tr><th scope="row">學習歷程檔案</th><td>蒐集學習過程與成果</td><td>專題紀錄、證照、競賽</td></tr>
+</tbody></table></div>
+<div class="box k"><p><span class="lab">核心概念</span>評量要和課程目標一致：職能本位的課程搭配表現檢核；素養導向的課程搭配情境任務與歷程評量。目標與評量不一致，是課程落空的常見原因（見 2.5 技能領域的批判）。</p></div>
+
+<h2 id="ch4-5">4.5　職業輔導與生涯發展</h2>
+<p>學生在國中階段選擇技職，往往是技職教育的起點，因此生涯輔導是制度的前端。</p>
+<div class="box k"><p><span class="lab">核心概念</span>Holland 的類型論把人與工作分成六種：實用型（R）、研究型（I）、藝術型（A）、社會型（S）、企業型（E）、事務型（C）。個人類型與環境類型越一致，越容易適應與滿意。</p></div>
+<div class="box k"><p><span class="lab">核心概念</span>Super 的生涯發展論把一生分為成長、探索、建立、維持、衰退五個階段。國中到高職是探索期，國中技藝教育就是提供探索的機會。</p></div>
+<div class="box c"><p><span class="lab">批判</span>學生在國中階段就要選擇群科，探索時間短；家長與社會的觀感也影響選擇。這是綜合高中延後分流、高職群科試探課程的原因。</p></div>
+
+<h2 id="ch4-6">4.6　趨勢與挑戰</h2>
+<ul>
+<li>少子化：生源減少，學校整併與退場壓力。</li>
+<li>產業轉型：AI、半導體、淨零等新興領域需要新課程，例如泰山高中的 AI 科技人才培育中心。</li>
+<li>終身學習：技能快速更新，學校教育只是起點，需要推廣教育與在職進修。</li>
+<li>資歷認列：多元學習路徑需要資歷架構與先前學習認證。</li>
+<li>社會觀感：重普輕技的觀念緩慢改變。</li>
+</ul>
+
+<h2 id="ch4-7">4.7　三章如何串接</h2>
+<div class="tbl"><table>
+<thead><tr><th>層次</th><th>回答的問題</th><th>代表概念</th></tr></thead>
+<tbody>
+<tr><th scope="row">制度</th><td>學生從哪裡來、往哪裡去</td><td>學制、入學管道、證照、再造計畫、資歷架構</td></tr>
+<tr><th scope="row">課程</th><td>三年內學到什麼</td><td>職能本位、素養導向、課程組成、技能領域、專題實作</td></tr>
+<tr><th scope="row">教學法</th><td>怎麼讓學生學會</td><td>ABC、技能學習三階段、實習教學四階段</td></tr>
+<tr><th scope="row">評量</th><td>怎麼知道學會了</td><td>實作評量、檢核表、證照</td></tr>
+</tbody></table></div>
+<p>回到制度的環節是評量與認列：證照、技能競賽成績與學習成果，要能被升學端與就業端讀懂，這就是資歷架構要處理的問題。</p>
+<div class="box k"><p><span class="lab">例子走一遍</span>國中以免試或特色招生進高職，三年中修技能領域、專業實習、專題實作，以乙級證照或競賽成績升學。教學法發生在每一堂實習課裡，評量決定學生取得什麼證明。</p></div>
+
+<h2 id="ch4-8">4.8　可放進答案的素材</h2>
+<div class="tbl"><table>
+<thead><tr><th>素材</th><th>可支撐的論點</th></tr></thead>
+<tbody>
+<tr><th scope="row">淡水商工 柯燕輝主任：智慧控制認證中心；「教育的最高價值不在於累積多少個人頭銜…」</th><td>教育理念；證照制度（參訪）</td></tr>
+<tr><th scope="row">淡水商工資訊科：學生練習電腦硬體裝修乙級題目，從錯誤中找問題</th><td>證照；做中學（參訪）</td></tr>
+<tr><th scope="row">淡水商工電機科：獲德國 iF 設計獎的整合創造機電實驗室</th><td>學習環境設計（參訪）</td></tr>
+<tr><th scope="row">淡水商工電子科：華碩資助培訓，學生成為中小學數位種子教師；無人機專題</th><td>產學合作；社會參與；專題導向（參訪）</td></tr>
+<tr><th scope="row">泰山高中：AI 科技人才培育中心；電子科 AI 競賽與國際發明展；機械科專利；電機科室內配線金手；四科共修半導體課程</th><td>頂尖群科計畫；專題實作；跨科選修（各科網頁）</td></tr>
+<tr><th scope="row">泰山高中校長：嘗試同群跨科、同校跨群、同區跨校的選修與交流</th><td>「若我是校長」的措施（參訪）</td></tr>
+<tr><th scope="row">工教微積分課輔：高職數學 C 與大學微積分的落差</th><td>資歷架構；銜接；先前學習認證（親身）</td></tr>
+<tr><th scope="row">大專生研究：自己判斷方法不足而轉換方向</th><td>自主行動；專題的過程重於標準答案（親身）</td></tr>
+<tr><th scope="row">科學計算導論分組：與數學系組員的溝通</th><td>溝通互動；團隊合作（親身）</td></tr>
+</tbody></table></div>
+<div class="box w"><p><span class="lab">注意</span>一個答案放一到兩個素材，每個兩句話。素材要服務論點，不要寫成參訪流水帳。</p></div>
+
+<h2 id="ch4-9">4.9　綜合題骨架</h2>
+
+<details class="answer">
+<summary>綜合題一：台灣是否已建立資歷架構？是否需要？<span class="tag">HW</span></summary>
+<ol>
+<li>現況：尚未正式建立；教育部管學制學位，勞動部管職能基準與證照，各自運作。</li>
+<li>需要的理由：國際流動、學用合一、終身學習（國教院五項理由）；108 課綱的跨域與多元，需要統一標準認列不同路徑。</li>
+<li>例子：工教微積分課輔的銜接落差；參訪中證照、競賽、專利無法換算。</li>
+<li>保留：以學習成果為本位，搭配先前學習認證，避免只做層級標籤。</li>
+<li>挑戰：事權分散整合不易，需跨部會協調。</li>
+</ol>
+</details>
+
+<details class="answer">
+<summary>綜合題二：若你是校長，會改變或實施哪一項措施？<span class="tag">HW</span></summary>
+<ol>
+<li>先肯定現況：各科已有清楚的教學哲學與外部連結。</li>
+<li>找缺口：好的教學方法與資源多在科內運作，缺少橫向流通。</li>
+<li>措施：把校長已在嘗試的同群跨科、同校跨群、同區跨校選修與交流制度化。例：在彈性課程中固定一段跨科共同專題時段，讓電子科的 AI 影像辨識與汽車科電系診斷、機械科加工檢測對接。</li>
+<li>預期效益：學生在真實問題中整合多科；教師互相借鏡教學設計。</li>
+<li>風險：課表與師資負擔；跨科學習成果怎麼認列，回到資歷架構的問題。</li>
+</ol>
+</details>
+
+<details class="answer">
+<summary>綜合題三：比較素養導向與能力本位，並評論其在技術型高中的適用性</summary>
+<ol>
+<li>界定：能力本位從職業需要的可觀察能力出發；素養導向從學生在真實情境中整合知識、能力、態度出發。</li>
+<li>比較：起點（職場／情境）、成果（逐項精熟／整合運用）、評量（表現檢核／情境任務）。</li>
+<li>技高的處境：有研究指出推動素養導向的專業群科課程有困難；技能領域本身採職能本位。</li>
+<li>批判：能力本位明確但易切太細、易過時；素養導向涵蓋人文與跨域，但難以落實與評量。</li>
+<li>結論：以職能打底，再以專題實作和跨科課程補上素養的整合。</li>
+</ol>
+</details>
+
+<details class="answer">
+<summary>綜合題四：比較德國雙元制與我國技職制度，並提出對我國的啟示</summary>
+<ol>
+<li>界定：雙元制是企業與學校並行培訓；我國以學校本位為主。</li>
+<li>比較：培訓場所、企業角色、證書公信力、升學銜接。</li>
+<li>實例：我國建教合作班與產學攜手合作專班，是引入企業參與的嘗試。</li>
+<li>批判：德國制度依賴企業培訓文化與商會；我國中小企業多，直接移植困難；建教合作品質依賴學校督導。</li>
+<li>結論：可以借鏡企業深度參與課程與考核，並用資歷架構提升證書的認列。</li>
+</ol>
+</details>
+
+<h2 id="ch4-10">4.10　考前核對清單</h2>
+<p>以下項目最容易和老師的講義不一致，考前逐項對照。</p>
+<ol>
+<li>學制圖、學校數、年代：換成講義的版本。</li>
+<li>入學管道名稱：以講義為準。</li>
+<li>再造計畫期程：本筆記停在第二期（102–106 年），講義若有後續計畫，補上。</li>
+<li>技能領域的數字（15 群 92 科、56 領域 157 科目）：確認講義是否採用。</li>
+<li>APIE 與 Blank 兩階段：確認講義的用語與步驟名稱。</li>
+<li>教學法與學習理論清單：講義還有哪些學派或方法，補進 3.1 與 3.4。</li>
+<li>第 4 章各節：確認老師有沒有教，沒教的可以略過。</li>
+<li>老師反覆強調的名詞：優先背。</li>
+</ol>
+
+<h2 id="ch4-11">4.11　資料來源</h2>
+<ul>
+<li>教育部《技職教育手冊》（2014）：<a href="https://ws.moe.edu.tw/001/Upload/5/RelFile/7801/38356/2014_技職教育手冊-TW.pdf">學制、入學管道、建教合作、第二期再造計畫</a></li>
+<li>李懿芳、胡茹萍、田振榮（2017）《教科書研究》：<a href="https://www.airitilibrary.com/Article/Detail/19958856-201712-201801230008-201801230008-69-99">技能領域課綱理念與發展方式</a></li>
+<li>國家教育研究院（2017）：<a href="https://www.naer.edu.tw/PageMain6/projectDetail/RP000000000701">建構我國高等教育資歷架構之可行策略</a></li>
+<li>勞動部勞動力發展署：<a href="https://icap.wda.gov.tw/resources/resources_class.aspx">iCAP 職能導向課程查詢</a></li>
+<li>潘世尊（2024）：<a href="https://tpr.site.nthu.edu.tw/var/file/150/1150/img/3193/231502002.pdf">技專校院專業課程實施與學用落差</a></li>
+<li>蔡長書等：<a href="https://tad.tcust.edu.tw/p/16-1002-4944.php?Lang=en">技職校院學校本位系科課程發展模式之探討</a></li>
+<li>素養導向與能力本位：<a href="https://lawdata.com.tw/tw/detail.aspx?no=520147">技術型高中能力本位課程教學與評量</a></li>
+<li>泰山高中：<a href="https://sites.google.com/tssh.ntpc.edu.tw/electronic">電子科</a>、<a href="https://sites.google.com/tssh.ntpc.edu.tw/mechanical">機械科</a></li>
+<li>第 3 章學習理論、第 4 章理念、國際比較、師資、評量、生涯輔導：一般教科書說法，非本學期講義。</li>
+</ul>
+
+<div class="pager"><a href="#ch3">← 3 教學法</a><span></span></div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  var chapters=[].slice.call(document.querySelectorAll('section.chapter'));
+  var tabs=[].slice.call(document.querySelectorAll('.tabs a'));
+  var sel=document.getElementById('jump');
+  chapters.forEach(function(ch){
+    var og=document.createElement('optgroup');
+    og.label=ch.querySelector('h1').textContent;
+    var o=document.createElement('option');
+    o.value=ch.id;o.textContent='本章開頭';og.appendChild(o);
+    [].forEach.call(ch.querySelectorAll('h2[id]'),function(h){
+      var oo=document.createElement('option');
+      oo.value=h.id;oo.textContent='\u3000'+h.textContent;og.appendChild(oo);
+    });
+    sel.appendChild(og);
+  });
+  sel.addEventListener('change',function(){location.hash=sel.value;});
+  function show(ch){
+    chapters.forEach(function(c){c.hidden=(c!==ch);});
+    tabs.forEach(function(t){
+      if(t.getAttribute('href')==='#'+ch.id)t.setAttribute('aria-current','page');
+      else t.removeAttribute('aria-current');
+    });
+  }
+  function route(){
+    var id='';
+    try{id=decodeURIComponent(location.hash.slice(1));}catch(e){id='';}
+    var el=id?document.getElementById(id):null;
+    var ch=el?el.closest('section.chapter'):null;
+    if(!ch){ch=chapters[0];el=ch;}
+    show(ch);
+    if(el===ch)window.scrollTo(0,0);else el.scrollIntoView();
+    sel.value=el.id;
+  }
+  window.addEventListener('hashchange',route);
+  route();
+  var ticking=false;
+  window.addEventListener('scroll',function(){
+    if(ticking)return;ticking=true;
+    requestAnimationFrame(function(){
+      ticking=false;
+      var ch=chapters.filter(function(c){return !c.hidden;})[0];
+      if(!ch)return;
+      var cur=ch.id;
+      [].forEach.call(ch.querySelectorAll('h2[id]'),function(h){
+        if(h.getBoundingClientRect().top<=110)cur=h.id;
+      });
+      sel.value=cur;
+    });
+  },{passive:true});
+})();
+</script>
+</body>
+</html>
