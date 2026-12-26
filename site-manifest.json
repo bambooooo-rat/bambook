@@ -33,49 +33,25 @@
           "id": "1142",
           "label": "114-2",
           "schedule": "materials/工程數學/1142/schedule.json",
-          "handouts": [
-            {
-              "title": "handout1",
-              "blank": "materials/工程數學/1142/handout/handout1_填空.pdf",
-              "sol": "materials/工程數學/1142/handout/handout1_解答.pdf"
-            },
-            {
-              "title": "handout2",
-              "blank": "materials/工程數學/1142/handout/handout2_填空.pdf",
-              "sol": "materials/工程數學/1142/handout/handout2_解答.pdf"
-            },
-            {
-              "title": "handout3",
-              "blank": "materials/工程數學/1142/handout/handout3_填空.pdf",
-              "sol": "materials/工程數學/1142/handout/handout3_解答.pdf"
-            },
-            {
-              "title": "handout4",
-              "blank": "materials/工程數學/1142/handout/handout4_填空.pdf",
-              "sol": "materials/工程數學/1142/handout/handout4_解答.pdf"
-            },
-            {
-              "title": "handout5",
-              "blank": "materials/工程數學/1142/handout/handout5_填空.pdf",
-              "sol": "materials/工程數學/1142/handout/handout5_解答.pdf"
-            },
-            {
-              "title": "handout6",
-              "blank": "materials/工程數學/1142/handout/handout6_填空.pdf",
-              "sol": "materials/工程數學/1142/handout/handout6_解答.pdf"
-            },
-            {
-              "title": "handout7",
-              "blank": "materials/工程數學/1142/handout/handout7_填空.pdf",
-              "sol": "materials/工程數學/1142/handout/handout7_解答.pdf"
-            },
-            {
-              "title": "handout8",
-              "blank": "materials/工程數學/1142/handout/handout8_填空.pdf",
-              "sol": "materials/工程數學/1142/handout/handout8_解答.pdf"
-            }
+          "files": [
+            "handout/handout1_填空.pdf",
+            "handout/handout1_解答.pdf",
+            "handout/handout2_填空.pdf",
+            "handout/handout2_解答.pdf",
+            "handout/handout3_填空.pdf",
+            "handout/handout3_解答.pdf",
+            "handout/handout4_填空.pdf",
+            "handout/handout4_解答.pdf",
+            "handout/handout5_填空.pdf",
+            "handout/handout5_解答.pdf",
+            "handout/handout6_填空.pdf",
+            "handout/handout6_解答.pdf",
+            "handout/handout7_填空.pdf",
+            "handout/handout7_解答.pdf",
+            "handout/handout8_填空.pdf",
+            "handout/handout8_解答.pdf"
           ],
-          "quizzes": []
+          "resources": 8
         }
       ],
       "textbooks": [
@@ -185,63 +161,53 @@
       "syllabus": null,
       "semesters": [
         {
+          "id": "1141",
+          "label": "114-1",
+          "schedule": "materials/微積分乙/1141/schedule.json",
+          "files": [
+            "handout/handout1.pdf",
+            "handout/handout2.pdf",
+            "handout/handout3.pdf",
+            "handout/handout4_填空版.pdf",
+            "handout/handout4_解答版.pdf",
+            "handout/handout5_填空版.pdf",
+            "handout/handout5_解答版.pdf",
+            "handout/handout6_填空版.pdf",
+            "handout/handout6_解答版.pdf",
+            "handout/NTNU_calculusB_finalMockExam.pdf",
+            "handout/NTNU_calculusB_finalMockExam_sol.pdf",
+            "handout/NTNU_calculusB_midMockExam.pdf",
+            "handout/NTNU_calculusB_midMockExam_sol.pdf"
+          ],
+          "resources": 8
+        },
+        {
           "id": "1151",
           "label": "115-1",
           "schedule": "materials/微積分乙/1151/schedule.json",
-          "handouts": [
-            {
-              "title": "handout0",
-              "blank": "materials/微積分乙/1151/handout/handout0_填空.pdf",
-              "sol": "materials/微積分乙/1151/handout/handout0_解答.pdf"
-            },
-            {
-              "title": "handout1",
-              "blank": "materials/微積分乙/1151/handout/handout1_填空.pdf",
-              "sol": "materials/微積分乙/1151/handout/handout1_解答.pdf"
-            },
-            {
-              "title": "handout2",
-              "blank": "materials/微積分乙/1151/handout/handout2_填空.pdf",
-              "sol": "materials/微積分乙/1151/handout/handout2_解答.pdf"
-            },
-            {
-              "title": "handout3",
-              "blank": "materials/微積分乙/1151/handout/handout3_填空.pdf",
-              "sol": "materials/微積分乙/1151/handout/handout3_解答.pdf"
-            },
-            {
-              "title": "handout4",
-              "blank": "materials/微積分乙/1151/handout/handout4_填空.pdf",
-              "sol": "materials/微積分乙/1151/handout/handout4_解答.pdf"
-            },
-            {
-              "title": "handout5",
-              "blank": "materials/微積分乙/1151/handout/handout5_填空.pdf",
-              "sol": "materials/微積分乙/1151/handout/handout5_解答.pdf"
-            },
-            {
-              "title": "handout6",
-              "blank": "materials/微積分乙/1151/handout/handout6_填空.pdf",
-              "sol": "materials/微積分乙/1151/handout/handout6_解答.pdf"
-            }
+          "files": [
+            "handout/handout0_填空.pdf",
+            "handout/handout0_解答.pdf",
+            "handout/handout1_填空.pdf",
+            "handout/handout1_解答.pdf",
+            "handout/handout2_填空.pdf",
+            "handout/handout2_解答.pdf",
+            "handout/handout3_填空.pdf",
+            "handout/handout3_解答.pdf",
+            "handout/handout4_填空.pdf",
+            "handout/handout4_解答.pdf",
+            "handout/handout5_填空.pdf",
+            "handout/handout5_解答.pdf",
+            "handout/handout6_填空.pdf",
+            "handout/handout6_解答.pdf",
+            "handout/quiz4_解答.pdf",
+            "handout/quiz4_題目.pdf",
+            "handout/quiz5_解答.pdf",
+            "handout/quiz5_題目.pdf",
+            "handout/quiz6_解答.pdf",
+            "handout/quiz6_題目.pdf"
           ],
-          "quizzes": [
-            {
-              "title": "quiz4",
-              "problem": "materials/微積分乙/1151/handout/quiz4_題目.pdf",
-              "solution": "materials/微積分乙/1151/handout/quiz4_解答.pdf"
-            },
-            {
-              "title": "quiz5",
-              "problem": "materials/微積分乙/1151/handout/quiz5_題目.pdf",
-              "solution": "materials/微積分乙/1151/handout/quiz5_解答.pdf"
-            },
-            {
-              "title": "quiz6",
-              "problem": "materials/微積分乙/1151/handout/quiz6_題目.pdf",
-              "solution": "materials/微積分乙/1151/handout/quiz6_解答.pdf"
-            }
-          ]
+          "resources": 10
         }
       ],
       "textbooks": [

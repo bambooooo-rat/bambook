@@ -30,8 +30,8 @@
           "id": "1142",
           "label": "114-2",
           "schedule": "materials/封存課程/1142/schedule.json",
-          "handouts": [],
-          "quizzes": []
+          "files": [],
+          "resources": 0
         }
       ],
       "textbooks": [],
@@ -55,14 +55,11 @@
           "id": "1151",
           "label": "115-1",
           "schedule": "materials/已結束課程/1151/schedule.json",
-          "handouts": [
-            {
-              "title": "handout1",
-              "blank": "materials/已結束課程/1151/handout/handout1_填空.pdf",
-              "sol": "materials/已結束課程/1151/handout/handout1_解答.pdf"
-            }
+          "files": [
+            "handout/handout1_填空.pdf",
+            "handout/handout1_解答.pdf"
           ],
-          "quizzes": []
+          "resources": 1
         }
       ],
       "textbooks": [],
@@ -86,48 +83,29 @@
           "id": "1151",
           "label": "115-1",
           "schedule": "materials/測試課程/1151/schedule.json",
-          "handouts": [
-            {
-              "title": "handout1",
-              "blank": "materials/測試課程/1151/handout/handout1_填空.pdf",
-              "sol": "materials/測試課程/1151/handout/handout1_解答.pdf"
-            }
+          "files": [
+            "handout/handout1_填空.pdf",
+            "handout/handout1_解答.pdf"
           ],
-          "quizzes": []
+          "resources": 1
         },
         {
           "id": "1152",
           "label": "115-2",
           "schedule": "materials/測試課程/1152/schedule.json",
-          "handouts": [
-            {
-              "title": "handout1",
-              "blank": "materials/測試課程/1152/handout/handout1_填空.pdf",
-              "sol": "materials/測試課程/1152/handout/handout1_解答.pdf"
-            },
-            {
-              "title": "handout2",
-              "blank": "materials/測試課程/1152/handout/handout2_填空.pdf",
-              "sol": "materials/測試課程/1152/handout/handout2_解答.pdf"
-            },
-            {
-              "title": "handout3",
-              "blank": "materials/測試課程/1152/handout/handout3_填空.pdf",
-              "sol": "materials/測試課程/1152/handout/handout3_解答.pdf"
-            }
+          "files": [
+            "handout/handout1_填空.pdf",
+            "handout/handout1_解答.pdf",
+            "handout/handout2_填空.pdf",
+            "handout/handout2_解答.pdf",
+            "handout/handout3_填空.pdf",
+            "handout/handout3_解答.pdf",
+            "handout/quiz1_解答.pdf",
+            "handout/quiz1_題目.pdf",
+            "handout/quiz2_解答.pdf",
+            "handout/quiz2_題目.pdf"
           ],
-          "quizzes": [
-            {
-              "title": "quiz1",
-              "problem": "materials/測試課程/1152/handout/quiz1_題目.pdf",
-              "solution": "materials/測試課程/1152/handout/quiz1_解答.pdf"
-            },
-            {
-              "title": "quiz2",
-              "problem": "materials/測試課程/1152/handout/quiz2_題目.pdf",
-              "solution": "materials/測試課程/1152/handout/quiz2_解答.pdf"
-            }
-          ]
+          "resources": 5
         }
       ],
       "textbooks": [

@@ -31,26 +31,39 @@ def session(date, time="18:30–20:30", **extra):
     return {"date": date, "time": time, "location": "研討室", **extra}
 
 
-COURSE_FILES = {
-    "handouts": [{"title": "handout1", "blank": "h1_填空.pdf", "sol": "h1_解答.pdf"}],
-    "quizzes": [{"title": "quiz1", "problem": "q1_題目.pdf", "solution": "q1_解答.pdf"}],
-}
+def item(group, name, file, **extra):
+    return {"group": group, "name": name, "file": file, **extra}
+
+
+def quiz(n):
+    return [item("Quiz", "題目", f"handout/quiz{n}_題目.pdf", open="start"),
+            item("Quiz", "解答", f"handout/quiz{n}_解答.pdf", open="end")]
+
+
+def handout(n):
+    return [item("Handout", "填空", f"handout/handout{n}_填空.pdf"), item("Handout", "解答", f"handout/handout{n}_解答.pdf")]
+
+
+QUIZ1, HANDOUT1 = quiz(1), handout(1)
+BASE = "materials/微積分/1151/"
+# 索引裡這學期有的 PDF（handout2、quiz2 還沒放上）
+COURSE = {"schedule": BASE + "schedule.json", "files": [f["file"] for f in HANDOUT1 + QUIZ1]}
 
 # 一門課：主題 A 兩次（進度、測驗），主題 B 兩次
 SEMESTER = [
     {"topic": "A", "description": "A 的說明", "sessions": [
-        session("2026-12-02 18:30", handout="handout1"),
-        session("2026-12-09 18:30", quiz="quiz1"),
+        session("2026-12-02", files=handout(1)),
+        session("2026-12-09", files=quiz(1)),
     ]},
     {"topic": "B", "sessions": [
-        session("2026-12-16 18:30", handout="handout2"),
-        session("2026-12-23 18:30", quiz="quiz2"),
+        session("2026-12-16", files=handout(2)),
+        session("2026-12-23", files=quiz(2)),
     ]},
 ]
 
 
 def scenario(now, items=SEMESTER, **extra):
-    return {"now": now, "courses": [{"name": "微積分", "items": items, "course": COURSE_FILES}], **extra}
+    return {"now": now, "courses": [{"name": "微積分", "items": items, "course": COURSE}], **extra}
 
 
 def by_id(result, sid):
@@ -58,26 +71,16 @@ def by_id(result, sid):
 
 
 class TestParse:
-    def test_schedule_dates_are_taiwan_time(self, tmp_path):
-        out = run(tmp_path, {"parse": ["2026-12-09 18:30", "2026-12-09T18:30", " 2026-12-09 07:05 "]})
-        assert out["parse"]["2026-12-09 18:30"] == "2026-12-09T10:30:00.000Z"
-        assert out["parse"]["2026-12-09T18:30"] == "2026-12-09T10:30:00.000Z"
-        assert out["parse"][" 2026-12-09 07:05 "] == "2026-12-08T23:05:00.000Z"
+    def test_start_and_end_come_from_time(self, tmp_path):
+        out = run(tmp_path, {"times": [["2026-12-09", t] for t in ["18:30–20:30", "18:30-20:30", " 18:30 ~ 20:30 ", "18:30—20:30", "9:00-9:50"]]})
+        assert out["times"] == [["2026-12-09T10:30:00.000Z", "2026-12-09T12:30:00.000Z"]] * 4 + [["2026-12-09T01:00:00.000Z", "2026-12-09T01:50:00.000Z"]]
 
-    def test_bad_dates_are_rejected(self, tmp_path):
-        bad = ["2026/12/09 18:30", "2026-12-9 18:30", "2026-12-09", "2026-02-30 18:30", "2026-12-09 25:00", "", "明天"]
-        out = run(tmp_path, {"parse": bad})
-        assert out["parse"] == {value: None for value in bad}
-
-    def test_end_time_from_time_field(self, tmp_path):
-        ends = [["2026-12-09 18:30", t] for t in ["18:30–20:30", "18:30-20:30", "18:30 ~ 20:30", "18:30—20:30", "9:00-9:50"]]
-        out = run(tmp_path, {"ends": ends})
-        assert out["ends"] == ["2026-12-09T12:30:00.000Z"] * 4 + ["2026-12-09T01:50:00.000Z"]
-
-    def test_missing_or_bad_time_ends_at_2100(self, tmp_path):
-        ends = [["2026-12-09 18:30", t] for t in [None, "", "晚上六點半", "18:30"]]
-        out = run(tmp_path, {"ends": ends})
-        assert out["ends"] == ["2026-12-09T13:00:00.000Z"] * 4
+    def test_bad_date_or_time_is_rejected(self, tmp_path):
+        ok = "18:30–20:30"
+        bad = [["2026/12/09", ok], ["2026-12-9", ok], ["2026-02-30", ok], ["", ok], [None, ok], ["2026-12-09 18:30", ok],
+               ["2026-12-09", None], ["2026-12-09", ""], ["2026-12-09", "晚上"], ["2026-12-09", "18:30"],
+               ["2026-12-09", "25:00–26:00"], ["2026-12-09", "20:30–18:30"], ["2026-12-09", "18:30–18:30"]]
+        assert run(tmp_path, {"times": bad})["times"] == [None] * len(bad)
 
     def test_now_override(self, tmp_path):
         values = ["2026-12-09T19:00", "2026-12-09 19:00", "2026-12-09", "2026-12-09T11:00:00Z", "2026-12-09T19:00+08:00", "亂寫"]
@@ -116,19 +119,6 @@ class TestSessionBoundaries:
         s = by_id(out, "微積分#1")
         assert (s["started"], s["ended"], s["live"]) == (True, True, False)
         assert out["focus"] == "微積分#2"
-
-    def test_missing_time_answer_opens_at_2100(self, tmp_path):
-        items = [{"topic": "A", "sessions": [session("2026-12-09 18:30", time="", quiz="quiz1")]}]
-        before = by_id(run(tmp_path, scenario("2026-12-09T20:59", items)), "微積分#0")
-        at = by_id(run(tmp_path, scenario("2026-12-09T21:00", items)), "微積分#0")
-        assert before["live"] and not before["files"][1]["open"]
-        assert at["files"][1]["open"]
-
-    def test_answer_opening_on_another_day_shows_the_date(self, tmp_path):
-        items = [{"topic": "A", "sessions": [session("2026-12-09 23:00", time="23:00-00:30", quiz="quiz1")]}]
-        s = by_id(run(tmp_path, scenario("2026-12-09T12:00", items)), "微積分#0")
-        # 結束時間跟開始同一天組合：00:30 比開始早，維持原本的算法（同一天 00:30）
-        assert s["files"][1]["when"] == "00:30"
 
 
 class TestFocusAndRecent:
@@ -188,26 +178,36 @@ class TestTimeline:
 
 
 class TestSessionsFromSchedule:
-    def test_files_kind_and_missing_quiz(self, tmp_path):
+    def test_files_come_from_the_session(self, tmp_path):
         out = run(tmp_path, scenario("2026-12-01T00:00"))
         first, second, third, fourth = out["sessions"]
-        assert first["kind"] == "進度" and [f["label"] for f in first["files"]] == ["填空", "解答"]
-        assert all(f["open"] for f in first["files"])  # 講義沒有時間限制
-        assert second["kind"] == "測驗" and not second["quizMissing"]
-        assert third["files"] == [] and fourth["quizMissing"]
+        assert [(f["group"], f["name"], f["answer"], f["path"]) for f in first["files"]] == [
+            ("Handout", "填空", False, BASE + "handout/handout1_填空.pdf"), ("Handout", "解答", True, BASE + "handout/handout1_解答.pdf")]
+        assert all(f["open"] for f in first["files"])  # 沒寫 open：一直開放
+        assert not any(f["missing"] for f in second["files"])
+        # 索引裡沒有的檔案標成 missing，畫面上不做成連結
+        assert all(f["missing"] for f in third["files"] + fourth["files"])
 
-    def test_kind_labels(self, tmp_path):
-        items = [{"topic": "A", "sessions": [
-            session("2026-12-01 18:30", handout="handout1", quiz="quiz1"),
-            session("2026-12-02 18:30"),
-            session("2026-12-03 18:30", label="期末複習"),
-        ]}]
+    def test_any_group_name_and_file_name(self, tmp_path):
+        """附件不限講義和小考：組名、名稱、檔名、子資料夾都照 schedule.json 寫的。"""
+        files = [item("Mock Exam", "題目", "exam/mid.pdf"), item("Mock Exam", "手寫解答", "exam/mid_sol.pdf", open="end"), item("講義", "全", "a.pdf")]
+        case = scenario("2026-12-01T00:00", [{"topic": "A", "sessions": [session("2026-12-02", files=files, label="模擬考")]}])
+        case["courses"][0]["course"] = {"schedule": BASE + "schedule.json", "files": ["exam/mid.pdf", "exam/mid_sol.pdf", "a.pdf"]}
+        s = run(tmp_path, case)["sessions"][0]
+        assert s["kind"] == "模擬考"
+        assert [(f["group"], f["name"], f["path"], f["answer"], f["open"]) for f in s["files"]] == [
+            ("Mock Exam", "題目", BASE + "exam/mid.pdf", False, True),
+            ("Mock Exam", "手寫解答", BASE + "exam/mid_sol.pdf", True, False),
+            ("講義", "全", BASE + "a.pdf", False, True)]
+
+    def test_kind_is_the_label(self, tmp_path):
+        items = [{"topic": "A", "sessions": [session("2026-12-01", files=handout(1)), session("2026-12-03", label="期末複習")]}]
         out = run(tmp_path, scenario("2026-11-01T00:00", items))
-        assert [s["kind"] for s in out["sessions"]] == ["進度・測驗", "研討", "期末複習"]
+        assert [s["kind"] for s in out["sessions"]] == ["研討", "期末複習"]
 
     def test_old_format_and_bad_dates(self, tmp_path):
         items = [
-            {"topic": "舊格式", "date": "2026-12-01 18:30", "time": "18:30-20:30", "handout": "handout1"},
+            {"topic": "舊格式", "date": "2026-12-01", "time": "18:30-20:30"},
             {"topic": "壞日期", "sessions": [session("12/02 18:30")]},
             {"topic": "沒有日期"},
         ]
@@ -216,8 +216,8 @@ class TestSessionsFromSchedule:
 
     def test_sorted_by_start_and_topic_index_kept(self, tmp_path):
         items = [
-            {"topic": "後", "sessions": [session("2026-12-20 18:30")]},
-            {"topic": "前", "sessions": [session("2026-12-01 18:30")]},
+            {"topic": "後", "sessions": [session("2026-12-20")]},
+            {"topic": "前", "sessions": [session("2026-12-01")]},
         ]
         out = run(tmp_path, scenario("2026-11-01T00:00", items))
         assert [(s["topic"], s["topicIndex"]) for s in out["sessions"]] == [("前", 1), ("後", 0)]
@@ -227,7 +227,7 @@ class TestTimezoneIndependent:
     def test_same_result_in_every_timezone(self, tmp_path):
         cases = [
             scenario("2026-12-09T20:30"),
-            scenario("2026-12-08T23:59", parse=["2026-12-09 07:05"], parseNow=["2026-12-09"], ends=[["2026-12-09 18:30", ""]]),
+            scenario("2026-12-08T23:59", parseNow=["2026-12-09"], times=[["2026-12-09", "07:05-08:00"]]),
             scenario("2026-12-12T20:30"),
         ]
         for case in cases:
@@ -236,7 +236,7 @@ class TestTimezoneIndependent:
 
     def test_display_uses_taiwan_calendar(self, tmp_path):
         # 台灣 12/10 07:00 是 UTC 12/9 23:00；在 UTC 的電腦上也要顯示 12/10 週四 07:00
-        items = [{"topic": "早上", "sessions": [session("2026-12-10 07:00", time="07:00-08:00", quiz="quiz1")]}]
+        items = [{"topic": "早上", "sessions": [session("2026-12-10", time="07:00-08:00", files=QUIZ1)]}]
         for tz in ["UTC", "America/Los_Angeles"]:
             s = by_id(run(tmp_path, scenario("2026-12-09T22:00", items), tz), "微積分#0")
             assert (s["date"], s["weekday"], s["clock"]) == ("12/10", "週四", "07:00")
@@ -256,14 +256,14 @@ class TestTimezoneIndependent:
 # ---------------------------------------------------------------------------
 # 學期（3.2）：materials/<課程>/<學期>/schedule.json＋handout/
 # ---------------------------------------------------------------------------
-def semester(sid, items, handouts=(), quizzes=()):
-    return {"id": sid, "label": f"{sid[:3]}-{sid[3]}", "items": items, "handouts": list(handouts), "quizzes": list(quizzes)}
+def semester(sid, items, files=()):
+    return {"id": sid, "label": f"{sid[:3]}-{sid[3]}", "items": items, "schedule": f"{sid}/schedule.json", "files": list(files)}
 
 
-OLD = semester("1142", [{"topic": "舊主題", "sessions": [session("2026-03-04 18:30", handout="handout1"), session("2026-05-13 18:30")]}],
-               handouts=[{"title": "handout1", "blank": "1142/handout1_填空.pdf", "sol": None}])
-NEW = semester("1151", [{"topic": "新主題", "sessions": [session("2026-09-09 18:30", handout="handout1"), session("2026-09-16 18:30")]}],
-               handouts=[{"title": "handout1", "blank": "1151/handout1_填空.pdf", "sol": None}])
+OLD = semester("1142", [{"topic": "舊主題", "sessions": [session("2026-03-04", files=handout(1)), session("2026-05-13")]}],
+               files=["handout/handout1_填空.pdf"])
+NEW = semester("1151", [{"topic": "新主題", "sessions": [session("2026-09-09", files=handout(1)), session("2026-09-16")]}],
+               files=["handout/handout1_填空.pdf"])
 EMPTY = semester("1152", [])
 
 
@@ -275,7 +275,7 @@ class TestSemesters:
     def test_handouts_match_within_their_semester(self, tmp_path):
         out = run(tmp_path, semesters_scenario("2026-12-01T12:00", OLD, NEW))
         files = {s["semester"]: s["files"][0]["path"] for s in out["sessions"] if s["files"]}
-        assert files == {"1142": "1142/handout1_填空.pdf", "1151": "1151/handout1_填空.pdf"}
+        assert files == {"1142": "1142/handout/handout1_填空.pdf", "1151": "1151/handout/handout1_填空.pdf"}
         assert [s["semesterLabel"] for s in out["sessions"]] == ["114-2", "114-2", "115-1", "115-1"]
         assert {s["courseTitle"] for s in out["sessions"]} == {"微積分（新名）"}
 
@@ -312,7 +312,7 @@ class TestSemesters:
         groups = out["semesterGroups"]["微積分"]
         assert [(g["id"], g["label"], g["count"]) for g in groups] == [("1142", "114-2", 2), ("1151", "115-1", 2)]
         assert groups[0]["summary"] == "114-2｜2 次研討 3/4 – 5/13"
-        one = run(tmp_path, semesters_scenario("2026-12-01T12:00", semester("1151", [{"topic": "A", "sessions": [session("2026-09-09 18:30")]}])))
+        one = run(tmp_path, semesters_scenario("2026-12-01T12:00", semester("1151", [{"topic": "A", "sessions": [session("2026-09-09")]}])))
         assert one["semesterGroups"]["微積分"][0]["summary"] == "115-1｜1 次研討 9/9"
 
     def test_semester_label(self, tmp_path):

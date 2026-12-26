@@ -10,7 +10,7 @@
 - 雲端環境連不到 jsdelivr 與 Google Fonts 時：先 `node tests/cdn-mirror/build.mjs`，瀏覽器測試再加 `BAMBOOK_TEST_MIRROR=tests/cdn-mirror/mirror.cjs`（絕對路徑）。
 - 產生的檔案（`site-manifest.json`、`a/`、`c/`、`index.html` 的搜尋描述）不要手改，由 commit hook 產生。
 - 改 `site.css` 時直接改原本那一條規則，不在檔案後面再加一條覆蓋（3.3 已合併成每個選擇器只寫一次，依頁面分段）。純整理樣式的改動，用 `tests/screenshots.mjs` 改動前後各拍一次（真實資料與 `BAMBOOK_SHOTS_FIXTURE=1` 假網站），compare 要逐像素相同。
-- **新增的文字與設定要能從 JSON 改，不寫死在程式裡**（SU，2026-12-22）：網站文字放 `site.json`、課程設定放 `course.json`、連結放 `links.json`；欄位與檔名規則只寫在 `tools/content_rules.py`，build-index 與 validate 共用。新欄位要同時加進 `content_rules.py` 的欄位表、`templates/` 範例與 ARCHITECTURE 6 的「想做什麼 → 改哪個檔案」表。
+- **新增的文字與設定要能從 JSON 改，不寫死在程式裡**（SU，2026-12-22）：網站文字放 `site.json`、課程設定放 `course.json`、連結放 `links.json`、研討與附件放各學期的 `schedule.json`（附件的組名、名稱、檔名不寫死，每一屆都不一樣）；欄位與檔名規則只寫在 `tools/content_rules.py`，build-index 與 validate 共用。新欄位要同時加進 `content_rules.py` 的欄位表、`templates/` 範例與 ARCHITECTURE 6 的「想做什麼 → 改哪個檔案」表。
 - 教科書與簡報照放；權利人通知時再取下。解答只要網頁上時間到之前沒有按鈕即可，不做真正的鎖定。
 - commit／push：SU 平常用 GitHub Desktop；**SU 明確要求時 Claude 才 commit、push**（2026-11-30 起），每次要求只算那一次。commit 訊息不加 `Co-Authored-By: Claude` 或任何把 Claude 列為作者的行（SU，2026-12-15）。
 - 不另開待辦 txt 或其他說明檔（SU，2026-11-30）：給 SU 的實測清單寫在交付的回覆裡；運作方式與操作步驟寫進 ARCHITECTURE.md，給 Claude 的規則寫進本檔，設計決定寫進 DESIGN.md，進度寫進 `交接_開發進度.md`。

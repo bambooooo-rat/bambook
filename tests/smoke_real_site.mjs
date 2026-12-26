@@ -51,8 +51,7 @@ for (const [name, path, ready] of pages) {
 const files = Object.values(manifest.materials || {}).flatMap(course => [
   ...(course.semesters || []).flatMap(semester => [
     semester.schedule,
-    ...(semester.handouts || []).flatMap(h => [h.blank, h.sol]),
-    ...(semester.quizzes || []).flatMap(q => [q.problem, q.solution]),
+    ...(semester.files || []).map(file => semester.schedule?.replace(/[^/]+$/, file)),
   ]),
   ...(course.textbooks || []).map(t => t.path),
   ...(course.slides || []).flatMap(g => g.files.map(f => f.path)),

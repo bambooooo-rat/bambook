@@ -47,6 +47,10 @@ def session(date, **kw):
     return {"date": date, "time": "18:30–20:30", **kw}
 
 
+def item(file, group="Handout", name="填空", **kw):
+    return {"group": group, "name": name, "file": file, **kw}
+
+
 def messages(validate, *functions):
     out = []
     for fn in functions:
@@ -73,14 +77,6 @@ class TestRules:
         j = self.rules.join_names
         assert (j([]), j(["A"]), j(["A", "B"]), j(["A", "B", "C"])) == ("", "A", "A與B", "A、B與C")
 
-    def test_classify_pdf(self):
-        c = self.rules.classify_pdf
-        assert c("handout1_填空") == ("handout", "handout1", "blank")
-        assert c("handout1_解答") == ("handout", "handout1", "sol")
-        assert c("quiz2_題目") == ("quiz", "quiz2", "problem")
-        assert c("Quiz2-解答") == ("quiz", "Quiz2", "solution")
-        assert c("quiz3") == ("quiz", "quiz3", None)
-
     def test_field_problems_suggests_closest(self):
         problems = self.rules.field_problems({"tittle": "A", "order": "1", "archived": 1}, self.rules.COURSE_FIELDS)
         text = " ".join(" ".join(p) for p in problems)
@@ -93,7 +89,7 @@ class TestRules:
         for name in ("build-index.py", "validate-content.py"):
             source = (TOOLS / name).read_text(encoding="utf-8")
             assert "import content_rules" in source
-            for duplicated in ("(填空|解答)", "(題目|解答)", "def parse_front_matter", "^\\d{4}-\\d{2}-\\d{2}"):
+            for duplicated in ("SESSION_FIELDS =", "def parse_front_matter", "^\\d{4}-\\d{2}-\\d{2}"):
                 assert duplicated not in source, f"{name} 又寫了一份規則：{duplicated}"
 
 
@@ -101,26 +97,34 @@ class TestRules:
 # 索引
 # ---------------------------------------------------------------------------
 class TestBuildMaterials:
-    def test_semesters_have_their_own_handouts(self, site):
+    def test_semesters_list_their_own_files(self, site):
+        """每學期列出自己資料夾裡的 PDF（檔名、子資料夾都不限），路徑從學期資料夾算起。"""
         build, _, root = site
         course = root / "materials" / "微積分"
-        write(course / "1142" / "schedule.json", [{"topic": "舊", "sessions": [session("2026-03-04 18:30", handout="handout0")]}])
-        pdf(course / "1142" / "handout" / "handout0_填空.pdf")
-        write(course / "1151" / "schedule.json", [{"topic": "新", "sessions": [session("2026-09-09 18:30", handout="handout0", quiz="quiz1")]}])
-        pdf(course / "1151" / "handout" / "handout0_填空.pdf")
-        pdf(course / "1151" / "handout" / "handout0_解答.pdf")
-        pdf(course / "1151" / "handout" / "quiz1_題目.pdf")
+        write(course / "1142" / "schedule.json", [{"topic": "舊", "sessions": [session("2026-03-04", files=[item("handout/a.pdf")])]}])
+        pdf(course / "1142" / "handout" / "a.pdf")
+        write(course / "1151" / "schedule.json", [{"topic": "新", "sessions": [
+            session("2026-09-09", files=[item("handout/a_填空版.pdf"), item("handout/a_sol.pdf", name="解答"), item("exam/mock.pdf", "Mock Exam")]),
+            session("2026-09-16", files=[item("handout/還沒放.pdf")]),
+            session("2026-09-23")]}])
+        for name in ("handout/a_填空版.pdf", "handout/a_sol.pdf", "exam/mock.pdf", "沒用到.pdf"):
+            pdf(course / "1151" / name)
         pdf(course / "textbook" / "課本 - 作者 - 2e.pdf")
         data = build.build_manifest()["materials"]["微積分"]
-        assert [s["id"] for s in data["semesters"]] == ["1142", "1151"]
-        assert [s["label"] for s in data["semesters"]] == ["114-2", "115-1"]
+        assert [(s["id"], s["label"]) for s in data["semesters"]] == [("1142", "114-2"), ("1151", "115-1")]
         old, new = data["semesters"]
         assert old["schedule"] == "materials/微積分/1142/schedule.json"
-        assert old["handouts"] == [{"title": "handout0", "blank": "materials/微積分/1142/handout/handout0_填空.pdf", "sol": None}]
-        assert new["handouts"][0]["sol"] == "materials/微積分/1151/handout/handout0_解答.pdf"
-        assert new["quizzes"] == [{"title": "quiz1", "problem": "materials/微積分/1151/handout/quiz1_題目.pdf", "solution": None}]
+        assert old["files"] == ["handout/a.pdf"]
+        assert new["files"] == ["exam/mock.pdf", "handout/a_sol.pdf", "handout/a_填空版.pdf", "沒用到.pdf"]
+        # 教材頁的「N 份研討資料」：每次研討的每一組算一份，檔案都還沒放上的不算
+        assert (old["resources"], new["resources"]) == (1, 2)
         assert data["textbooks"][0]["title"] == "課本"
-        assert "schedule" not in data and "handouts" not in data
+
+    def test_bad_schedule_does_not_break_the_index(self, site):
+        build, _, root = site
+        write(root / "materials" / "微積分" / "1151" / "schedule.json", [{"topic": "A", "sessions": [
+            "壞掉", session("2026-09-09", files="a.pdf"), session("2026-09-09", files=["a.pdf", {"file": 3}])]}, 5])
+        assert build.build_manifest()["materials"]["微積分"]["semesters"][0]["resources"] == 0
 
     def test_course_json_and_order(self, site):
         build, _, root = site
@@ -232,13 +236,13 @@ class TestValidate:
 
     def test_json_syntax_error_has_line(self, site):
         _, validate, root = site
-        write(self.course(root) / "1151" / "schedule.json", '[\n  {"topic": "A",\n   "sessions": [\n     {"date": "2026-09-09 18:30" "time": "18:30–20:30"}\n   ]}\n]')
+        write(self.course(root) / "1151" / "schedule.json", '[\n  {"topic": "A",\n   "sessions": [\n     {"date": "2026-09-09" "time": "18:30–20:30"}\n   ]}\n]')
         msg = only(messages(validate, validate.validate_materials), "ERROR")
         assert len(msg) == 1 and "materials/微積分/1151/schedule.json" in msg[0] and "第 4 行" in msg[0] and "少了逗號" in msg[0]
 
     def test_unknown_field_suggests_closest(self, site):
         _, validate, root = site
-        write(self.course(root) / "1151" / "schedule.json", [{"tpoic": "A", "sessions": [session("2026-09-09 18:30", lcoation="教室")]}])
+        write(self.course(root) / "1151" / "schedule.json", [{"tpoic": "A", "sessions": [session("2026-09-09", lcoation="教室")]}])
         msgs = only(messages(validate, validate.validate_materials), "ERROR")
         assert any("tpoic" in m and "「topic」" in m and "第 3 行" in m for m in msgs), msgs
         assert any("lcoation" in m and "「location」" in m for m in msgs), msgs
@@ -249,13 +253,53 @@ class TestValidate:
         msgs = only(messages(validate, validate.validate_materials), "ERROR")
         assert any("course.json" in m and "archived" in m and "true 或 false" in m for m in msgs), msgs
 
-    def test_bad_date_and_time_are_errors(self, site):
+    def schedule(self, site, *sessions):
         _, validate, root = site
-        write(self.course(root) / "1151" / "schedule.json", [{"topic": "A", "sessions": [
-            {"date": "12/9 18:30", "time": "18:30–20:30"}, {"date": "2026-12-16 18:30", "time": "晚上"}]}])
-        msgs = only(messages(validate, validate.validate_materials), "ERROR")
-        assert any("12/9 18:30" in m and "2026-12-09 18:30" in m for m in msgs), msgs
+        write(self.course(root) / "1151" / "schedule.json", [{"topic": "A", "sessions": list(sessions)}])
+        return messages(validate, validate.validate_materials)
+
+    def test_bad_date_and_time_are_errors(self, site):
+        msgs = only(self.schedule(site, {"date": "12/9", "time": "18:30–20:30"}, {"date": "2026-12-16", "time": "晚上"},
+                                  {"date": "2026-02-30", "time": "18:30–20:30"}, {"date": "2026-12-17", "time": "20:30–18:30"},
+                                  {"date": "2026-12-18", "time": "18:30–25:00"}), "ERROR")
+        assert len(msgs) == 5, msgs
+        assert any("12/9" in m and "2026-12-09" in m for m in msgs) and any("2026-02-30" in m for m in msgs), msgs
         assert any("晚上" in m and "18:30–20:30" in m for m in msgs), msgs
+        assert any("20:30–18:30" in m and "結束" in m for m in msgs) and any("18:30–25:00" in m for m in msgs), msgs
+
+    def test_date_with_a_clock_says_to_remove_it(self, site):
+        msgs = only(self.schedule(site, {"date": "2026-12-09 18:30", "time": "18:30–20:30"}), "ERROR")
+        assert len(msgs) == 1 and "只寫日期" in msgs[0] and '"2026-12-09"' in msgs[0], msgs
+
+    def test_date_and_time_are_required(self, site):
+        msgs = only(self.schedule(site, {"date": "2026-12-09"}, {"time": "18:30–20:30"}), "ERROR")
+        assert len(msgs) == 2 and any("少了 time" in m for m in msgs) and any("少了 date" in m for m in msgs), msgs
+
+    def test_old_handout_and_quiz_fields_point_to_files(self, site):
+        msgs = only(self.schedule(site, session("2026-12-09", handout="handout1"), session("2026-12-16", quiz="quiz1")), "ERROR")
+        assert len(msgs) == 2 and all('"files"' in m for m in msgs), msgs
+
+    def test_file_items_are_checked(self, site):
+        _, _, root = site
+        pdf(self.course(root) / "1151" / "a.pdf")
+        msgs = only(self.schedule(site, session("2026-12-09", files=[
+            item("a.pdf", open="later"), {"group": "Handout", "file": "a.pdf"}, item("a.pdf", nmae="x"), "a.pdf",
+            item("../1142/a.pdf"), item("handout\\a.pdf"), item("a.docx")])), "ERROR")
+        assert any("later" in m and "start" in m and "end" in m for m in msgs), msgs
+        assert any("少了 name" in m for m in msgs), msgs
+        assert any("nmae" in m and "「name」" in m for m in msgs), msgs
+        assert any("{" in m and "第 4 個" in m for m in msgs), msgs
+        assert any("../1142/a.pdf" in m for m in msgs) and any("handout\\a.pdf" in m for m in msgs) and any("a.docx" in m for m in msgs), msgs
+        assert len(msgs) == 7, msgs
+
+    def test_quiz_without_open_warns(self, site):
+        """小考漏寫 open 會讓答案一放上就看得到。"""
+        _, _, root = site
+        for name in ("quiz1_題目.pdf", "quiz1_解答.pdf"):
+            pdf(self.course(root) / "1151" / "handout" / name)
+        msgs = self.schedule(site, session("2026-12-09", files=[
+            item("handout/quiz1_題目.pdf", "Quiz", "題目", open="start"), item("handout/quiz1_解答.pdf", "Quiz", "解答")]))
+        assert len(msgs) == 1 and msgs[0].startswith("WARN") and "quiz1_解答.pdf" in msgs[0] and '"open": "end"' in msgs[0], msgs
 
     def test_bad_semester_folder(self, site):
         _, validate, root = site
@@ -263,18 +307,12 @@ class TestValidate:
         msgs = only(messages(validate, validate.validate_materials), "ERROR")
         assert any("115-1" in m and "1151" in m for m in msgs), msgs
 
-    def test_quiz_name_needs_problem_or_answer(self, site):
-        _, validate, root = site
-        pdf(self.course(root) / "1151" / "handout" / "quiz3.pdf")
-        msgs = only(messages(validate, validate.validate_materials), "ERROR")
-        assert any("quiz3.pdf" in m and "quiz3_題目.pdf" in m for m in msgs), msgs
-
     def test_case_mismatch(self, site):
-        _, validate, root = site
-        pdf(self.course(root) / "1151" / "handout" / "handout1_填空.pdf")
-        write(self.course(root) / "1151" / "schedule.json", [{"topic": "A", "sessions": [session("2026-09-09 18:30", handout="Handout1")]}])
-        msgs = only(messages(validate, validate.validate_materials), "ERROR")
-        assert any("Handout1" in m and "大小寫" in m and "handout1" in m for m in msgs), msgs
+        _, _, root = site
+        pdf(self.course(root) / "1151" / "handout" / "handout1.pdf")
+        msgs = self.schedule(site, session("2026-09-09", files=[item("handout/Handout1.pdf")]))
+        assert len(msgs) == 1 and msgs[0].startswith("ERROR"), msgs
+        assert "Handout1" in msgs[0] and "大小寫" in msgs[0] and "handout/handout1.pdf" in msgs[0], msgs
 
     def test_links_json_internal_path(self, site):
         _, validate, root = site
@@ -299,22 +337,19 @@ class TestValidate:
         assert any("handout" in m and "學期資料夾" in m for m in msgs), msgs
 
     def test_missing_and_unused_pdf_warn(self, site):
-        _, validate, root = site
-        pdf(self.course(root) / "1151" / "handout" / "handout1_填空.pdf")
-        pdf(self.course(root) / "1151" / "handout" / "handout2_填空.pdf")
-        write(self.course(root) / "1151" / "schedule.json", [{"topic": "A", "sessions": [
-            session("2026-09-09 18:30", handout="handout1"), session("2026-09-16 18:30", handout="handout9")]}])
-        msgs = messages(validate, validate.validate_materials)
+        _, _, root = site
+        pdf(self.course(root) / "1151" / "handout" / "a.pdf")
+        pdf(self.course(root) / "1151" / "exam" / "沒用到.pdf")
+        msgs = self.schedule(site, session("2026-09-09", files=[item("handout/a.pdf")]), session("2026-09-16", files=[item("handout/還沒放.pdf")]))
         assert not only(msgs, "ERROR"), msgs
         warns = only(msgs, "WARN")
-        assert len(warns) == 2 and any("handout9" in m for m in warns) and any("handout2" in m for m in warns), warns
+        assert len(warns) == 2 and any("還沒放.pdf" in m for m in warns) and any("沒用到.pdf" in m for m in warns), warns
 
-    def test_handouts_only_match_within_semester(self, site):
-        _, validate, root = site
-        pdf(self.course(root) / "1142" / "handout" / "handout1_填空.pdf")
-        write(self.course(root) / "1151" / "schedule.json", [{"topic": "A", "sessions": [session("2026-09-09 18:30", handout="handout1")]}])
-        warns = only(messages(validate, validate.validate_materials), "WARN")
-        assert any("1151" in m and "handout1" in m for m in warns), warns
+    def test_files_only_come_from_their_semester(self, site):
+        _, _, root = site
+        pdf(self.course(root) / "1142" / "handout" / "a.pdf")
+        warns = only(self.schedule(site, session("2026-09-09", files=[item("handout/a.pdf")])), "WARN")
+        assert any("1151/schedule.json" in m and "handout/a.pdf" in m for m in warns), warns
 
     def test_private_is_error(self, site):
         _, validate, root = site
@@ -370,7 +405,9 @@ def test_templates_follow_the_rules():
     for topic in json.loads((T / "schedule.json").read_text(encoding="utf-8")):
         assert rules.field_problems(topic, rules.TOPIC_FIELDS) == []
         for s in topic["sessions"]:
-            assert rules.field_problems(s, rules.SESSION_FIELDS) == [] and rules.DATE_PATTERN.match(s["date"]) and rules.TIME_PATTERN.match(s["time"])
+            assert rules.field_problems(s, rules.SESSION_FIELDS) == [] and rules.date_problem(s["date"]) is None and rules.time_problem(s["time"]) is None
+            for f in s["files"]:
+                assert rules.field_problems(f, rules.FILE_FIELDS) == [] and f.get("open", "start") in rules.OPEN_TIMES
 
 
 def test_unused_home_intro_and_draft_mark_are_gone():

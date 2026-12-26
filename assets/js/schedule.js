@@ -1,7 +1,7 @@
 // 研討時間的計算：解析日期、整理成每次研討一筆、焦點研討、近期研討、時間軸露出範圍、檔案開放判斷。
 // 不碰畫面、不讀網址；「現在」一律由參數傳入。site.js 負責畫面，tests/test_schedule.py 用 Node 測這份。
 //
-// 研討時間一律是台灣時間（+08:00）：schedule.json 的 "2026-12-09 18:30"、?now=2026-12-09T19:00、
+// 研討時間一律是台灣時間（+08:00）：schedule.json 的 "2026-12-09" 與 "18:30–20:30"、?now=2026-12-09T19:00、
 // 畫面上的 12/9、週三、18:30 都以台灣時間計算，跟看網頁的電腦設在哪個時區無關。
 
 const TW_OFFSET_MS = 8 * 3600000;
@@ -10,8 +10,6 @@ export const DAY_MS = 86400000;
 // 網站上用的是 site.json 的 recent_days_before／recent_days_after，這兩個只是沒傳天數時的預設。
 export const RECENT_DAYS_BEFORE = 3;
 export const RECENT_DAYS_AFTER = 7;
-// time 缺漏或格式不對時的下課時間：寧可晚一點開放解答，也不要因為格式問題提早露出
-const FALLBACK_END = [21, 0];
 // 時間軸平常露出幾場（目前＋下一次）
 const TIMELINE_SHOWN = 2;
 
@@ -39,12 +37,17 @@ export const clockTime = date => { const p = twParts(date); return `${pad(p.hour
 const dayNumber = date => { const p = twParts(date); return Date.UTC(p.year, p.month - 1, p.day) / DAY_MS; };
 export const sameDay = (a, b) => dayNumber(a) === dayNumber(b);
 
-// schedule.json 的 date："YYYY-MM-DD HH:MM"（中間也可以是 T），台灣時間；格式不對回傳 null
-export function parseScheduleDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(String(value ?? "").trim());
-  if (!match) return null;
-  const [, year, month, day, hour, minute] = match.map(Number);
-  return twDate(year, month, day, hour, minute);
+// 一次研討的開始與結束：date 是 "YYYY-MM-DD"，time 是 "18:30–20:30"，台灣時間。
+// 缺漏、格式不對、日期或時刻不存在、結束不比開始晚：回傳 null（validate-content.py 會先報錯）。
+export function sessionTimes(date, time) {
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date ?? "").trim());
+  const clock = /^(\d{1,2}):(\d{2})\s*[-–—~]\s*(\d{1,2}):(\d{2})$/.exec(String(time ?? "").trim());
+  if (!day || !clock) return null;
+  const ymd = day.slice(1).map(Number);
+  const [startHour, startMinute, endHour, endMinute] = clock.slice(1).map(Number);
+  const start = twDate(...ymd, startHour, startMinute);
+  const end = twDate(...ymd, endHour, endMinute);
+  return start && end && end > start ? { start, end } : null;
 }
 
 // ?now= 的值：沒寫時區的當台灣時間（2026-12-09T19:00、2026-12-09 19:00、2026-12-09）；
@@ -65,15 +68,6 @@ export function parseNow(value) {
   return null;
 }
 
-// 一次研討的下課時間：time 欄位（"18:30–20:30"）的後半，跟 date 同一天；
-// 用在「研討結束」的判斷，以及小考解答的開放時間。
-export function sessionEndDate(start, time) {
-  const match = /^\s*\d{1,2}:\d{2}\s*[-–—~]\s*(\d{1,2}):(\d{2})\s*$/.exec(String(time ?? ""));
-  const [hour, minute] = match ? [Number(match[1]), Number(match[2])] : FALLBACK_END;
-  const p = twParts(start);
-  return twDate(p.year, p.month, p.day, hour, minute) || twDate(p.year, p.month, p.day, ...FALLBACK_END);
-}
-
 // schedule.json 每一筆是一個主題 { topic, description, sessions: [...] }。
 // 舊格式（沒有 sessions，date／time／… 直接寫在主題上）當成只有一次研討的主題。
 export function topicSessions(item) {
@@ -81,50 +75,40 @@ export function topicSessions(item) {
   return item?.date ? [item] : [];
 }
 
-// 每次研討的類型字樣：有 label 照寫；否則依這次的檔案判斷
-export function sessionKind(session) {
-  const custom = String(session?.label ?? "").trim();
-  if (custom) return custom;
-  if (session?.handout && session?.quiz) return "進度・測驗";
-  if (session?.quiz) return "測驗";
-  if (session?.handout) return "進度";
-  return "研討";
+// 一次研討的附件（files）：[{ group, name, file, open }]，組名、名稱、檔名都照 schedule.json 寫的。
+// file 從學期資料夾算起；open 是 "start"／"end" 時，研討開始／結束才開放（時間到之前網頁上沒有按鈕）。
+// semester 是 site-manifest.json 裡這個學期的資料；不在它的 files 裡的檔案標成 missing（還沒放上）。
+function sessionFiles(session, semester, times) {
+  const folder = String(semester?.schedule ?? "").replace(/[^/]*$/, "");
+  const available = new Set(semester?.files || []);
+  return (Array.isArray(session.files) ? session.files : []).filter(item => item?.file).map(item => ({
+    group: item.group || "", name: item.name || "", answer: String(item.name ?? "").includes("解答"),
+    path: folder + item.file, missing: !available.has(item.file), opensAt: times[item.open],
+  }));
 }
 
-// schedule.json 攤平成「一次研討一筆」，依開始時間排序。course 是 site-manifest.json 裡這門課的資料
-// （handouts、quizzes），用來接上 PDF。date 格式不對的研討直接略過。
-export function normaliseSessions(courseName, items, course, now) {
-  const handouts = Array.isArray(course?.handouts) ? course.handouts : [];
-  const quizzes = Array.isArray(course?.quizzes) ? course.quizzes : [];
-  const same = (a, b) => String(a ?? "").trim() === String(b ?? "").trim();
+// schedule.json 攤平成「一次研討一筆」，依開始時間排序。date 或 time 不對的研討直接略過。
+export function normaliseSessions(courseName, items, semester, now) {
   return (Array.isArray(items) ? items : []).flatMap((item, topicIndex) => topicSessions(item).map(session => {
-    const start = parseScheduleDate(session?.date);
-    if (!start) return null;
-    const end = sessionEndDate(start, session.time);
-    const handout = session.handout ? handouts.find(h => same(h?.title, session.handout)) : null;
-    const quiz = session.quiz ? quizzes.find(q => same(q?.title, session.quiz)) : null;
-    const files = [];
-    if (handout?.blank) files.push({ noun: "講義", label: "填空", answer: false, path: handout.blank });
-    if (handout?.sol) files.push({ noun: "講義", label: "解答", answer: true, path: handout.sol });
-    // 小考題目在研討開始時開放、解答在下課時開放（時間到之前網頁上沒有按鈕）
-    if (quiz?.problem) files.push({ noun: "小考", label: "題目", answer: false, path: quiz.problem, opensAt: start });
-    if (quiz?.solution) files.push({ noun: "小考", label: "解答", answer: true, path: quiz.solution, opensAt: end });
+    const times = sessionTimes(session?.date, session?.time);
+    if (!times) return null;
+    const { start, end } = times;
     return {
       course: courseName, topicIndex, topic: item.topic, description: item.description || "",
-      time: session.time || "", location: session.location || "", kind: sessionKind(session),
+      time: session.time, location: session.location || "", kind: String(session.label ?? "").trim() || "研討",
       start, end, started: start <= now, ended: end < now,
-      files, quizMissing: Boolean(session.quiz && !quiz), now,
+      files: sessionFiles(session, semester, times), now,
     };
   })).filter(Boolean).sort((a, b) => a.start - b.start);
 }
 
 // ---------------------------------------------------------------------------
-// 學期：materials/<課程>/<學期四碼>/schedule.json＋handout/（1151＝115 學年第 1 學期）
+// 學期：materials/<課程>/<學期四碼>/schedule.json＋這學期的 PDF（1151＝115 學年第 1 學期）
 // ---------------------------------------------------------------------------
 export const semesterLabel = id => `${String(id).slice(0, 3)}-${String(id).slice(3)}`;
 
-// 一門課所有學期的研討攤平成一串、依時間排序。講義只在同一學期裡配對（每學期都可以有 handout1）。
-// semesters：[{ id, label, items（schedule.json 的內容）, handouts, quizzes }]
+// 一門課所有學期的研討攤平成一串、依時間排序。附件只用同一學期的檔案（每學期都可以有 handout1）。
+// semesters：[{ id, label, items（schedule.json 的內容）, schedule（路徑）, files }]
 export function courseSessions(courseName, courseTitle, semesters, now) {
   return (Array.isArray(semesters) ? semesters : []).flatMap(semester =>
     normaliseSessions(courseName, semester.items, semester, now).map(session => ({
@@ -199,7 +183,7 @@ export function groupRuns(items) {
   return runs;
 }
 
-// 檔案開放了沒：沒有 opensAt（講義）一直開放；有的話時間到（含那一分鐘）才開放
+// 檔案開放了沒：沒有 opensAt（沒寫 open）一直開放；有的話時間到（含那一分鐘）才開放
 export const fileIsOpen = (file, now) => !file.opensAt || file.opensAt <= now;
 
 // 還沒開放時顯示的時間：跟研討同一天只寫「20:30」，不同天加日期「12/10 20:30」

@@ -1,4 +1,4 @@
-"""Bambook 的內容規則：檔名、資料夾、front matter、JSON 欄位。
+"""Bambook 的內容規則：資料夾、front matter、JSON 欄位、研討的日期時間與附件。
 
 build-index.py（產生索引）與 validate-content.py（檢查內容）共用這一份，規則只寫在這裡。
 只用標準函式庫。
@@ -11,6 +11,7 @@ import json
 import os
 import re
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -48,26 +49,25 @@ ARTICLE_DATE_PREFIX = re.compile(r"^\d{4}-\d{2}-\d{2}[-_ ]*")
 
 
 # ---------------------------------------------------------------------------
-# 講義與小考的檔名（放在 materials/<課程>/<學期>/handout/）
+# 研討的附件（schedule.json 每次研討的 files）
 # ---------------------------------------------------------------------------
-# 講義：handoutN_填空.pdf／handoutN_解答.pdf；小考：quizN_題目.pdf／quizN_解答.pdf
-QUIZ_PREFIX = re.compile(r"(?i)^quiz")
-HANDOUT_SUFFIX = re.compile(r"[_\- ]?(填空|解答)$")
-QUIZ_SUFFIX = re.compile(r"[_\- ]?(題目|解答)$")
+OPEN_TIMES = ("start", "end")  # 選填的 open：研討開始／結束才開放；沒寫就一直開放
+QUIZ_FILE = re.compile(r"(?i)^quiz")  # 小考檔名；沒寫 open 時驗證會提醒，免得答案提早露出
 
 
-def classify_pdf(stem: str) -> tuple[str, str, str | None]:
-    """回傳 (種類, 名稱, 版本)。種類是 handout 或 quiz；版本是 blank／sol（講義）、problem／solution（小考）。
-    小考檔名沒寫「題目」或「解答」時版本是 None（驗證會報錯，索引會略過）。"""
-    if QUIZ_PREFIX.match(stem):
-        title = QUIZ_SUFFIX.sub("", stem).strip() or stem
-        if "題目" in stem:
-            return "quiz", title, "problem"
-        if "解答" in stem:
-            return "quiz", title, "solution"
-        return "quiz", title, None
-    title = HANDOUT_SUFFIX.sub("", stem).strip() or stem
-    return "handout", title, "sol" if "解答" in stem else "blank"
+def semester_files(folder: Path) -> list[str]:
+    """學期資料夾裡的 PDF（含子資料夾），路徑從學期資料夾算起，用 / 分隔。"""
+    found = (item for item in folder.rglob("*") if item.is_file() and item.suffix.lower() == ".pdf")
+    return sorted((item.relative_to(folder).as_posix() for item in found), key=str.casefold)
+
+
+def file_path_problem(path: str) -> str | None:
+    """附件路徑的寫法有沒有問題（檔案在不在另外檢查）。"""
+    if "\\" in path or path.startswith("/") or ".." in path.split("/") or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", path):
+        return "要從學期資料夾算起、用 / 分隔，例如 handout/handout1.pdf"
+    if not path.lower().endswith(".pdf"):
+        return "只能放 PDF，檔名結尾要有 .pdf"
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -89,7 +89,8 @@ SITE_FIELDS = {
 SITE_NUMBER_DEFAULTS = {
     "home_articles": 4, "recent_days_before": 3, "recent_days_after": 7, "course_articles": 6, "footer_items": 4,
 }
-SESSION_FIELDS = {"date": TEXT, "time": TEXT, "location": TEXT, "handout": TEXT, "quiz": TEXT, "label": TEXT}
+SESSION_FIELDS = {"date": TEXT, "time": TEXT, "location": TEXT, "label": TEXT, "files": (list,)}
+FILE_FIELDS = {"group": TEXT, "name": TEXT, "file": TEXT, "open": TEXT}
 TOPIC_FIELDS = {"topic": TEXT, "description": TEXT, "sessions": (list,), **SESSION_FIELDS}  # 舊格式：研討直接寫在主題上
 ENTRY_FIELDS = {
     "title": TEXT, "type": TEXT, "date": TEXT, "status": TEXT, "visibility": TEXT, "summary": TEXT,
@@ -101,8 +102,42 @@ ARTICLE_FIELDS = {"title": TEXT, "date": TEXT, "tags": TEXT, "summary": TEXT, "s
 VISIBILITIES = ("public", "unlisted")
 TYPE_NAMES = {str: "文字", int: "整數", float: "數字", bool: "true 或 false", list: "陣列 [ ]", dict: "物件 { }"}
 
-DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
-TIME_PATTERN = re.compile(r"^\s*\d{1,2}:\d{2}\s*[-–—~]\s*\d{1,2}:\d{2}\s*$")
+# 已經拿掉的欄位：還有人寫時，說明改成什麼
+REMOVED_FIELDS = {
+    key: "附件改寫在 \"files\"：[{ \"group\": \"" + group + "\", \"name\": \"…\", \"file\": \"handout/….pdf\" }]，格式見 templates/schedule.json"
+    for key, group in (("handout", "Handout"), ("quiz", "Quiz"))
+}
+
+DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+OLD_DATE_PATTERN = re.compile(r"^(\d{4}-\d{2}-\d{2})[ T]\d{1,2}:\d{2}$")
+TIME_PATTERN = re.compile(r"^\s*(\d{1,2}):(\d{2})\s*[-–—~]\s*(\d{1,2}):(\d{2})\s*$")
+
+
+def date_problem(value: str) -> tuple[str, str] | None:
+    """研討的 date：只寫日期。沒問題回傳 None，有問題回傳 (原因, 建議)。"""
+    old = OLD_DATE_PATTERN.match(value)
+    if old:
+        return f"date「{value}」只寫日期，時刻寫在 time", f"改成 \"{old[1]}\""
+    try:
+        if DATE_PATTERN.match(value) and datetime.strptime(value, "%Y-%m-%d"):
+            return None
+    except ValueError:
+        pass
+    return f"date「{value}」格式不對", "要寫成 2026-12-09（年-月-日，日期要存在）"
+
+
+def time_problem(value: str) -> tuple[str, str] | None:
+    """研討的 time：開始–結束。開始與結束時間（小考開放時間）都從這裡算。"""
+    match = TIME_PATTERN.match(value)
+    hint = "要寫成 18:30–20:30（開始–結束，24 小時制）"
+    if not match:
+        return f"time「{value}」格式不對", hint
+    start_hour, start_minute, end_hour, end_minute = map(int, match.groups())
+    if max(start_hour, end_hour) > 23 or max(start_minute, end_minute) > 59:
+        return f"time「{value}」有不存在的時刻", hint
+    if (end_hour, end_minute) <= (start_hour, start_minute):
+        return f"time「{value}」的結束要比開始晚", hint
+    return None
 
 
 def type_name(types: tuple[type, ...]) -> str:
@@ -116,6 +151,9 @@ def field_problems(data: dict[str, Any], spec: dict[str, tuple[type, ...]]) -> l
     problems = []
     for key, value in data.items():
         if key not in spec:
+            if key in REMOVED_FIELDS and "files" in spec:
+                problems.append((key, f"「{key}」這個欄位拿掉了", REMOVED_FIELDS[key]))
+                continue
             close = difflib.get_close_matches(key, spec, n=1, cutoff=0.6) or difflib.get_close_matches(key.lower(), spec, n=1, cutoff=0.6)
             hint = f"是不是要寫「{close[0]}」？" if close else "可以用的欄位：" + "、".join(spec)
             problems.append((key, f"沒有「{key}」這個欄位", hint))

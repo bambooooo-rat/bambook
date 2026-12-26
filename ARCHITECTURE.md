@@ -28,7 +28,7 @@ bambook 是 SU 的**純靜態學習資料站**：課輔社群（師大微積分�
 ```mermaid
 flowchart LR
   subgraph 內容檔["內容檔（SU 手動放）"]
-    M["materials/&lt;課程&gt;/<br>course.json、textbook/ slide/ practice/<br>&lt;學期&gt;/schedule.json、handout/"]
+    M["materials/&lt;課程&gt;/<br>course.json、textbook/ slide/ practice/<br>&lt;學期&gt;/schedule.json、handout/*.pdf"]
     SJ["site.json<br>（網站文字與數字）"]
     C["content/&lt;分類&gt;/*.md<br>（文章）"]
     E["entries/tools/&lt;id&gt;/<br>index.html + meta.json"]
@@ -101,7 +101,7 @@ bambook/
 │  ├─ practice/links.json     練習與資源的連結 [{title, url}]
 │  ├─ <學期>/                 例如 1151（115 學年上學期）、1142（114 學年下學期）
 │  │  ├─ schedule.json        這學期的研討時間表
-│  │  └─ handout/             這學期的講義 handoutN_填空／_解答.pdf、小考 quizN_題目／_解答.pdf
+│  │  └─ handout/             這學期的講義、小考等 PDF（檔名與子資料夾不限，由 schedule.json 的 files 指定）
 │  └─ *.pdf（根目錄）         目前放課綱 PDF，網站不會讀到（不在索引裡）
 ├─ content/<分類>/*.md        〔內容〕文章（目前：微積分、預備知識）
 ├─ content/_drafts/           〔本機〕草稿，不進 git、不進索引（6.5）
@@ -154,8 +154,7 @@ bambook/
   "syllabus": null,
   "semesters": [{
     "id": "1151", "label": "115-1", "schedule": "materials/微積分乙/1151/schedule.json",
-    "handouts": [{ "title": "handout0", "blank": "materials/微積分乙/1151/handout/handout0_填空.pdf", "sol": "…/handout0_解答.pdf" }],
-    "quizzes": [{ "title": "quiz4", "problem": "materials/微積分乙/1151/handout/quiz4_題目.pdf", "solution": "…/quiz4_解答.pdf" }]
+    "files": ["handout/handout0_填空.pdf", "handout/handout0_解答.pdf", "…"], "resources": 10
   }],
   "textbooks": [{ "title": "Single Variable Calculus …", "author": "Stewart", "version": "9e", "path": "materials/微積分乙/textbook/….pdf" }],
   "slides": [{ "category": "師大工教112學年上課簡報", "files": [{ "name": "Chapter 1 Functions", "path": "…" }] }],
@@ -176,9 +175,9 @@ bambook/
 
 | 欄位 | 從哪裡來 | 規則 |
 |---|---|---|
-| `semesters` | `<學期>/` | 依學期代號小到大。每學期的 `schedule`、`handouts`、`quizzes` 只看**自己資料夾**，所以 115-1 和 115-2 都可以有 `handout1`。 |
-| `handouts` | `<學期>/handout/*.pdf`，檔名**不是** `quiz` 開頭 | 檔名結尾 `_填空`／`_解答`（前面可以是 `_`、`-`、空格或沒有）；去掉後當 `title`。 |
-| `quizzes` | `<學期>/handout/*.pdf`，檔名 `quiz` 開頭 | 含「題目」→ `problem`，含「解答」→ `solution`；兩者都沒有 validate 報 ERROR。 |
+| `semesters` | `<學期>/` | 依學期代號小到大。每學期的 `schedule`、`files` 只看**自己資料夾**，所以 115-1 和 115-2 都可以有 `handout1`。 |
+| `semesters[].files` | `<學期>/` 裡所有 PDF（含子資料夾） | 路徑從學期資料夾算起。網頁用它判斷 schedule.json 寫的檔案放上了沒。 |
+| `semesters[].resources` | `<學期>/schedule.json` | 教材頁「N 份研討資料」的數字：每次研討的每一組（`group`）算一份，檔案都還沒放上的不算（`count_resources()`）。 |
 | `textbooks` | `textbook/*.pdf` | 檔名以「 - 」切成 書名／作者／版本。 |
 | `slides` | `slide/<分類>/*.pdf` | 子資料夾名稱是分類；直接放在 `slide/` 下的 PDF 不會被讀到。 |
 | `practice.exams` | `practice/*.pdf` | 試題。 |
@@ -198,8 +197,20 @@ bambook/
     "topic": "黎曼和與積分",
     "description": "黎曼和、定積分的定義、定積分的性質、微積分基本定理、羅必達法則",
     "sessions": [
-      { "date": "2026-11-04 18:30", "time": "18:30–20:30", "location": "科工學院 三樓 研討六", "handout": "handout4" },
-      { "date": "2026-11-11 18:30", "time": "18:30–20:30", "location": "科工學院 三樓 研討六", "quiz": "quiz4" }
+      {
+        "date": "2026-11-04", "time": "18:30–20:30", "location": "科工學院 三樓 研討六", "label": "進度",
+        "files": [
+          { "group": "Handout", "name": "填空", "file": "handout/handout4_填空.pdf" },
+          { "group": "Handout", "name": "解答", "file": "handout/handout4_解答.pdf" }
+        ]
+      },
+      {
+        "date": "2026-11-11", "time": "18:30–20:30", "location": "科工學院 三樓 研討六", "label": "測驗",
+        "files": [
+          { "group": "Quiz", "name": "題目", "file": "handout/quiz4_題目.pdf", "open": "start" },
+          { "group": "Quiz", "name": "解答", "file": "handout/quiz4_解答.pdf", "open": "end" }
+        ]
+      }
     ]
   }
 ]
@@ -209,15 +220,14 @@ bambook/
 |---|---|---|---|
 | 主題 | `topic` | 是 | 主題名稱（時間軸左側、首頁焦點的大字）。 |
 | 主題 | `description` | 否 | 只在時間軸「目前」那一次下面顯示。 |
-| 主題 | `sessions` | 否 | 每次研討。沒有 `sessions` 時，主題本身被當成一次研討（舊格式，`site.js:821`）。 |
-| 研討 | `date` | 是 | `YYYY-MM-DD HH:MM`（開始時間）。格式不對：驗證報 ERROR、網頁直接略過這次研討。 |
-| 研討 | `time` | 建議 | 給人看的時段，必須是 `HH:MM` + `-`／`–`／`—`／`~` + `HH:MM`；結束時間由它算出。 |
+| 主題 | `sessions` | 否 | 每次研討。沒有 `sessions` 時，主題本身被當成一次研討（舊格式，`topicSessions()`）。 |
+| 研討 | `date` | 是 | `YYYY-MM-DD`，只寫日期。 |
+| 研討 | `time` | 是 | `HH:MM` + `-`／`–`／`—`／`~` + `HH:MM`，24 小時制，結束要比開始晚。開始與結束時間都從這裡算。 |
 | 研討 | `location` | 否 | 地點。 |
-| 研討 | `handout` | 否 | 講義的 `title`（例如 `"handout4"`），用來接上 Handout 的填空／解答 PDF。 |
-| 研討 | `quiz` | 否 | 小考的 `title`（例如 `"quiz4"`），用來接上 Quiz 的題目／解答 PDF。 |
-| 研討 | `label` | 否 | 自訂類型字樣；不填時自動判斷（見下）。 |
+| 研討 | `label` | 否 | 類型字樣（「進度」「測驗」「模擬考」…），照寫顯示；沒寫顯示「研討」。 |
+| 研討 | `files` | 否 | 這次研討的附件，見 3.3。 |
 
-欄位名稱打錯（例如 `"handouts"`、`"Date"`）validate 會報 ERROR，並提示最接近的正確名稱。
+`date` 或 `time` 缺漏、格式不對：驗證報 ERROR、網頁略過這次研討。欄位名稱打錯（例如 `"lable"`、`"Date"`）validate 會報 ERROR，並提示最接近的正確名稱。2026-12-27 拿掉的 `handout`、`quiz` 欄位也會報 ERROR，並提示改寫 `files`。
 
 **`normaliseSessions()`（`schedule.js`）把 schedule 攤平成「一次研討一筆」**；`courseSessions()` 把一門課每個學期的研討合在一起，每筆多帶 `courseTitle`、`semester`、`semesterLabel`。每筆欄位：
 
@@ -226,8 +236,7 @@ bambook/
   course, topicIndex, topic, description, time, location, kind,
   start, end,           // Date 物件
   started, ended,       // start <= 現在；end < 現在
-  files: [{ noun: "講義"|"小考", label: "填空"|"解答"|"題目", answer, path, opensAt? }],
-  quizMissing,          // schedule 寫了 quiz，但索引裡找不到這個 quiz
+  files: [{ group, name, answer, path, missing, opensAt }],  // answer：name 含「解答」；missing：索引裡沒有這個檔案
   now                   // 計算用的「現在」
 }
 ```
@@ -237,8 +246,7 @@ bambook/
 #### 日期怎麼讀
 
 - **研討時間一律是台灣時間（+08:00）**，跟看網頁的電腦設在哪個時區無關（3.1 起）。計算都在 `assets/js/schedule.js`。
-- `parseScheduleDate()`（`schedule.js:42`）：只接受 `YYYY-MM-DD HH:MM`（中間也可以是 `T`），日期不存在（2/30、25:00）也不算。不合格回傳 `null`，這次研討被丟掉。
-- `sessionEndDate()`（`schedule.js:69`）：從 `time` 取「–」後面的時間，跟 `date` 同一天組成結束時間；`time` 缺漏或格式不對時，退回**當天 21:00**。
+- `sessionTimes(date, time)`：`date` 加上 `time` 的前半是開始、後半是結束。缺漏、格式不對、日期或時刻不存在、結束不比開始晚，都回傳 `null`，這次研討被丟掉（validate 會先擋下）。
 - 「現在」來自 site.js 的 `now()`（`site.js:630`）：網址有 `?now=…` 就交給 `parseNow()`（`schedule.js:51`）解讀，否則用真實時間。`?now=` 沒寫時區時當台灣時間（`2026-12-09T19:00`、`2026-12-09 19:00`、`2026-12-09`），寫了 `Z` 或 `+08:00` 就照寫的。
 
 #### topicIndex
@@ -252,26 +260,29 @@ bambook/
 
 #### 類型字樣（kind）
 
-`sessionKind()`（`schedule.js:84`）：有 `label` 照寫；否則 handout＋quiz →「進度・測驗」、只有 quiz →「測驗」、只有 handout →「進度」、都沒有 →「研討」。
+照 `label` 寫的顯示，沒寫是「研討」。程式不從附件推測類型。
 
-### 3.3 講義（填空／解答）與小考（題目／解答）
+### 3.3 研討的附件（files）
 
-檔案都放在 `materials/<課程>/<學期>/handout/`，只跟**同一學期**的 schedule.json 配對：
+每次研討用 `files` 直接列出 PDF；每一屆的檔案不同，所以組名、名稱、檔名都不寫死在程式裡（SU，2026-12-27）。每一項：
 
-| 種類 | 檔名 | schedule 寫法 | 網頁上何時出現 |
-|---|---|---|---|
-| 講義填空 | `handout4_填空.pdf` | `"handout": "handout4"` | 檔案在、而且索引裡有，就一直出現 |
-| 講義解答 | `handout4_解答.pdf` | 同上 | **沒有時間限制**，檔案在就出現 |
-| 小考題目 | `quiz4_題目.pdf` | `"quiz": "quiz4"` | 研討開始時間（`date`）到了才變成連結 |
-| 小考解答 | `quiz4_解答.pdf` | 同上 | 研討結束時間（`time` 的後半，或 21:00）到了才變成連結 |
+| 欄位 | 寫什麼 |
+|---|---|
+| `group` | 組名，畫面左邊的小標（英文會顯示成大寫），自己取：`Handout`、`Quiz`、`Mock Exam`… 同名的排成一組 |
+| `name` | 連結上的字，自己取：「講義」「填空」「題目」「解答」… 含「解答」的用打勾圖示 |
+| `file` | PDF 路徑，從學期資料夾算起；檔名、子資料夾不限 |
+| `open` | 選填：`"start"`＝研討開始才開放，`"end"`＝研討結束才開放；不寫就一直開放 |
 
-`FILE_GROUPS`（`site.js:661`）定義兩組：`{noun: "講義", label: "Handout"}`、`{noun: "小考", label: "Quiz"}`。`sessionFileLinks()`（`site.js:663`）依序對每組：
+- 只能用**同一學期**資料夾裡的 PDF；`..`、`/` 開頭、完整網址都會報 ERROR。
+- 開放時間只看 `open`，跟檔名無關。小考要自己寫 `"start"`／`"end"`；檔名是 `quiz` 開頭卻沒寫 `open` 時，validate 會 WARN，免得答案提早露出。
+- 欄位表在 `content_rules.FILE_FIELDS`、`OPEN_TIMES`。
 
-1. 從 `session.files` 挑出這一組的檔案；按鈕文字：解答 →「解答」；講義非解答 →「填空」；小考非解答 →「題目」。
-2. 有 `opensAt` 而且還沒到：畫成不能點的灰字 `<span class="file-pending">`，例如「解答 20:30後」（滑過顯示「20:30 開放」；如果開放日跟研討不同天，前面加日期）。
-3. 已開放：畫成 PDF 連結（`ICONS.pdfBlank` 或 `ICONS.pdfAnswer`）。
-4. Quiz 組：`quizMissing` 時多一個「尚未放上」。（課程頁上已結束的研討用 CSS 把它藏起來，`site.css:916`。）
-5. 沒有任何項目的組不畫；兩組都沒有就整塊不畫。
+`schedule.js` 的 `sessionFiles()` 接上路徑與開放時間，`site.js` 的 `sessionFileLinks()` 依 `group` 第一次出現的順序分組，每組：
+
+1. 有 `opensAt` 而且還沒到：畫成不能點的灰字 `<span class="file-pending">`，例如「解答 20:30後」（滑過顯示「20:30 開放」）。
+2. 已開放：畫成 PDF 連結（`ICONS.pdfBlank`，或 `answer` 時 `ICONS.pdfAnswer`）。
+3. 還沒放上的檔案不畫；整組都還沒放上時顯示「尚未放上」（課程頁上已結束的研討用 CSS 把它藏起來）。
+4. 沒有 `files` 就整塊不畫。
 
 注意這是**畫面上的時間限制**，不是真的鎖：PDF 從 commit 那一刻起就是公開檔案，路徑也寫在 `site-manifest.json` 裡（CLAUDE.md 接受這個做法）。
 
@@ -362,7 +373,7 @@ front matter 是簡化版：一行一個 `key: value`，不支援 YAML 的清單
 每則訊息一行：`ERROR  檔案（第 N 行）：原因。怎麼改`，最後印「檢查完成：N 個 ERROR、M 個 WARN」。有 ERROR 時結束碼 1，commit 被擋。例如：
 
 ```text
-ERROR  materials/微積分乙/1151/schedule.json（第 12 行）：「handouts」不是可以用的欄位。是不是要寫「handout」？
+ERROR  materials/微積分乙/1151/schedule.json（第 12 行）：沒有「lable」這個欄位。是不是要寫「label」？
 ERROR  site.json（第 8 行）：少了逗號。上一行的結尾要加「,」
 ```
 
@@ -370,17 +381,18 @@ ERROR  site.json（第 8 行）：少了逗號。上一行的結尾要加「,」
 |---|---|
 | JSON 語法錯（site.json、course.json、links.json、schedule.json、meta.json），訊息翻成中文並指出行號 | ERROR |
 | 欄位名稱打錯（提示最接近的正確名稱）、型別不對（例如 `archived` 寫成 `"true"`、數字寫成文字） | ERROR |
-| `date` 不是 `YYYY-MM-DD HH:MM`、`time` 不是 `HH:MM–HH:MM` | ERROR |
+| `date` 或 `time` 沒寫、`date` 不是 `YYYY-MM-DD`（還寫著時刻也算）、`time` 不是 `HH:MM–HH:MM` 或結束不比開始晚 | ERROR |
 | 學期資料夾名稱不對（不是 `1151` 這種 4 位數） | ERROR |
-| 小考檔名沒有「題目」或「解答」 | ERROR |
-| schedule 寫的 handout／quiz 跟檔名只差大小寫；站內連結大小寫不一致 | ERROR |
+| 附件（`files`）少了 `group`／`name`／`file`、`open` 不是 `start`／`end`、路徑寫法不對或不是 PDF；還在用 `handout`／`quiz` 欄位 | ERROR |
+| 附件的 `file` 跟實際檔名只差大小寫；站內連結大小寫不一致 | ERROR |
 | `links.json` 的站內連結指到不存在的路徑 | ERROR |
 | 還有 `links.txt`、還有舊位置的 `materials/<課程>/schedule.json` 或 `handout/` | ERROR |
 | `visibility: private` 或其他不認得的值 | ERROR |
 | `entries/<類型>/<id>/` 沒有 `meta.json` 或 `index.html` | ERROR |
 | 單檔 > 100MB | ERROR |
-| schedule 寫了 handout／quiz，但這學期的 `handout/` 還沒有那個 PDF | WARN |
-| `handout/` 有 PDF，但 schedule 沒有任何研討用到它 | WARN |
+| schedule 寫了附件，但這學期資料夾裡還沒有那個 PDF | WARN |
+| 學期資料夾裡有 PDF，但 schedule 沒有任何研討用到它 | WARN |
+| 檔名是 `quiz` 開頭的附件沒寫 `open` | WARN |
 | meta.json 缺 `title` 或 `summary`；`content/` 最上層有 `.md`；文章短網址撞名 | WARN |
 | 單檔 > 90MB；全站 > 850MB（略過 `.git`、`node_modules`、`scratch` 等） | WARN |
 
@@ -407,7 +419,7 @@ ERROR  site.json（第 8 行）：少了逗號。上一行的結尾要加「,」
 | 新增／改名／刪除 PDF（課本、投影片、講義、小考、試題） | **要** | 網頁看不到新檔案；刪掉的檔案連結變成 404 |
 | 新增文章、改文章的 `title`／`tags`／`summary`／`slug`／`date` | **要** | 文章不出現、標題或 tag 是舊的、短網址頁不存在 |
 | 只改文章正文 | 不用（瀏覽器直接讀 .md） | 連結預覽的摘要（沒寫 summary 時）會是舊的 |
-| 改 `schedule.json` 的內容 | 不用（瀏覽器直接讀） | — |
+| 改 `schedule.json` 的內容 | 不用（瀏覽器直接讀） | 只有教材頁「N 份研討資料」的數字會是舊的 |
 | 新增學期資料夾或 `schedule.json` | **要** | 課程頁沒有這學期，首頁不會出現這學期的研討 |
 | 新增課程資料夾、改 `course.json`、改 `links.json` | **要** | 課程不出現、名稱／介紹／排序／封存／連結是舊的，`c/<課程>/` 不存在 |
 | 改 `site.json` | **要** | 頁尾、首頁介紹、各頁說明、搜尋描述是舊的 |
@@ -478,10 +490,9 @@ renderCourse()               麵包屑、課程分頁、課本、投影片、練
 ```
 site.js  loadAllSchedules()   每門課（含封存）每個學期 fetch schedule.json（同一次瀏覽只讀一次，存在 state.schedulesPromise）
           └ courseSessions(name, title, semesters, now())   ← schedule.js，每學期呼叫 normaliseSessions
-             ├ topicSessions()       :78   新舊格式
-             ├ parseScheduleDate()   :42
-             ├ sessionEndDate()      :69
-             └ sessionKind()         :84
+             ├ topicSessions()       新舊格式
+             ├ sessionTimes()
+             └ sessionFiles()
 schedule.js 其他：parseNow、isLive、focusSession、recentSessions、timelineWindow、groupRuns、fileIsOpen、fileOpenLabel、
             relativeWhen、shortDate／weekday／clockTime、semesterLabel、currentSemester、semesterGroups、semesterSummary
 ```
@@ -573,7 +584,9 @@ hover 效果都包在 `@media (hover: hover) and (pointer: fine)` 裡，觸控�
 | 新增一門課 | 新資料夾 `materials/<課>/`，可加 `course.json` | 6.1 |
 | 開新學期 | 新資料夾 `materials/<課>/<學期>/`，放 `schedule.json` 與 `handout/` | 6.2 |
 | 新增一次研討 | `materials/<課>/<學期>/schedule.json` | 6.3 |
-| 上傳講義、小考 | `materials/<課>/<學期>/handout/` | 6.4 |
+| 上傳講義、小考、模擬考等附件 | PDF 放 `materials/<課>/<學期>/handout/`，再寫進那次研討的 `files` | 6.4 |
+| 附件的組名、連結文字、開放時間 | `schedule.json` 那次研討 `files` 的 `group`、`name`、`open` | 3.3 |
+| 研討的類型字樣（進度、測驗、模擬考） | `schedule.json` 那次研討的 `label` | 3.2 |
 | 課程的顯示名稱、介紹、排序 | `materials/<課>/course.json` 的 `title`、`intro`、`order` | 3.1 |
 | 封存一門課（不再開課） | `materials/<課>/course.json` 加 `"archived": true` | 6.1 |
 | 新增、修改練習與資源的連結 | `materials/<課>/practice/links.json` | 3.1 |
@@ -605,7 +618,7 @@ hover 效果都包在 `@media (hover: hover) and (pointer: fine)` 裡，觸控�
 
 1. 在課程資料夾裡新增學期資料夾，例如 `materials/微積分乙/1152/`（115 學年下學期；最後一碼 1＝上、2＝下）。
 2. 複製 `templates/schedule.json` 成 `materials/微積分乙/1152/schedule.json`，照 6.3 寫研討。
-3. 講義與小考放 `materials/微積分乙/1152/handout/`（6.4）。編號可以從 1 重新開始，不會跟上學期的 `handout1` 混在一起。
+3. 講義、小考等 PDF 放 `materials/微積分乙/1152/handout/`（6.4）。編號可以從 1 重新開始，不會跟上學期的 `handout1` 混在一起。
 4. 課本、投影片、練習資源不用搬，各學期共用。
 5. commit。課程頁會自動把「目前學期」（最早一場還沒結束的研討所在的學期）展開，其他學期各收成一列；首頁照常顯示最近的研討。舊學期的資料夾不用動。
 
@@ -615,31 +628,44 @@ hover 效果都包在 `@media (hover: hover) and (pointer: fine)` 裡，觸控�
 2. 新主題：在陣列最後加一筆 `{ "topic": …, "description": …, "sessions": [ … ] }`。同一個主題的新研討：加在它的 `sessions` 裡。
 3. 每次研討寫：
    ```json
-   { "date": "2027-03-03 18:30", "time": "18:30–20:30", "location": "科工學院 三樓 研討六", "handout": "handout7" }
+   {
+     "date": "2027-03-03", "time": "18:30–20:30", "location": "科工學院 三樓 研討六", "label": "進度",
+     "files": [
+       { "group": "Handout", "name": "填空", "file": "handout/handout7_填空.pdf" },
+       { "group": "Handout", "name": "解答", "file": "handout/handout7_解答.pdf" }
+     ]
+   },
+   {
+     "date": "2027-03-10", "time": "18:30–20:30", "location": "科工學院 三樓 研討六", "label": "測驗",
+     "files": [
+       { "group": "Quiz", "name": "題目", "file": "handout/quiz7_題目.pdf", "open": "start" },
+       { "group": "Quiz", "name": "解答", "file": "handout/quiz7_解答.pdf", "open": "end" }
+     ]
+   }
    ```
-   - `date` 一定是 `YYYY-MM-DD HH:MM`（24 小時制、補零）。
-   - `time` 一定是 `HH:MM–HH:MM`，小考解答在後面那個時間開放。
-   - 進度週寫 `handout`，測驗週寫 `quiz`；值是檔名去掉 `_填空`／`_解答`／`_題目`。
-   - 檔案還沒準備好也可以先寫（驗證只會 WARN），小考會顯示「尚未放上」。
+   - `date` 只寫日期 `YYYY-MM-DD`（補零）；時刻只寫在 `time`，`HH:MM–HH:MM`（24 小時制）。
+   - `label` 是類型字樣，自己取；附件寫在 `files`（6.4），沒有附件就不寫。
+   - 檔案還沒準備好也可以先寫（驗證只會 WARN），網頁會顯示「尚未放上」。
 4. 注意 JSON 的逗號：每筆之間要逗號，最後一筆後面不能有（寫錯 commit 會被擋，訊息會指出第幾行）。
 5. 用 `?now=` 預覽（6.8）→ commit。
 
-### 6.4 上傳講義與小考的四種檔案
+### 6.4 上傳附件（講義、小考、模擬考…）
 
-全部放在 `materials/<課程>/<學期>/handout/`，檔名照這個格式（N 換成編號，跟 schedule.json 寫的一致）：
+1. PDF 放進 `materials/<課程>/<學期>/`，習慣放在 `handout/`。檔名不限，但建議小考用 `quiz` 開頭，忘了寫開放時間時驗證會提醒。
+2. 在 `schedule.json` 那次研討的 `files` 各加一項：
 
-| 檔案 | 檔名 | 網頁上何時看得到 |
-|---|---|---|
-| 講義填空版 | `handoutN_填空.pdf` | 上傳後就看得到 |
-| 講義解答 | `handoutN_解答.pdf` | **上傳後就看得到**（沒有時間鎖：不想太早公開，就晚點再上傳） |
-| 小考題目 | `quizN_題目.pdf` | 那次研討的開始時間 |
-| 小考解答 | `quizN_解答.pdf` | 那次研討的結束時間 |
+   | 欄位 | 寫什麼 |
+   |---|---|
+   | `group` | 組名，畫面左邊的小標（英文會顯示成大寫），自己取：`Handout`、`Quiz`、`Mock Exam`… 同名的排成一組 |
+   | `name` | 連結上的字，自己取：「講義」「填空」「題目」「解答」… 含「解答」的用打勾圖示 |
+   | `file` | PDF 路徑，從學期資料夾算起；檔名、子資料夾不限 |
+   | `open` | 選填：`"start"`＝研討開始才開放，`"end"`＝研討結束才開放；不寫就一直開放 |
 
-1. 檔名的 `handout`／`quiz` 用小寫、`_` 連接、副檔名 `.pdf`。小考檔名一定要以 `quiz` 開頭、包含「題目」或「解答」（不然 validate 報 ERROR）。
-2. 確認 `schedule.json` 有對應的 `"handout": "handoutN"` 或 `"quiz": "quizN"`。
-3. 要換新版：直接用同檔名覆蓋。
-4. 本機預覽要先跑一次 `.venv\Scripts\python tools\build-index.py`（不然預覽看不到新檔）；commit 時 hook 會自動跑。
-5. 提醒：檔案一 push 就能用網址直接下載，時間限制只是網頁上沒有按鈕。
+   只有一個檔案的講義寫一項就好：`{ "group": "Handout", "name": "講義", "file": "handout/handout1.pdf" }`。
+3. 講義解答不寫 `open` 就是**上傳後就看得到**；要等下課才開放就加 `"open": "end"`。
+4. 要換新版：直接用同檔名覆蓋。
+5. 本機預覽要先跑一次 `.venv\Scripts\python tools\build-index.py`（不然新檔會顯示「尚未放上」）；commit 時 hook 會自動跑。
+6. 提醒：檔案一 push 就能用網址直接下載，時間限制只是網頁上沒有按鈕。
 
 ### 6.5 新增文章、不列出的文章、草稿
 
@@ -828,16 +854,16 @@ SU 自己設計的教具（面積、截面法、圓盤／圓環法、剝殼法�
 
 | 檔案 | 項數 | 內容 |
 |---|---|---|
-| `tests/test_build.py` | 17 | 在暫存資料夾建假網站：短網址代號（去日期、front matter slug、中文、撞名加資料夾）、摘要擷取、短網址頁的內容與跳脫、預覽不含日期、舊頁清理但保留手動資料夾、沒變不重寫；validate：schedule 日期與時段 ERROR、缺講義 WARN、舊格式可用、檔案大小、撞名提醒 |
+| `tests/test_build.py` | 16 | 在暫存資料夾建假網站：短網址代號（去日期、front matter slug、中文、撞名加資料夾）、摘要擷取、短網址頁的內容與跳脫、預覽不含日期、舊頁清理但保留手動資料夾、沒變不重寫；validate：schedule 日期與時段 ERROR、舊格式可用、檔案大小、撞名提醒 |
 | `tests/test_pre_commit_hook.py` | 4 | 在暫存 git repo 用假 python 跑 hook：優先用 `.venv`、順序是建索引 → 驗證 → pytest、測試失敗會擋、沒有 pytest 時跳過不擋、產生的檔案（含 index.html）加進同一個 commit |
-| `tests/test_content_json.py` | 36 | 3.2：共用規則（學期名稱、檔名分類、欄位打錯的建議、JSON 錯誤翻譯）、學期與 course.json 排序封存、links.json、site.json 的 `{courses}` 與預設值、搜尋描述、unlisted／_drafts／private、validate 的中文訊息與行號、templates 範例合規、真實網站 0 ERROR |
+| `tests/test_content_json.py` | 40 | 共用規則（學期名稱、欄位打錯的建議、JSON 錯誤翻譯）、研討的日期時間與附件（`files`）、學期與 course.json 排序封存、links.json、site.json 的 `{courses}` 與預設值、搜尋描述、unlisted／_drafts／private、validate 的中文訊息與行號、templates 範例合規、真實網站 0 ERROR |
 | `tests/test_unused_code.py` | 3 | `site.css` 的每個 class、`site.js` 的每個頂層函式／const、每個 `ICONS` 都有人用（執行時才出現的 class 在檔案開頭白名單） |
 | `tests/test_eq.py` | 11 | 參數等化器 `eq.js`：方波／鋸齒波的傅立葉係數、Δf、對數滑桿、頻率軸、預設音色、商業錄音已移除、頁面中文化、鍵盤可操作 |
 | `tests/test_geomaster.py` | 12 | GeoMaster：上色規則、反查、中英名稱、資料拆分跟 data.json 一致、舊檔已移除 |
 | `tests/test_grades.py` | 10 | 成績追蹤 `grades.js`：「未定」算修習中、學期統計、等第分布、學程查核與超額、頁面沒有英文與開發者用語、CDN 固定版本 |
 | `tests/test_integral_applications.py` | 12 | 積分應用教具：列為公開工具、返回連結與標題、CDN 固定版本、六個主題、式子是 LaTeX、`latex-input.js` 的各種寫法（`LATEX_CASES`）與錯誤訊息 |
 | `tests/test_stage3_cleanup.py` | 10 | 3.0：site.js 給學生看的字串沒有開發者用語、練習連結（links.json）沒有 404 的舊路徑、文章模板有 `title` 且正文沒有 `#` 標題、`發布.bat` 先列檔案再確認 |
-| `tests/test_schedule.py` | 37 | 研討時間的計算 `schedule.js`：目前學期、其他學期分組與摘要、台灣時間解讀、`?now=`、開始與下課那一分鐘、沒寫時間退回 21:00、焦點與近期研討、時間軸露出範圍、新舊格式、排序；在台北、UTC、洛杉磯、吉里巴斯四個時區跑結果一樣 |
+| `tests/test_schedule.py` | 34 | 研討時間的計算 `schedule.js`：目前學期、其他學期分組與摘要、台灣時間解讀、`?now=`、開始與下課那一分鐘、日期或時段不對就略過、附件的組名與開放時間、焦點與近期研討、時間軸露出範圍、新舊格式、排序；在台北、UTC、洛杉磯、吉里巴斯四個時區跑結果一樣 |
 | `tests/test_fixture_site.py` | 2 | 瀏覽器測試用的假網站：索引與短網址頁是最新的、沒有真實課程 |
 | `tests/test_semester_calendar.py` | 8 | 學期曆 `layout.js` 跟 Python 版標準答案 `tests/fixtures/semester-calendar.json` 逐項比對（誤差 < 0.01pt）、字型、列為公開工具、沒有開發者用語、不內建真實課表 |
 
@@ -860,8 +886,8 @@ Playwright 的版本固定在 `tests/package.json`（1.66.1）與 `tests/package
 
 | 指令 | 內容 | 2026-12-22 結果 |
 |---|---|---|
-| `node tests/test_site_routes.mjs` | 48 項：短網址、小節代號、分享按鈕、`a/`、`c/` 轉址、首頁焦點與近期研討、課程時間軸收合、其他學期收成一列與點開、講義只配同一學期、封存的課只在教材頁最下面、unlisted 文章與工具不列出但網址可開、頁尾文字來自 site.json、小考開始與下課那一分鐘、手機上檔案連結對齊、深色跟隨系統、在洛杉磯時區看到一樣的研討時間 | 全部通過 |
-| `node tests/smoke_real_site.mjs` | 真實資料：首頁、教材、每個課程頁、文章列表、每篇文章、工具列表、每個工具頁都打得開，沒有 console 錯誤、執行錯誤、站內 404；索引裡每個講義、小考、課本、投影片、練習檔案與站內練習連結都打得開 | 44 頁與 96 個檔案全部正常 |
+| `node tests/test_site_routes.mjs` | 48 項：短網址、小節代號、分享按鈕、`a/`、`c/` 轉址、首頁焦點與近期研討、課程時間軸收合、其他學期收成一列與點開、附件只用同一學期的檔案、封存的課只在教材頁最下面、unlisted 文章與工具不列出但網址可開、頁尾文字來自 site.json、小考開始與下課那一分鐘、手機上檔案連結對齊、深色跟隨系統、在洛杉磯時區看到一樣的研討時間 | 全部通過 |
+| `node tests/smoke_real_site.mjs` | 真實資料：首頁、教材、每個課程頁、文章列表、每篇文章、工具列表、每個工具頁都打得開，沒有 console 錯誤、執行錯誤、站內 404；索引裡每個研討附件、課本、投影片、練習檔案與站內練習連結都打得開 | 44 頁與 110 個檔案全部正常（2026-12-27） |
 | `node tests/screenshots.mjs capture <資料夾> [網站資料夾]`、`compare <前> <後>` | 手機（390 寬）／桌面 × 淺色／深色 × 研討前／中／後（2026-11-25 18:00／19:00／20:31）拍首頁、教材、每個課程頁（課程頁另拍一張全部收合都打開的），另拍文章列表、一篇文章、工具列表，共 84 張；每張旁邊存一份每個元素（含 `::before`、`::after`）算出來的樣式；compare 逐像素比較，也比較樣式。加 `BAMBOOK_SHOTS_FIXTURE=1` 改拍假網站（兩個學期、封存的課），108 張 | 3.2：只有首頁工程數學那一列（「114-2 研討已結束」）不同；頁尾介紹因 `{courses}` 依課程順序變成「工程數學與微積分乙」 |
 
 - `test_site_routes.mjs` 用的是 `tests/fixtures/site/` 的**假網站**（`測試課程` 有 1151、1152 兩學期，`已結束課程`，封存的 `封存課程`，一般與 unlisted 的文章、工具，自己的 `site.json`），網站程式用 repo 現在的版本；**換學期不用改測試**。改了假網站內容後執行 `.venv\Scripts\python tests\fixtures\build_site.py` 重建它的索引（`test_fixture_site.py` 會檢查）。
@@ -893,7 +919,7 @@ Playwright 的版本固定在 `tests/package.json`（1.66.1）與 `tests/package
 - （3.2 已修）檔名規則、欄位、front matter 解析、tag 分隔符原本在 build-index、validate、site.js 各寫一份，現在集中在 `tools/content_rules.py`；site.js 只用索引裡的資料。
 - **網站網址**寫死在 `content_rules.SITE_URL`（可用環境變數覆寫）。
 - **entries 規則不一致**：build-index 接受 `tool.json`、`index.htm`，validate 卻要求 `meta.json`、`index.html`，否則 ERROR。
-- **時間常數**：解答保底 21:00、時間軸露出 2 場，在 `schedule.js` 開頭。近期研討天數的預設值（3、7）也在那裡，`site.json` 有寫就用 `site.json`。
+- **時間常數**：時間軸露出 2 場，在 `schedule.js` 開頭。近期研討天數的預設值（3、7）也在那裡，`site.json` 有寫就用 `site.json`。
 - 瀏覽器分頁標題「Bambook」與頁首品牌寫在 `index.html`。
 
 ### 8.3 脆弱處
@@ -907,9 +933,9 @@ Playwright 的版本固定在 `tests/package.json`（1.66.1）與 `tests/package
 
 ### 8.4 容易出錯的操作
 
-- 小考檔名打錯：`quiz4.pdf`（沒有題目／解答）會報 ERROR；`小考4_題目.pdf`（不是 quiz 開頭）會被當成講義；`Quiz4_題目.pdf` 跟 schedule 的 `"quiz4"` 只差大小寫，會報 ERROR。檔名一律用小寫 `quizN_題目.pdf`。
-- 講義解答**沒有時間鎖**，上傳就公開；要等研討後才公開，就晚點再 commit。
-- `time` 寫成 `HH:MM–HH:MM` 以外的格式（例如 `晚上6:30`）→ 3.2 起 validate 報 ERROR，commit 被擋。
+- 小考的附件忘了寫 `open` → 題目、解答一上傳就看得到。檔名是 `quiz` 開頭時 validate 會 WARN；其他檔名（例如 `小考4.pdf`）不會提醒。
+- 講義解答沒寫 `open` 就**沒有時間鎖**，上傳就公開。
+- `date` 後面寫了時刻、`time` 寫成 `HH:MM–HH:MM` 以外的格式（例如 `晚上6:30`）→ validate 報 ERROR，commit 被擋。
 - JSON 多了或少了逗號 → validate 報 ERROR，commit 被擋。訊息是中文、寫出檔案與行號，但 GitHub Desktop 的視窗要捲到 ERROR 那行。
 - 改課程資料夾名稱 → 舊的 `c/<舊名>/` 會被刪掉、分享出去的課程連結失效。只想改顯示名稱就用 `course.json` 的 `title`。
 - 搬動或改名 PDF（例如換學期資料夾）→ 舊的 PDF 網址失效。3.2 把講義搬進 `1151/`、`1142/`，之前分享出去的講義 PDF 直接連結已失效（SU 接受）。

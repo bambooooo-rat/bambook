@@ -74,22 +74,6 @@ def parse_textbook(file_path: Path) -> dict[str, str]:
     }
 
 
-def parse_handout_dir(directory: Path) -> tuple[list[dict[str, str | None]], list[dict[str, str | None]]]:
-    """學期的 handout/：講義（填空／解答）與小考（題目／解答），檔名規則見 content_rules.classify_pdf。"""
-    handouts: dict[str, dict[str, str | None]] = {}
-    quizzes: dict[str, dict[str, str | None]] = {}
-    for file_path in pdf_files(directory):
-        kind, title, version = rules.classify_pdf(file_path.stem)
-        if version is None:
-            continue
-        if kind == "quiz":
-            quizzes.setdefault(title, {"title": title, "problem": None, "solution": None})[version] = web_path(file_path)
-        else:
-            handouts.setdefault(title, {"title": title, "blank": None, "sol": None})[version] = web_path(file_path)
-    ordered = lambda group: [group[key] for key in sorted(group, key=str.casefold)]
-    return ordered(handouts), ordered(quizzes)
-
-
 def parse_slides(directory: Path) -> list[dict[str, Any]]:
     if not directory.is_dir():
         return []
@@ -150,18 +134,30 @@ def parse_practice(directory: Path) -> dict[str, list[dict[str, str]]]:
     return result
 
 
+def count_resources(schedule: Path | None, files: list[str]) -> int:
+    """教材頁的「N 份研討資料」：每次研討的每一組（group）算一份；檔案都還沒放上的不算。"""
+    topics = rules.read_json(schedule).value if schedule else None
+    total = 0
+    for topic in topics if isinstance(topics, list) else []:
+        for session in rules.topic_sessions(topic) if isinstance(topic, dict) else []:
+            items = session.get("files") if isinstance(session, dict) else None
+            if isinstance(items, list):
+                total += len({str(item.get("group", "")) for item in items if isinstance(item, dict) and item.get("file") in files})
+    return total
+
+
 def build_semesters(course_dir: Path) -> list[dict[str, Any]]:
-    """學期資料夾 materials/<課程>/<學期四碼>/：schedule.json 與 handout/。同一學期裡的講義才會配對。"""
+    """學期資料夾 materials/<課程>/<學期四碼>/：schedule.json 與這學期的 PDF。schedule.json 只能用同一學期的檔案。"""
     semesters = []
     for folder in sorted(item for item in course_dir.iterdir() if item.is_dir() and rules.is_semester(item.name)):
         schedule = find_named_file(folder, "schedule.json")
-        handouts, quizzes = parse_handout_dir(folder / "handout")
+        files = rules.semester_files(folder)
         semesters.append({
             "id": folder.name,
             "label": rules.semester_label(folder.name),
             "schedule": web_path(schedule) if schedule else None,
-            "handouts": handouts,
-            "quizzes": quizzes,
+            "files": files,
+            "resources": count_resources(schedule, files),
         })
     return semesters
 

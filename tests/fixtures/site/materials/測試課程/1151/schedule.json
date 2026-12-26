@@ -3,16 +3,13 @@
     "topic": "上學期主題",
     "sessions": [
       {
-        "date": "2026-09-09 18:30",
-        "time": "18:30–20:30",
-        "location": "測試教室",
-        "handout": "handout1"
+        "date": "2026-09-09", "time": "18:30–20:30", "location": "測試教室", "label": "進度",
+        "files": [
+          { "group": "Handout", "name": "填空", "file": "handout/handout1_填空.pdf" },
+          { "group": "Handout", "name": "解答", "file": "handout/handout1_解答.pdf" }
+        ]
       },
-      {
-        "date": "2026-09-16 18:30",
-        "time": "18:30–20:30",
-        "location": "測試教室"
-      }
+      { "date": "2026-09-16", "time": "18:30–20:30", "location": "測試教室" }
     ]
   }
 ]

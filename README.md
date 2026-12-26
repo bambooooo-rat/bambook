@@ -23,7 +23,7 @@ bambook/
 │     ├─ practice/           歷屆試題 PDF；answer/ 放詳解；links.json 放練習連結
 │     └─ 1151/               一個學期一個資料夾（115 學年上學期）
 │        ├─ schedule.json    這學期的研討時間表
-│        └─ handout/         這學期的講義與小考 PDF
+│        └─ handout/         這學期的講義、小考等 PDF
 ├─ content/<分類>/           〔內容〕文章（Markdown），分類資料夾就是文章的分組
 ├─ content/_drafts/          〔本機〕草稿，不進 git、不上網站
 ├─ media/                    〔內容〕文章用的圖片、工具用的範例檔
@@ -134,7 +134,7 @@ GitHub Pages 不能讓瀏覽器列出資料夾裡有什麼檔案，所以要先�
 | 新增一門課 | 新資料夾 `materials/<課名>/`，可放 `course.json` |
 | 開新學期 | 新資料夾 `materials/<課名>/<學期>/`，放 `schedule.json` 與 `handout/` |
 | 新增一次研討 | `materials/<課名>/<學期>/schedule.json` |
-| 上傳講義、小考 | `materials/<課名>/<學期>/handout/` |
+| 上傳講義、小考、模擬考 | PDF 放 `materials/<課名>/<學期>/handout/`，再寫進那次研討的 `files`（4.2） |
 | 課本、投影片、考古題 | `materials/<課名>/textbook/`、`slide/<分類>/`、`practice/` |
 | 練習與資源的連結 | `materials/<課名>/practice/links.json` |
 | 課程的顯示名稱、介紹、排序 | `materials/<課名>/course.json` |
@@ -159,29 +159,45 @@ GitHub Pages 不能讓瀏覽器列出資料夾裡有什麼檔案，所以要先�
        "topic": "積分技巧",
        "description": "分部積分、三角代換",
        "sessions": [
-         { "date": "2027-03-03 18:30", "time": "18:30–20:30", "location": "科工學院 三樓 研討六", "handout": "handout1" },
-         { "date": "2027-03-10 18:30", "time": "18:30–20:30", "location": "科工學院 三樓 研討六", "quiz": "quiz1" }
+         {
+           "date": "2027-03-03", "time": "18:30–20:30", "location": "科工學院 三樓 研討六", "label": "進度",
+           "files": [
+             { "group": "Handout", "name": "填空", "file": "handout/handout1_填空.pdf" },
+             { "group": "Handout", "name": "解答", "file": "handout/handout1_解答.pdf" }
+           ]
+         },
+         {
+           "date": "2027-03-10", "time": "18:30–20:30", "location": "科工學院 三樓 研討六", "label": "測驗",
+           "files": [
+             { "group": "Quiz", "name": "題目", "file": "handout/quiz1_題目.pdf", "open": "start" },
+             { "group": "Quiz", "name": "解答", "file": "handout/quiz1_解答.pdf", "open": "end" }
+           ]
+         }
        ]
      }
    ]
    ```
-   - `date` 一定寫 `YYYY-MM-DD HH:MM`（24 小時制、補零），`time` 一定寫 `HH:MM–HH:MM`。時間一律是台灣時間。
-   - 進度週寫 `handout`，測驗週寫 `quiz`，值是檔名去掉 `_填空`、`_解答`、`_題目`。
+   - `date` 只寫日期 `YYYY-MM-DD`，時刻寫在 `time`：`HH:MM–HH:MM`（24 小時制）。兩個都要寫，一律是台灣時間。
+   - `label` 是類型字樣（「進度」「測驗」「模擬考」…），自己取；沒寫顯示「研討」。
+   - `files` 是這次研討的附件，見 4.2。
 3. 課本、投影片、練習資源各學期共用，不用搬。舊學期的資料夾不用動。
 4. 網站會自動把「目前學期」（最早一場還沒結束的研討所在的學期）展開，其他學期各收成一列；首頁顯示最近的研討。
 
-### 4.2 上傳講義與小考
+### 4.2 上傳附件（講義、小考、模擬考…）
 
-放在 `materials/<課名>/<學期>/handout/`，檔名照這個格式（N 跟 schedule.json 寫的編號一致）：
+PDF 放進 `materials/<課名>/<學期>/handout/`，檔名不限，再到 `schedule.json` 那次研討的 `files` 各加一項：
 
-| 檔案 | 檔名 | 網頁上什麼時候看得到 |
-|---|---|---|
-| 講義填空 | `handoutN_填空.pdf` | 上傳後就看得到 |
-| 講義解答 | `handoutN_解答.pdf` | 上傳後就看得到（不想太早公開就晚點上傳） |
-| 小考題目 | `quizN_題目.pdf` | 那次研討開始時 |
-| 小考解答 | `quizN_解答.pdf` | 那次研討結束時 |
+| 欄位 | 寫什麼 |
+|---|---|
+| `group` | 組名，畫面左邊的小標（英文會顯示成大寫），自己取：`Handout`、`Quiz`、`Mock Exam`… 同名的排成一組 |
+| `name` | 連結上的字，自己取：「講義」「填空」「題目」「解答」… 含「解答」的用打勾圖示 |
+| `file` | PDF 路徑，從學期資料夾算起；檔名、子資料夾不限 |
+| `open` | 選填：`"start"`＝研討開始才開放，`"end"`＝研討結束才開放；不寫就一直開放 |
 
-講義只跟同一學期的 schedule.json 配對，所以每學期都可以從 `handout1` 開始。時間到之前只是網頁上沒有按鈕，檔案本身從 push 起就是公開的。
+- 小考記得寫 `open`（題目 `"start"`、解答 `"end"`），不寫的話上傳後就看得到。
+- 還沒放上的檔案可以先寫，網頁會顯示「尚未放上」。
+- 只能用同一學期資料夾裡的檔案，所以每學期都可以從 `handout1` 開始。
+- 時間到之前只是網頁上沒有按鈕，檔案本身從 push 起就是公開的。
 
 ### 4.3 新增或封存課程
 
@@ -246,7 +262,7 @@ GitHub Pages 不能讓瀏覽器列出資料夾裡有什麼檔案，所以要先�
    - 成功：產生的檔案自動加進同一個 commit。
    - 失敗：視窗裡找 `ERROR` 那一行，照它說的改好再 commit。例如：
      ```text
-     ERROR  materials/微積分乙/1152/schedule.json（第 12 行）：「handouts」不是可以用的欄位。是不是要寫「handout」？
+     ERROR  materials/微積分乙/1152/schedule.json（第 12 行）：沒有「lable」這個欄位。是不是要寫「label」？
      ```
 3. 按 **Push origin**，約 1 分鐘後網站更新。
 

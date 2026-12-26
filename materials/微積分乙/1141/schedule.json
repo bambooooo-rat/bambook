@@ -1,0 +1,103 @@
+[
+  {
+    "topic": "微積分先備知識與極限",
+    "description": "邏輯與命題、集合、函數、極限之ε−δ定義、極限運算",
+    "sessions": [
+      {
+        "date": "2025-09-18", "time": "18:30–20:30", "location": "科工學院 四樓 工401", "label": "進度",
+        "files": [
+          { "group": "Handout", "name": "講義", "file": "handout/handout1.pdf" }
+        ]
+      }
+    ]
+  },
+  {
+    "topic": "無窮極限、連續與微分定義",
+    "description": "含有無窮之極限、函數連續性、微分定義",
+    "sessions": [
+      {
+        "date": "2025-09-25", "time": "18:30–20:30", "location": "科工學院 四樓 工401", "label": "進度",
+        "files": [
+          { "group": "Handout", "name": "講義", "file": "handout/handout2.pdf" }
+        ]
+      }
+    ]
+  },
+  {
+    "topic": "微分應用與期中考複習",
+    "description": "增減性與極值、凹凸性、最值問題、期中考複習",
+    "sessions": [
+      {
+        "date": "2025-10-02", "time": "18:30–20:30", "location": "科工學院 四樓 工401", "label": "進度",
+        "files": [
+          { "group": "Handout", "name": "講義", "file": "handout/handout3.pdf" }
+        ]
+      }
+    ]
+  },
+  {
+    "topic": "期中考模擬考",
+    "description": "極限、連續性、導數與應用",
+    "sessions": [
+      {
+        "date": "2025-10-09", "time": "18:30–20:30", "location": "科工學院 四樓 工401", "label": "模擬考",
+        "files": [
+          { "group": "Mock Exam", "name": "題目", "file": "handout/NTNU_calculusB_midMockExam.pdf" },
+          { "group": "Mock Exam", "name": "解答", "file": "handout/NTNU_calculusB_midMockExam_sol.pdf" }
+        ]
+      }
+    ]
+  },
+  {
+    "topic": "定積分與微積分基本定理",
+    "description": "黎曼和、定積分之定義、微積分基本定理、羅必達法則",
+    "sessions": [
+      {
+        "date": "2025-10-30", "time": "18:30–20:30", "location": "科工學院 四樓 工401", "label": "進度",
+        "files": [
+          { "group": "Handout", "name": "填空", "file": "handout/handout4_填空版.pdf" },
+          { "group": "Handout", "name": "解答", "file": "handout/handout4_解答版.pdf" }
+        ]
+      }
+    ]
+  },
+  {
+    "topic": "積分技巧",
+    "description": "變數代換、三角代換、部分分式、分部積分、瑕積分",
+    "sessions": [
+      {
+        "date": "2025-11-06", "time": "18:30–20:30", "location": "科工學院 四樓 工401", "label": "進度",
+        "files": [
+          { "group": "Handout", "name": "填空", "file": "handout/handout5_填空版.pdf" },
+          { "group": "Handout", "name": "解答", "file": "handout/handout5_解答版.pdf" }
+        ]
+      }
+    ]
+  },
+  {
+    "topic": "積分應用",
+    "description": "計算面積、體積、表面積、弧長、函數平均值",
+    "sessions": [
+      {
+        "date": "2025-11-13", "time": "18:30–20:30", "location": "科工學院 四樓 工401", "label": "進度",
+        "files": [
+          { "group": "Handout", "name": "填空", "file": "handout/handout6_填空版.pdf" },
+          { "group": "Handout", "name": "解答", "file": "handout/handout6_解答版.pdf" }
+        ]
+      }
+    ]
+  },
+  {
+    "topic": "期末考模擬考",
+    "description": "定積分計算、積分技巧、積分應用",
+    "sessions": [
+      {
+        "date": "2025-12-04", "time": "18:30–20:30", "location": "科工學院 四樓 工401", "label": "模擬考",
+        "files": [
+          { "group": "Mock Exam", "name": "題目", "file": "handout/NTNU_calculusB_finalMockExam.pdf" },
+          { "group": "Mock Exam", "name": "解答", "file": "handout/NTNU_calculusB_finalMockExam_sol.pdf" }
+        ]
+      }
+    ]
+  }
+]

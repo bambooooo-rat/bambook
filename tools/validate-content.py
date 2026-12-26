@@ -3,10 +3,10 @@
 commit 時由 scripts/hooks/pre-commit 自動執行：有 ERROR 會擋下這次 commit，WARN 只提醒。
   python tools/validate-content.py
 
-ERROR：JSON 語法、欄位名稱打錯、型別錯、date／time 格式、學期資料夾名稱、小考檔名、大小寫對不上、
+ERROR：JSON 語法、欄位名稱打錯、型別錯、date／time 缺漏或格式不對、學期資料夾名稱、附件寫法、大小寫對不上、
        站內連結不存在、還在用 links.txt 或舊的 handout 位置、寫了 private、單檔超過 100MB。
-WARN ：schedule 寫了但 PDF 還沒放、PDF 放了但 schedule 沒引用、site.json 沒寫、檔案太大、短網址撞名。
-規則（檔名、資料夾、欄位）在 content_rules.py，跟 build-index.py 共用。
+WARN ：schedule 寫了但 PDF 還沒放、PDF 放了但 schedule 沒引用、小考沒寫 open、site.json 沒寫、檔案太大、短網址撞名。
+規則（資料夾、欄位、日期時間、附件）在 content_rules.py，跟 build-index.py 共用。
 """
 
 from __future__ import annotations
@@ -14,7 +14,6 @@ from __future__ import annotations
 import importlib.util
 import re
 import sys
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -208,31 +207,17 @@ def check_site_link(messages: list[str], path: Path, text: str, url: str) -> Non
 
 
 def validate_semester(messages: list[str], folder: Path) -> None:
-    handout_dir = folder / "handout"
-    handouts: dict[str, Path] = {}
-    quizzes: dict[str, Path] = {}
-    for pdf in sorted(handout_dir.glob("*")) if handout_dir.is_dir() else []:
-        if not pdf.is_file() or pdf.suffix.lower() != ".pdf":
-            continue
-        kind, title, version = rules.classify_pdf(pdf.stem)
-        if version is None:
-            error(messages, pdf, f"小考檔名「{pdf.name}」沒寫是題目還是解答", 0, f"改成 {title}_題目.pdf 或 {title}_解答.pdf")
-            continue
-        (quizzes if kind == "quiz" else handouts).setdefault(title, pdf)
-
-    referenced: set[str] = set()
+    files = rules.semester_files(folder)
     schedule = folder / "schedule.json"
-    if schedule.is_file():
-        referenced = validate_schedule(messages, schedule, handouts, quizzes)
-    for title, pdf in {**handouts, **quizzes}.items():
-        if title.casefold() not in referenced:
-            key = "quiz" if title in quizzes else "handout"
-            warn(messages, pdf, f"「{title}」放了 PDF，但 schedule.json 沒有引用，網頁上不會出現", 0,
-                 f"要用的話在 {rel(schedule)} 那次研討寫 \"{key}\": \"{title}\"")
+    referenced = validate_schedule(messages, schedule, files) if schedule.is_file() else set()
+    for name in files:
+        if name.casefold() not in referenced:
+            warn(messages, folder / name, "放了 PDF，但 schedule.json 沒有用到，網頁上不會出現", 0,
+                 f"要用的話在 {rel(schedule)} 那次研討的 files 加上 {{ \"group\": \"…\", \"name\": \"…\", \"file\": \"{name}\" }}")
 
 
-def validate_schedule(messages: list[str], path: Path, handouts: dict[str, Path], quizzes: dict[str, Path]) -> set[str]:
-    """回傳 schedule 引用到的講義與小考名稱（小寫），用來找沒被引用的 PDF。"""
+def validate_schedule(messages: list[str], path: Path, files: list[str]) -> set[str]:
+    """回傳 schedule 用到的附件路徑（小寫），用來找沒用到的 PDF。"""
     referenced: set[str] = set()
     loaded = load_json(messages, path, list)
     if not loaded:
@@ -243,48 +228,58 @@ def validate_schedule(messages: list[str], path: Path, handouts: dict[str, Path]
             error(messages, path, f"第 {index} 個主題要是物件 {{ … }}")
             continue
         check_fields(messages, path, text, topic, rules.TOPIC_FIELDS)
+        name = topic.get("topic", index)
+        topic_line = rules.find_line(text, f'"{topic.get("topic", "")}"')
         sessions = rules.topic_sessions(topic)
         if not sessions:
-            error(messages, path, f"主題「{topic.get('topic', index)}」沒有研討", rules.find_line(text, f'"{topic.get("topic", "")}"'), "在 sessions 裡至少寫一次研討")
+            error(messages, path, f"主題「{name}」沒有研討", topic_line, "在 sessions 裡至少寫一次研討")
         for session in sessions:
             if not isinstance(session, dict):
-                error(messages, path, f"主題「{topic.get('topic', index)}」的 sessions 裡每一項要是物件 {{ … }}")
+                error(messages, path, f"主題「{name}」的 sessions 裡每一項要是物件 {{ … }}")
                 continue
             if session is not topic:
                 check_fields(messages, path, text, session, rules.SESSION_FIELDS)
-            date = str(session.get("date", ""))
-            if not date:
-                error(messages, path, f"主題「{topic.get('topic', index)}」有一次研討少了 date", rules.find_line(text, f'"{topic.get("topic", "")}"'), "寫成 \"date\": \"2026-12-09 18:30\"")
-            elif not valid_date(date):
-                error(messages, path, f"date「{date}」格式不對", rules.find_line(text, f'"{date}"'), "要寫成 2026-12-09 18:30（年-月-日 時:分，日期要存在）")
-            time_range = session.get("time")
-            if isinstance(time_range, str) and time_range and not rules.TIME_PATTERN.match(time_range):
-                error(messages, path, f"time「{time_range}」格式不對", rules.find_line(text, f'"{time_range}"'), "要寫成 18:30–20:30（開始–結束，24 小時制）")
-            for key, files in (("handout", handouts), ("quiz", quizzes)):
-                value = session.get(key)
-                if not isinstance(value, str) or not value:
-                    continue
-                referenced.add(value.casefold())
-                line = rules.find_line(text, f'"{key}"', f'"{value}"')
-                if value in files:
-                    continue
-                actual = next((title for title in files if title.casefold() == value.casefold()), None)
-                if actual:
-                    error(messages, path, f"{key}「{value}」跟檔案「{actual}」大小寫不同", line, f"改成「{actual}」（網址分大小寫）")
-                else:
-                    names = f"{value}_填空.pdf、{value}_解答.pdf" if key == "handout" else f"{value}_題目.pdf、{value}_解答.pdf"
-                    warn(messages, path, f"{key}「{value}」的 PDF 還沒放進 {rel(path.parent)}/handout/", line, f"放上 {names} 後網頁就會出現")
+            for key, problem_of, example in (("date", rules.date_problem, "2026-12-09"), ("time", rules.time_problem, "18:30–20:30")):
+                value = session.get(key, "")
+                if value == "":
+                    error(messages, path, f"主題「{name}」有一次研討少了 {key}", topic_line, f"寫成 \"{key}\": \"{example}\"")
+                elif isinstance(value, str) and (problem := problem_of(value)):
+                    error(messages, path, problem[0], rules.find_line(text, f'"{value}"'), problem[1])
+            if isinstance(session.get("files"), list):
+                validate_session_files(messages, path, text, f"主題「{name}」{session.get('date', '')} 的 files", session["files"], files, referenced)
     return referenced
 
 
-def valid_date(text: str) -> bool:
-    if not rules.DATE_PATTERN.match(text):
-        return False
-    try:
-        datetime.strptime(text, "%Y-%m-%d %H:%M")
-        return True
-    except ValueError:
-        return False
+def validate_session_files(messages: list[str], path: Path, text: str, where: str, items: list[Any], files: list[str], referenced: set[str]) -> None:
+    for index, item in enumerate(items, 1):
+        if not isinstance(item, dict):
+            error(messages, path, f"{where} 第 {index} 個要寫成 {{ \"group\": \"…\", \"name\": \"…\", \"file\": \"….pdf\" }}")
+            continue
+        check_fields(messages, path, text, item, rules.FILE_FIELDS)
+        file = item.get("file")
+        line = rules.find_line(text, '"file"', f'"{file}"')
+        for key in ("group", "name", "file"):
+            if not str(item.get(key, "")).strip():
+                error(messages, path, f"{where} 第 {index} 個少了 {key}", line)
+        opens = item.get("open")
+        if isinstance(opens, str) and opens not in rules.OPEN_TIMES:
+            error(messages, path, f"open「{opens}」看不懂", rules.find_line(text, '"open"', f'"{opens}"'), "寫 \"start\"（研討開始才開放）或 \"end\"（結束才開放）；要一直開放就不要寫 open")
+        if not isinstance(file, str) or not file.strip():
+            continue
+        if problem := rules.file_path_problem(file):
+            error(messages, path, f"file「{file}」的寫法不對", line, problem)
+            continue
+        referenced.add(file.casefold())
+        if opens is None and rules.QUIZ_FILE.match(file.rsplit("/", 1)[-1]):
+            when = "end" if "解答" in file else "start"
+            warn(messages, path, f"小考「{file}」沒寫 open，放上後就一直看得到", line, f"要等時間到才開放，加上 \"open\": \"{when}\"")
+        if file in files:
+            continue
+        actual = next((name for name in files if name.casefold() == file.casefold()), None)
+        if actual:
+            error(messages, path, f"file「{file}」跟檔案「{actual}」大小寫不同", line, f"改成「{actual}」（網址分大小寫）")
+        else:
+            warn(messages, path, f"「{file}」還沒放進 {rel(path.parent)}/", line, "放上之後網頁就會出現；已經放了的話，檢查檔名有沒有打錯")
 
 
 # ---------------------------------------------------------------------------

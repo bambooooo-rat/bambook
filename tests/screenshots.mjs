@@ -66,8 +66,8 @@ async function capture(outDir, siteDir) {
   const server = await startServer({ root, overlay: overlay && overlay + "/" });
   const browser = await chromium.launch();
   let count = 0;
-  for (const [device, deviceOptions] of Object.entries(VIEWPORTS)) {
-    for (const scheme of SCHEMES) {
+  // 裝置 × 深淺色四種組合各開一個獨立的 context，同時拍
+  await Promise.all(Object.entries(VIEWPORTS).flatMap(([device, deviceOptions]) => SCHEMES.map(async scheme => {
       const context = await browser.newContext({ ...deviceOptions, colorScheme: scheme, timezoneId: "Asia/Taipei", reducedMotion: "reduce", locale: "zh-TW" });
       const page = await context.newPage();
       if (process.env.BAMBOOK_TEST_MIRROR) await require(process.env.BAMBOOK_TEST_MIRROR)(page);
@@ -96,8 +96,7 @@ async function capture(outDir, siteDir) {
         }
       }
       await context.close();
-    }
-  }
+  })));
   await browser.close();
   await server.close();
   console.log(`拍了 ${count} 張，存在 ${resolve(outDir)}`);

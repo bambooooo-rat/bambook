@@ -804,11 +804,11 @@ details.resource-details[open] .resource-item { padding-left: var(--space-2); }
    手機上放不下時，連結在自己那欄換行，第二行對齊第一個連結（DESIGN.md，2026-12-08） */
 .file-links { display: flex; flex-direction: column; gap: 0; margin-top: 2px; }
 .file-group { display: grid; grid-template-columns: 3.9rem minmax(0, 1fr); align-items: start; column-gap: .75rem; }
-.file-group-label { display: flex; align-items: center; min-height: 40px; color: var(--muted); font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.file-group-label { display: flex; align-items: center; min-height: 40px; color: var(--muted); font-size: .6875rem; font-weight: 700; line-height: calc(1.65em - 4px); letter-spacing: .06em; text-transform: uppercase; }
 .file-group-items { display: flex; flex-wrap: wrap; align-items: center; column-gap: .75rem; min-width: 0; }
 .file-links .resource-document-link { gap: .3rem; margin: 0 -.35rem; min-height: 40px; font-weight: 600; }
 .file-links .resource-document-link .ui-icon { width: 1.25rem; height: 1.25rem; }
-/* 小考「尚未放上」 */
+/* 整組檔案「尚未放上」 */
 .file-locked { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-size: .8125rem; }
 /* 還沒開放的題目、解答：淡色、不能點 */
 .file-pending { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; color: var(--muted); font-weight: 600; opacity: .7; }

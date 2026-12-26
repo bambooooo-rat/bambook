@@ -10,7 +10,7 @@ const S = await import(pathToFileURL(resolve("assets/js/schedule.js")).href);
 
 const iso = date => (date ? date.toISOString() : null);
 const now = scenario.now ? S.parseNow(scenario.now) : null;
-// 課程可以直接給 items（一個學期），或給 semesters：[{ id, label, items, handouts, quizzes }]
+// 課程可以直接給 items（一個學期），或給 semesters：[{ id, label, items, schedule, files }]
 const courses = (scenario.courses || []).map(course => ({
   name: course.name,
   sessions: course.semesters
@@ -27,9 +27,8 @@ const view = session => ({
   started: session.started, ended: session.ended, live: S.isLive(session),
   date: S.shortDate(session.start), weekday: S.weekday(session.start), clock: S.clockTime(session.start),
   relative: S.relativeWhen(session),
-  quizMissing: session.quizMissing,
   files: session.files.map(file => ({
-    noun: file.noun, label: file.label, path: file.path,
+    group: file.group, name: file.name, answer: file.answer, path: file.path, missing: file.missing,
     opensAt: iso(file.opensAt), open: S.fileIsOpen(file, session.now), when: S.fileOpenLabel(file, session),
   })),
 });
@@ -44,9 +43,11 @@ const window = sessions => {
 
 const out = {
   now: iso(now),
-  parse: Object.fromEntries((scenario.parse || []).map(value => [value, iso(S.parseScheduleDate(value))])),
   parseNow: Object.fromEntries((scenario.parseNow || []).map(value => [value, iso(S.parseNow(value))])),
-  ends: (scenario.ends || []).map(([date, time]) => iso(S.sessionEndDate(S.parseScheduleDate(date), time))),
+  times: (scenario.times || []).map(([date, time]) => {
+    const times = S.sessionTimes(date, time);
+    return times && [iso(times.start), iso(times.end)];
+  }),
   sessions: all.map(view),
   focus: now ? id(S.focusSession(courses, now)) : null,
   recent: now ? S.recentSessions(courses, now, ...(scenario.recentDays || [])).map(id) : [],

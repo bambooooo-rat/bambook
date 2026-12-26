@@ -514,13 +514,13 @@ function plainRow({ href, title, desc = "" }) {
   return `<a class="plain-row" href="${safeURL(href)}"><span class="plain-title">${escapeHTML(title)}</span>${desc ? `<span class="plain-desc">${escapeHTML(desc)}</span>` : ""}</a>`;
 }
 
-// Row-count summary shown next to a course's row-desc (e.g. "3 課本 · 6
-// 講義"); empty categories are omitted.
+// Row-count summary shown next to a course's row-desc (e.g. "3 課本 · 6 份研討資料");
+// empty categories are omitted. resources 由 build-index.py 從 schedule.json 算好。
 function materialMeta(course = {}) {
   const parts = [];
-  const handouts = (course.semesters || []).reduce((sum, semester) => sum + (semester.handouts?.length || 0), 0);
+  const resources = (course.semesters || []).reduce((sum, semester) => sum + (semester.resources || 0), 0);
   if (Array.isArray(course.textbooks) && course.textbooks.length) parts.push(`${course.textbooks.length} 課本`);
-  if (handouts) parts.push(`${handouts} 講義`);
+  if (resources) parts.push(`${resources} 份研討資料`);
   return parts.join(" · ");
 }
 
@@ -732,16 +732,14 @@ function kindLabel(session) {
   return `<span class="kind">${escapeHTML(session.kind)}</span>`;
 }
 
-// 檔案連結（DESIGN.md「檔案連結」）：Handout、Quiz 各是一組，組名是淡色小標，
-// 組內再分「填空」（講義）或「題目」（小考）與「解答」，跟課本同一種 PDF 連結（文字＋accent 圖示）。
-// 還沒開放的顯示開放時間，不是按鈕；schedule 有寫小考但檔案還沒放上時顯示「尚未放上」。
-const FILE_GROUPS = [{ noun: "講義", label: "Handout" }, { noun: "小考", label: "Quiz" }];
-
+// 檔案連結（DESIGN.md「檔案連結」）：同一個 group 是一組，組名是淡色小標，組內是各檔案的 name，
+// 跟課本同一種 PDF 連結（文字＋accent 圖示）。組名與名稱都照 schedule.json 寫的。
+// 還沒開放的顯示開放時間，不是按鈕；整組檔案都還沒放上時顯示「尚未放上」。
 function sessionFileLinks(session) {
-  const groups = FILE_GROUPS.map(({ noun, label }) => {
-    const files = session.files.filter(file => file.noun === noun);
-    const items = files.map(file => {
-      const name = file.answer ? "解答" : (noun === "講義" ? "填空" : "題目");
+  const groups = [...new Set(session.files.map(file => file.group))].map(group => {
+    const label = escapeHTML(group);
+    const items = session.files.filter(file => file.group === group && !file.missing).map(file => {
+      const name = escapeHTML(file.name);
       if (!fileIsOpen(file, session.now)) {
         const when = fileOpenLabel(file, session);
         // 還沒開放：淡色文字、不能點，旁邊小字是開放時間
@@ -749,10 +747,10 @@ function sessionFileLinks(session) {
       }
       return `<a class="resource-document-link" href="${safeURL(file.path)}" target="_blank" rel="noopener" aria-label="開啟 PDF：${label} ${name}" title="${label} ${name}（PDF）">${name}${file.answer ? ICONS.pdfAnswer : ICONS.pdfBlank}</a>`;
     });
-    if (noun === "小考" && session.quizMissing) items.push(`<span class="file-locked">尚未放上</span>`);
+    if (!items.length) items.push(`<span class="file-locked">尚未放上</span>`);
     // 項目包在 .file-group-items 裡：手機上放不下而換行時，第二行對齊第一個項目，不會跑到標籤底下
-    return items.length ? `<div class="file-group"><span class="file-group-label">${label}</span><span class="file-group-items">${items.join("")}</span></div>` : "";
-  }).filter(Boolean);
+    return `<div class="file-group"><span class="file-group-label">${label}</span><span class="file-group-items">${items.join("")}</span></div>`;
+  });
   return groups.length ? `<div class="file-links">${groups.join("")}</div>` : "";
 }
 
