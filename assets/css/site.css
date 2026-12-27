@@ -919,7 +919,7 @@ details.resource-details[open] .resource-item { padding-left: var(--space-2); }
 .tl-fold.is-after { margin: var(--space-4) 0 0; }
 
 /* 其他學期：目前學期的時間軸下方隔一段（組間距），每學期一列 */
-.semester-list { margin-top: var(--space-6); }
+.tl-wrap + .semester-list { margin-top: var(--space-6); }
 .semester-list::before { display: none; }
 .tl-fold.is-semester { position: relative; margin: 0; }
 .tl-fold.is-semester[open] { padding-bottom: var(--space-4); }

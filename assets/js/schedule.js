@@ -161,10 +161,10 @@ export function recentSessions(courses, now, before = RECENT_DAYS_BEFORE, after 
 }
 
 // 課程頁時間軸要露出哪幾場：next＝第一場還沒結束的（可能進行中）；露出 next 與下一場，
-// 之前的收在「已結束」、之後的收在「之後」。整門課都結束時露出最後兩場。
+// 之前的收在「已結束」、之後的收在「之後」。都結束時沒有要露出的（課程頁把那個學期收成一列）。
 export function timelineWindow(sessions) {
   const next = sessions.find(session => !session.ended) || null;
-  const from = next ? sessions.indexOf(next) : Math.max(0, sessions.length - TIMELINE_SHOWN);
+  const from = next ? sessions.indexOf(next) : sessions.length;
   const to = Math.min(sessions.length, from + TIMELINE_SHOWN);
   return {
     next, currentTopic: next ? next.topicIndex : null,

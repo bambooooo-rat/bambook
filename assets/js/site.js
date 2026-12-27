@@ -621,15 +621,16 @@ async function renderCourseTimeline(name) {
     slot.innerHTML = `<section class="resource-section"><div class="section-label"><h2>研討與講義</h2></div><p class="notice">研討時間檔暫時無法讀取。</p></section>`;
     return;
   }
-  // 展開「目前學期」（含有最早一場還沒結束的研討；全部結束時是最新的學期），其他學期各收成一列
-  const current = currentSemester(course.sessions);
+  // 展開「目前學期」（含有最早一場還沒結束的研討），其他學期各收成一列；全部結束時每個學期都是一列
+  const ended = course.sessions.length > 0 && course.sessions.every(session => session.ended);
+  const current = ended ? null : currentSemester(course.sessions);
   const groups = semesterGroups(course.sessions);
   const currentSessions = groups.find(group => group.id === current)?.sessions || [];
   const others = groups.filter(group => group.id !== current).reverse();
-  slot.innerHTML = `<section class="resource-section"><div class="section-label"><h2>研討與講義</h2></div>${timelineHTML(currentSessions)}${otherSemestersHTML(others)}</section>`;
+  slot.innerHTML = `<section class="resource-section"><div class="section-label"><h2>研討與講義</h2></div>${ended ? "" : timelineHTML(currentSessions)}${otherSemestersHTML(others)}</section>`;
 }
 
-// 其他學期（只有一個學期時不顯示）：每學期一列「114-2｜8 次研討 3/5 – 5/14」，點開列出那學期全部的研討與檔案。
+// 收合的學期（目前學期以外的；全部結束時是所有學期）：每學期一列「114-2｜8 次研討 3/5 – 5/14」，點開列出那學期全部的研討與檔案。
 // 新的學期在上面；展開後不再有第二層收合。
 function otherSemestersHTML(groups) {
   if (!groups.length) return "";
@@ -651,7 +652,7 @@ function otherSemestersHTML(groups) {
 
 // 時間軸（DESIGN.md「課程頁」2.3）：一次研討一個點，主題標在左側、跨它底下連續的研討。
 // 平常只露出「目前」（進行中或下一場）與再下一次；之前的收在最上面「已結束」、之後的收在最下面「之後」，
-// 各只有一層。整門課都結束時露出最後兩次。
+// 各只有一層。
 function timelineHTML(sessions) {
   if (!sessions.length) return emptyState("尚無研討時間資料。");
   const { next, currentTopic, past, shown, later } = timelineWindow(sessions);

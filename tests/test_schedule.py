@@ -171,10 +171,10 @@ class TestTimeline:
         t = run(tmp_path, scenario("2026-12-09T20:30"))["timelines"]["微積分"]
         assert t["next"] == "微積分#1" and t["currentTopic"] == 0
 
-    def test_all_ended_shows_last_two(self, tmp_path):
+    def test_all_ended_has_nothing_to_show(self, tmp_path):
         t = run(tmp_path, scenario("2027-01-01T00:00"))["timelines"]["微積分"]
         assert t["next"] is None and t["currentTopic"] is None
-        assert t["past"] == ["微積分#0", "微積分#1"] and t["shown"] == ["微積分#2", "微積分#3"]
+        assert len(t["past"]) == 4 and t["shown"] == [] and t["later"] == []
 
 
 class TestSessionsFromSchedule:

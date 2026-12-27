@@ -111,15 +111,12 @@ try {
   check("進行中那次與下一次露出", JSON.stringify(liveShown) === JSON.stringify(["2/24 週三", "3/3 週三"]), JSON.stringify(liveShown));
   check("下課那一分鐘：解答可下載", JSON.stringify(await quizAt("2027-02-24T20:30")) === JSON.stringify({ links: "題目/解答", pending: "" }));
 
-  // 12. 點「已結束」會展開；整門課都結束時只露出最後兩次；小考檔案還沒放上
+  // 12. 點「已結束」會展開；小考檔案還沒放上
   await page.goto(at("2027-02-25T12:00", course));
   await page.waitForSelector(".tl-fold summary");
   await page.click(".tl-fold.is-before summary");
   await page.waitForTimeout(400);
   check("點「已結束」會列出之前的研討", await page.$eval(".tl-fold.is-before", d => d.open && d.querySelectorAll(".tl-session").length === 2));
-  await page.goto(at("2027-02-25T12:00", "#materials=" + encodeURIComponent("已結束課程")));
-  await page.waitForSelector(".tl-wrap");
-  check("整門課都結束時只露出最後兩次", (await page.$$eval(".tl-wrap > .tl .tl-session", r => r.length)) === 2 && !!(await page.$(".tl-fold.is-before")));
   await page.goto(at("2027-03-20T12:00", course));
   await page.waitForSelector(".tl-session.is-next");
   check("小考檔案還沒放上", (await page.$eval(".tl-session.is-next", r => r.querySelector(".file-locked")?.textContent)) === "尚未放上");
@@ -152,11 +149,25 @@ try {
   check("目前學期的講義是這學期的檔案", (await page.$$eval(".tl-wrap:not(.semester-list) .file-links a", as => as.map(a => decodeURIComponent(a.getAttribute("href")))))
     .every(href => href.includes("/1152/handout/")));
   check("其他學期展開後沒有第二層收合", (await page.$$eval(".semester-list details details", d => d.length)) === 0);
-  await page.goto(at("2027-02-25T12:00", "#materials=" + encodeURIComponent("已結束課程")));
-  await page.waitForSelector(".tl-wrap");
-  check("只有一個學期時不顯示其他學期", !(await page.$(".semester-list")));
+  const endedCourse = "#materials=" + encodeURIComponent("已結束課程");
+  await page.goto(at("2026-09-05T12:00", endedCourse));
+  await page.waitForSelector(".tl-session.is-next");
+  check("只有一個學期、還沒結束時不顯示其他學期", !(await page.$(".semester-list")));
 
-  // 12d. 封存的課程：不出現在首頁、選單、頁尾，教材頁最下面才有，網址仍可用
+  // 12d. 整個學期都結束：跟以前的學期一樣收成一列，不再露出最後幾次
+  const semesterRowsNow = () => page.$$eval(".semester-list > .is-semester > summary .tl-fold-name", names => names.map(n => n.textContent));
+  await page.goto(at("2026-09-16T20:30", endedCourse));
+  await page.waitForSelector(".tl-session.is-next");
+  check("最後一次下課前仍展開", !(await page.$(".semester-list")));
+  await page.goto(at("2026-09-16T20:31", endedCourse));
+  await page.waitForSelector(".semester-list");
+  check("學期全部結束後收成一列", JSON.stringify(await semesterRowsNow()) === JSON.stringify(["115-1"])
+    && (await page.$$eval(".tl-wrap:not(.semester-list)", w => w.length)) === 0 && (await page.$$eval(".semester-list details[open]", d => d.length)) === 0);
+  await page.goto(at("2027-06-01T12:00", course));
+  await page.waitForSelector(".semester-list");
+  check("全部結束時每學期一列、新的在上面", JSON.stringify(await semesterRowsNow()) === JSON.stringify(["115-2", "115-1"]));
+
+  // 12e. 封存的課程：不出現在首頁、選單、頁尾，教材頁最下面才有，網址仍可用
   await page.goto(at("2027-02-25T12:00"));
   await page.waitForSelector("#hero-slot:not(.is-loading)");
   const everywhere = await page.evaluate(() => [...document.querySelectorAll("#home-courses, [data-material-menu], [data-footer-sitemap]")].map(el => el.textContent).join("|"));
