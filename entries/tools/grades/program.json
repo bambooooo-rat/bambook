@@ -42,18 +42,31 @@
           "name": "系必修",
           "required_credits": 43,
           "match_rule": {
-            "type": "course_codes",
-            "values": [
-              "AEU0003", "AEU0005", "AEU0013", "MAU0180", 
-              "AEU0004", "AEU0008", "AEU0014", "MAU0181", 
-              "AEU0006", "AEU0007", "AEU0015", "AEU0012", 
-              "AEU0011", "AEU0025", "AEU0070", "AEU0071"
+            "type": "required_courses",
+            "courses": [
+              { "course_code": "AEU0003", "name": "數位系統", "credits": 3 },
+              { "course_code": "AEU0005", "name": "計算機概論", "credits": 3 },
+              { "course_code": "AEU0013", "name": "程式設計", "credits": 3 },
+              { "course_code": "MAU0180", "name": "微積分乙（一）", "credits": 3 },
+              { "course_code": "AEU0004", "name": "數位系統實驗", "credits": 2 },
+              { "course_code": "AEU0008", "name": "工程數學（一）", "credits": 3 },
+              { "course_code": "AEU0014", "name": "電路學（一）", "credits": 3 },
+              { "course_code": "MAU0181", "name": "微積分乙（二）", "credits": 3 },
+              { "course_code": "AEU0006", "name": "電子學（一）", "credits": 3 },
+              { "course_code": "AEU0007", "name": "電子學實驗（一）", "credits": 2 },
+              { "course_code": "AEU0015", "name": "工程數學（二）", "credits": 3 },
+              { "course_code": "AEU0012", "name": "電子學實驗（二）", "credits": 2 },
+              { "course_code": "AEU0011", "name": "電子學（二）", "credits": 3 },
+              { "course_code": "AEU0025", "name": "訊號與系統", "credits": 3 },
+              { "course_code": "AEU0070", "name": "電機專題製作（一）", "credits": 2 },
+              { "course_code": "AEU0071", "name": "電機專題製作（二）", "credits": 2 }
             ]
           }
         },
         {
           "name": "系選修",
           "required_credits": 38,
+          "remaining_label": "AEU或AEC課程",
           "match_rule": {
             "type": "mixed",
             "values": [
@@ -66,6 +79,7 @@
         {
           "name": "自由選修",
           "required_credits": 15,
+          "remaining_label": "任何課程",
           "match_rule": {
             "type": "any",
             "note": "任何本校或抵免之非重複學分皆可採計"
@@ -81,18 +95,28 @@
           "name": "必修",
           "required_credits": 43,
           "match_rule": {
-            "type": "course_codes",
-            "values": [
-              "MAU0160", "MAU0161", "MAU0178", "MAU0179", 
-              "MAU0162", "MAU0163", "MAU0166", "MAU0167", 
-              "MAU0100", "MAU0153", "MAU0013", "MAU0106", 
-              "MAC9029"
+            "type": "required_courses",
+            "courses": [
+              { "course_code": "MAU0160", "name": "線性代數（一）", "credits": 3 },
+              { "course_code": "MAU0161", "name": "線性代數（二）", "credits": 3 },
+              { "course_code": "MAU0178", "name": "微積分甲（一）", "credits": 4 },
+              { "course_code": "MAU0179", "name": "微積分甲（二）", "credits": 4 },
+              { "course_code": "MAU0162", "name": "高等微積分（一）", "credits": 4 },
+              { "course_code": "MAU0163", "name": "高等微積分（二）", "credits": 4 },
+              { "course_code": "MAU0166", "name": "代數學（一）", "credits": 3 },
+              { "course_code": "MAU0167", "name": "代數學（二）", "credits": 3 },
+              { "course_code": "MAU0100", "name": "微分方程導論", "credits": 3 },
+              { "course_code": "MAU0153", "name": "機率導論", "credits": 3 },
+              { "course_code": "MAU0013", "name": "複變數函數論", "credits": 3 },
+              { "course_code": "MAU0106", "name": "微分幾何（一）", "credits": 3 },
+              { "course_code": "MAC9029", "name": "科學計算導論", "credits": 3 }
             ]
           }
         },
         {
           "name": "選修",
           "required_credits": 6,
+          "remaining_label": "MAU指定選修課程",
           "match_rule": {
             "type": "course_codes",
             "values": [
@@ -112,15 +136,17 @@
           "name": "必修",
           "required_credits": 4,
           "match_rule": {
-            "type": "course_codes",
-            "values": [
-              "06UG005", "IEU0111"
+            "type": "required_courses",
+            "courses": [
+              { "course_code": "06UG005", "name": "奈米科技", "credits": 2 },
+              { "course_code": "IEU0111", "name": "技術及職業教育概論", "credits": 2 }
             ]
           }
         },
         {
           "name": "選修",
           "required_credits": 16,
+          "remaining_label": "IEU指定選修課程",
           "match_rule": {
             "type": "course_codes",
             "values": [

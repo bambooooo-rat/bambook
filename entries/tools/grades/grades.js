@@ -81,6 +81,7 @@ function matchRuleBodyOnly(course, rule) {
   const code = codeOf(course);
   if (rule.type === "regex") return new RegExp(rule.value).test(code);
   if (rule.type === "course_codes") return rule.values.includes(code);
+  if (rule.type === "required_courses") return rule.courses.some(c => c.course_code === code);
   if (rule.type === "mixed") return rule.values.includes(code) || new RegExp(rule.regex).test(code);
   if (rule.type === "any") return true;
   return false;
@@ -106,9 +107,22 @@ function matchCourse(course, rule, report, cat) {
   return false;
 }
 
-function newNode(name, required, matchRule) {
-  return { name, required: Number(required || 0), match_rule: matchRule, actualEarned: 0, pendingEarned: 0,
-           earned: 0, pending: 0, remaining: 0, items: [], subCategories: [] };
+function newNode({ name, required_credits: required, remaining_label: label }, matchRule) {
+  return { name, label: label || `${name}課程`, required: Number(required || 0), match_rule: matchRule, actualEarned: 0, pendingEarned: 0,
+           earned: 0, pending: 0, remaining: 0, items: [], todo: [], subCategories: [] };
+}
+
+// 這一類還要修什麼。必修（required_courses）逐門列出還沒修、沒通過的課；其他類別只有一列：要求的名稱＋還差的學分
+function todoOf(node, courses) {
+  const rule = node.match_rule || {};
+  if (rule.type !== "required_courses") {
+    return node.remaining > 0 ? [{ kind: "credits", name: node.label, credits: node.remaining, retake: false }] : [];
+  }
+  const taken = new Set(courses.filter(c => !isFailed(c.grade)).map(codeOf));
+  const failed = new Set(courses.filter(c => isFailed(c.grade)).map(codeOf));
+  for (const e of rule.exemptions || []) if (taken.has(e.taken)) taken.add(e.target);
+  return rule.courses.filter(c => !taken.has(c.course_code))
+    .map(c => ({ kind: "course", name: c.name, credits: credits(c), retake: failed.has(c.course_code) }));
 }
 
 // 回傳 { 學程 key: report }。每門課在每個學程最多放進一個類別；
@@ -119,8 +133,8 @@ export function auditPrograms(courses, programs) {
     const report = { key, name: program.name, year: program.applicable_year, totalRequired: 0, totalEarned: 0,
                      totalPending: 0, remaining: 0, categories: [] };
     for (const cat of program.categories || []) {
-      const node = newNode(cat.name, cat.required_credits, cat.sub_categories ? undefined : cat.match_rule);
-      for (const sub of cat.sub_categories || []) node.subCategories.push(newNode(sub.name, sub.required_credits, sub.match_rule));
+      const node = newNode(cat, cat.sub_categories ? undefined : cat.match_rule);
+      for (const sub of cat.sub_categories || []) node.subCategories.push(newNode(sub, sub.match_rule));
       report.categories.push(node);
       report.totalRequired += node.required;
     }
@@ -159,15 +173,18 @@ export function auditPrograms(courses, programs) {
           sub.earned = Math.min(sub.actualEarned, sub.required);
           sub.pending = Math.min(sub.pendingEarned, sub.required - sub.earned);
           sub.remaining = sub.required - sub.earned - sub.pending;
+          sub.todo = todoOf(sub, courses);
           cat.earned += sub.earned;
           cat.pending += sub.pending;
           cat.items.push(...sub.items);
+          cat.todo.push(...sub.todo);
         }
       } else {
         cat.earned = Math.min(cat.actualEarned, cat.required);
         cat.pending = Math.min(cat.pendingEarned, cat.required - cat.earned);
       }
       cat.remaining = cat.required - cat.earned - cat.pending;
+      if (!cat.subCategories.length) cat.todo = todoOf(cat, courses);
       report.totalEarned += cat.earned;
       report.totalPending += cat.pending;
     }

@@ -112,6 +112,70 @@ def test_exemption_is_marked(tmp_path):
     assert [i["status"] for i in items] == ["exempted"]
 
 
+def required(*courses):
+    return {"type": "required_courses",
+            "courses": [{"course_code": c, "name": n, "credits": k} for c, n, k in courses]}
+
+
+def audit_category(tmp_path, courses, category):
+    programs = {"X": {"name": "測試", "categories": [category]}}
+    return run(tmp_path, {"courses": courses, "programs": programs})["reports"]["X"]["categories"][0]
+
+
+def test_required_courses_not_taken_yet_are_listed_in_program_order(tmp_path):
+    """SU（2027-01-02）：尚未修的必修列在必修的最下面。沒通過的也還要修；修習中的不算。"""
+    cat = audit_category(tmp_path, [course("AAA0002", "未定", 2), course("AAA0003", "D*", 4)], {
+        "name": "必修", "required_credits": 12, "match_rule": required(
+            ("AAA0001", "甲", 3), ("AAA0002", "乙", 2), ("AAA0003", "丙", 4), ("AAA0004", "丁", 3))})
+    assert [i["code"] for i in cat["items"]] == ["AAA0002"]
+    assert cat["todo"] == [
+        {"name": "甲", "credits": 3, "kind": "course", "retake": False},
+        {"name": "丙", "credits": 4, "kind": "course", "retake": True},
+        {"name": "丁", "credits": 3, "kind": "course", "retake": False}]
+
+
+def test_exempted_required_course_is_not_listed_as_missing(tmp_path):
+    rule = required(("CCC0001", "甲", 3))
+    rule["exemptions"] = [{"taken": "BBB0001", "target": "CCC0001"}]
+    cat = audit_category(tmp_path, [course("BBB0001", "B", 3)],
+                         {"name": "必修", "required_credits": 3, "match_rule": rule})
+    assert cat["todo"] == []
+
+
+def test_elective_gap_is_one_row_named_after_the_requirement(tmp_path):
+    """SU（2027-01-02）：還要修的選修以要求為名，例如 [AEU或AEC課程]，學分是還差的學分。"""
+    category = {"name": "系選修", "required_credits": 8, "remaining_label": "AEU或AEC課程",
+                "match_rule": {"type": "regex", "value": "^AE"}}
+    cat = audit_category(tmp_path, [course("AEU0001", "A", 3), course("AEU0002", "未定", 3)], category)
+    assert cat["todo"] == [{"name": "AEU或AEC課程", "credits": 2, "kind": "credits", "retake": False}]
+    category["required_credits"] = 6
+    full = audit_category(tmp_path, [course("AEU0001", "A", 3), course("AEU0002", "未定", 3)], category)
+    assert full["todo"] == []
+
+
+def test_sub_category_gaps_are_collected_and_default_to_the_category_name(tmp_path):
+    cat = audit_category(tmp_path, [course("00UP001", "A", 1)], {
+        "name": "校共同必修", "required_credits": 4, "sub_categories": [
+            {"name": "中文", "required_credits": 2, "match_rule": {"type": "regex", "value": "^.{2}UA"}},
+            {"name": "體育", "required_credits": 2, "match_rule": {"type": "regex", "value": "^.{2}UP"}}]})
+    assert [(t["name"], t["credits"]) for t in cat["todo"]] == [("中文課程", 2), ("體育課程", 1)]
+
+
+def test_program_json_required_courses_add_up():
+    """必修清單的學分加總要等於該類別的應修學分，抓打錯的學分或漏掉的課。"""
+    programs = json.loads((TOOL / "program.json").read_text(encoding="utf-8"))["programs"]
+    checked = 0
+    for program in programs.values():
+        for cat in program["categories"]:
+            rule = cat.get("match_rule", {})
+            if rule.get("type") != "required_courses":
+                continue
+            checked += 1
+            assert all(c["course_code"] and c["name"] for c in rule["courses"])
+            assert sum(c["credits"] for c in rule["courses"]) == cat["required_credits"], (program["name"], cat["name"])
+    assert checked == 3
+
+
 def visible_text(html):
     html = re.sub(r"<(script|style)\b.*?</\1>", "", html, flags=re.S)
     html = re.sub(r"<!--.*?-->", "", html, flags=re.S)

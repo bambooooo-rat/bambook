@@ -18,6 +18,7 @@ const out = {
     categories: r.categories.map(c => ({
       name: c.name, required: c.required, earned: c.earned, pending: c.pending, remaining: c.remaining,
       items: c.items.map(i => ({ code: i.course.course_code, status: i.status })),
+      todo: c.todo,
       subCategories: c.subCategories.map(s => ({ name: s.name, earned: s.earned, pending: s.pending, remaining: s.remaining })),
     })),
   }])),

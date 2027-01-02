@@ -816,6 +816,9 @@ SU 自己設計的教具（面積、截面法、圓盤／圓環法、剝殼法�
 - **還沒出成績的課，`grade` 寫 `"未定"`**（舊寫法 `"未登"` 也可以）：算修習中，不算已取得學分、不算 GPA。
 - 未通過：`E`、`E*`、`F`、`X`、`Q`、`W`、`D*`；不計 GPA 但算通過：`P`、`採`、0 學分的課。
 - 學程查核：課程依 `courses.json` 的順序，放進該學程第一個還沒滿的符合類別；已滿的類別標「超額」。規則在 `grades.js`（只算、不畫），畫面在 `app.js`。
+- 還要修什麼（列在每個類別的最下面，muted）：
+  - 必修的 `match_rule` 用 `"type": "required_courses"`，`courses` 逐門寫 `course_code`、`name`、`credits`（課名與學分照系上的課程架構表）。`courses.json` 裡還沒有的列「尚未修」，只有未通過紀錄的列「需重修」；修習中的不列。抵免（`exemptions`）的 `target` 算修過。學分加總要等於 `required_credits`，測試會檢查。
+  - 其他類別還差學分時只列一列，例如「[AEU或AEC課程] 2 學分」：名稱是該類別的 `remaining_label`，沒寫就用「類別名稱＋課程」；學分是扣掉修習中之後還差的。
 - 測試：`tests/test_grades.py` 用 Node 跑 `grades.js`（虛構課程），並檢查頁面沒有英文或開發者用語。
 
 #### 學期曆（`entries/tools/semester-calendar/`）
@@ -848,7 +851,7 @@ SU 自己設計的教具（面積、截面法、圓盤／圓環法、剝殼法�
 
 需要：專案的 `.venv`（Python 3.14、pytest）；Node（v24，部分測試用 Node 執行工具頁的 JS，沒有 Node 時那些測試自動跳過）；`sh`（Git for Windows 內建，測 hook 用）。
 
-**2026-12-22 第 3.2 階段後：162 passed（約 10–45 秒），沒有跳過。** 測試不會改到 repo 裡的檔案。
+**2027-01-02：167 passed（約 10–45 秒），沒有跳過。** 測試不會改到 repo 裡的檔案。
 
 ### 7.2 每個測試檔測什麼
 
@@ -860,7 +863,7 @@ SU 自己設計的教具（面積、截面法、圓盤／圓環法、剝殼法�
 | `tests/test_unused_code.py` | 3 | `site.css` 的每個 class、`site.js` 的每個頂層函式／const、每個 `ICONS` 都有人用（執行時才出現的 class 在檔案開頭白名單） |
 | `tests/test_eq.py` | 11 | 參數等化器 `eq.js`：方波／鋸齒波的傅立葉係數、Δf、對數滑桿、頻率軸、預設音色、商業錄音已移除、頁面中文化、鍵盤可操作 |
 | `tests/test_geomaster.py` | 12 | GeoMaster：上色規則、反查、中英名稱、資料拆分跟 data.json 一致、舊檔已移除 |
-| `tests/test_grades.py` | 10 | 成績追蹤 `grades.js`：「未定」算修習中、學期統計、等第分布、學程查核與超額、頁面沒有英文與開發者用語、CDN 固定版本 |
+| `tests/test_grades.py` | 15 | 成績追蹤 `grades.js`：「未定」算修習中、學期統計、等第分布、學程查核與超額、還要修的課、頁面沒有英文與開發者用語、CDN 固定版本 |
 | `tests/test_integral_applications.py` | 12 | 積分應用教具：列為公開工具、返回連結與標題、CDN 固定版本、六個主題、式子是 LaTeX、`latex-input.js` 的各種寫法（`LATEX_CASES`）與錯誤訊息 |
 | `tests/test_stage3_cleanup.py` | 10 | 3.0：site.js 給學生看的字串沒有開發者用語、練習連結（links.json）沒有 404 的舊路徑、文章模板有 `title` 且正文沒有 `#` 標題、`發布.bat` 先列檔案再確認 |
 | `tests/test_schedule.py` | 34 | 研討時間的計算 `schedule.js`：目前學期、其他學期分組與摘要、台灣時間解讀、`?now=`、開始與下課那一分鐘、日期或時段不對就略過、附件的組名與開放時間、焦點與近期研討、時間軸露出範圍、新舊格式、排序；在台北、UTC、洛杉磯、吉里巴斯四個時區跑結果一樣 |

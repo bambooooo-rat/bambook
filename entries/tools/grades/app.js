@@ -42,10 +42,12 @@ function categoryHTML(cat) {
       <span class="num ${pending ? "muted" : ""}">${pending ? "修習中" : escapeHTML(course.grade)}</span>
       ${note ? `<span class="note">${note}</span>` : ""}</li>`;
   }).join("");
+  const todo = cat.todo.map(t => `<li class="todo"><span>${t.kind === "course" ? escapeHTML(t.name) : `[${escapeHTML(t.name)}]`} <span class="num">${fmt(t.credits)} 學分</span></span>
+      <span>${t.retake ? "需重修" : "尚未修"}</span></li>`).join("");
   return `<li><details class="category">
     <summary><span class="category-name">${escapeHTML(cat.name)}</span>
       <span class="num"><span class="muted">${fmt(cat.earned + cat.pending)} / ${fmt(cat.required)}</span>　${right}</span>${subs}</summary>
-    <ul class="category-courses">${courses || `<li class="muted">還沒有採計的課</li>`}</ul>
+    <ul class="category-courses">${courses + todo || `<li class="muted">還沒有採計的課</li>`}</ul>
   </details></li>`;
 }
 
